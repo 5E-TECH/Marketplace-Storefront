@@ -2,7 +2,6 @@
 
 import { useEffect } from "react";
 import { PageErrorView } from "@/components/page-error-view";
-import { PAGE_ERROR } from "@/lib/texts";
 
 /**
  * Kutilmagan render xatosi uchun zaxira. Backend xatosi sahifaning o‘zida serverda
@@ -10,5 +9,5 @@ import { PAGE_ERROR } from "@/lib/texts";
  */
 export default function PageError({ error }: { error: Error & { digest?: string } }) {
   useEffect(() => { console.error(error); }, [error]);
-  return <PageErrorView retry={<button type="button" className="button button--secondary" onClick={() => window.location.reload()}>{PAGE_ERROR.retry}</button>} />;
+  return <PageErrorView />;
 }

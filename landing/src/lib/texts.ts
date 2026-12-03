@@ -224,4 +224,8 @@ export const STOPPED = {
   withdrawnBody: "Unga buyurtma qabul qilinmaydi. Siz ochgan havola:",
   keepLink: "Bu sahifa yana ishlasa, buyurtmani shu yerdan berasiz — havolani saqlab qo‘ying.",
   box: "Qutida:",
+  /** toxtatilgan-1 kulrang karta sarlavhasi (SF-07). */
+  askTitle: "Savolingiz bo‘lsa",
+  /** toxtatilgan-2 (SF-07): status qutisidan keyingi qator, telefon bilan. */
+  askInline: "Savolingiz bo‘lsa, qo‘ng‘iroq qiling: 09:00–21:00 (Toshkent vaqti).",
 } as const;

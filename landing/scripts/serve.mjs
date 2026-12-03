@@ -29,10 +29,18 @@ export async function startServer() {
     await waitFor(`${ready}/healthz`, 30_000);
     return { base: ready, stop: () => {} };
   }
+  return spawnServer();
+}
+
+/**
+ * Har doim yangi `next start` (o‘sha build). `env` — ish paytida o‘qiladigan qo‘shimcha o‘zgaruvchilar,
+ * masalan SF-07 texnik ishlar rejimi: `{ MAINTENANCE: 'true' }` — qayta build qilinmaydi.
+ */
+export async function spawnServer(env = {}) {
   const port = await freePort();
   const base = `http://localhost:${port}`;
   const child = spawn(process.execPath, [path.join(root, 'node_modules/next/dist/bin/next'), 'start', '-p', String(port)], {
-    cwd: root, env: { ...process.env, MOCK_API: 'true', NEXT_PUBLIC_SUPPORT_PHONE: '' }, stdio: ['ignore', 'ignore', 'inherit'],
+    cwd: root, env: { ...process.env, MOCK_API: 'true', NEXT_PUBLIC_SUPPORT_PHONE: '', ...env }, stdio: ['ignore', 'ignore', 'inherit'],
   });
   await waitFor(`${base}/healthz`, 30_000);
   return { base, stop: () => child.kill() };

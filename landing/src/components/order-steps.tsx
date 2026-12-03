@@ -1,12 +1,12 @@
 import { ARIZA, STEPS } from "@/lib/texts";
 
-/** «To‘g‘ri havola ochilganda», {ARIZA}, {STEPS} — 404-1 va 404-2 ning pastki qismi. */
+/** «To‘g‘ri havola ochilganda», {ARIZA}, {STEPS} — 404-1 va 404-2 ning o‘ng ustunidagi kulrang karta. */
 export function OrderSteps({ title }: { title: string }) {
   return (
-    <section className="block">
-      <h2 className="block__title">{title}</h2>
-      <p>{ARIZA}</p>
-      <ol className="steps">{STEPS.map((step) => <li key={step}>{step}</li>)}</ol>
+    <section className="sys-card sys-card--grey">
+      <h2 className="sys-card__title">{title}</h2>
+      <p className="sys-card__line">{ARIZA}</p>
+      <ol className="badge-steps">{STEPS.map((step, index) => <li key={step}><span className="badge-steps__n">{index + 1}</span><span>{step}</span></li>)}</ol>
     </section>
   );
 }

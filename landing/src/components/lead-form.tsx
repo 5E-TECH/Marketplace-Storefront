@@ -9,6 +9,7 @@ import { FIELD_ORDER, FIELDS, initialFormState, readForm, type FieldKey, type Fo
 import type { PriceView } from "@/lib/pricing";
 import { formatPhoneLocal, phoneDigits } from "@/lib/phone";
 import { landingUrl } from "@/lib/routing";
+import { LEGAL_HREF } from "@/lib/legal-texts";
 import { BUY, CONSENT, CONSENT_LINK, FORM } from "@/lib/texts";
 import { trackingFromQuery } from "@/lib/tracking";
 import type { Variant } from "@/lib/variant";
@@ -153,7 +154,7 @@ export function LeadForm({ code, variant, formId, title, view, initialWhere, reg
         <label className="consent">
           <input id="rozilik" name={FIELDS.consent} type="checkbox" value="1" defaultChecked={state.values.consent} key={`rozilik-${state.values.consent}`}
             aria-invalid={errors.consent ? true : undefined} aria-describedby={describedBy("consent")} />
-          <span>{CONSENT} <Link href="/oferta">{CONSENT_LINK}</Link></span>
+          <span>{CONSENT} <a href={LEGAL_HREF.oferta} target="_blank" rel="noopener">{CONSENT_LINK}</a></span>
         </label>
         <FieldError id="rozilik-xato" message={errors.consent} />
       </div>

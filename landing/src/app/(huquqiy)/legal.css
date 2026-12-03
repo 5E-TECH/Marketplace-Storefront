@@ -1,0 +1,181 @@
+/*
+ * SF-07 huquqiy sahifalar. Qiymatlar taxtalardan: sf-oferta(.planshet, .mobil), sf-maxfiylik(.planshet, .mobil),
+ * sf-qaytarish-tartibi(.planshet, .mobil). Telefon < 768, planshet 768–1023, kompyuter ≥ 1024.
+ */
+.legal { font-size: 16px; line-height: 26px; }
+@media (min-width: 768px) { .legal { font-size: 17px; line-height: 28px; } }
+
+.u-link { text-decoration: underline; text-underline-offset: 3px; }
+
+/* «Tovar sahifasiga qaytish». */
+.legal__backrow { padding: 4px 16px 0 10px; }
+.legal-back { display: inline-flex; align-items: center; gap: 4px; height: 44px; font-size: 15px; line-height: 20px; font-weight: 500; text-decoration: none; }
+.legal__bottom { margin-top: 32px; padding: 0 16px 0 10px; }
+.legal__bottom:has(.legal-back) + .site-footer { margin-top: 8px; }
+@media (min-width: 768px) {
+  .legal__backrow { padding: 6px 24px 0 18px; }
+  .legal__bottom { margin-top: 40px; padding: 0 24px 0 18px; }
+}
+@media (min-width: 1024px) {
+  .legal__backrow { max-width: 1280px; margin: 0 auto; padding: 10px 40px 0 34px; }
+  .legal__bottom { max-width: 1280px; margin: 56px auto 0; padding: 0 40px 0 34px; }
+  .legal__bottom:has(.legal-back) { padding-bottom: 8px; }
+  .legal__bottom:has(.legal-back) + .site-footer { margin-top: 0; }
+}
+
+/* Sarlavha qismi. */
+.legal__head { padding: 4px 16px 0; }
+.legal__head h1 { font-size: 26px; line-height: 32px; font-weight: 700; }
+.legal__intro { margin-top: 8px; font-size: 16px; line-height: 24px; color: var(--matn-2); }
+.legal__meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; margin-top: 16px; }
+.legal__meta dt { font-size: 13px; line-height: 18px; color: var(--matn-2); }
+.legal__meta dd { margin-top: 2px; font-size: 15px; line-height: 22px; }
+.legal__meta-link { display: inline-flex; align-items: center; min-height: 44px; margin: -11px 0; }
+.legal__meta--grid { grid-template-columns: minmax(0, 1fr); }
+.legal__actions { display: flex; gap: 8px; margin-top: 16px; }
+.legal__actions:empty { display: none; }
+.legal-button { display: flex; align-items: center; justify-content: center; gap: 6px; flex: 0 1 calc(50% - 4px); min-width: 0; height: 44px; padding: 0 14px; border: 1px solid var(--chiziq); border-radius: 10px; background: #fff; color: var(--matn); font-size: 15px; line-height: 20px; font-weight: 500; white-space: nowrap; cursor: pointer; }
+.legal__anchors { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 8px; }
+.legal__anchors a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; }
+.legal__draft { margin: 16px 16px 0; font-size: 13px; line-height: 18px; color: var(--matn-2); }
+@media (min-width: 768px) {
+  .legal__head { padding: 8px 24px 0; }
+  .legal__head h1 { font-size: 32px; line-height: 40px; }
+  .legal__intro { max-width: 560px; font-size: 17px; line-height: 26px; }
+  .legal__meta { display: flex; flex-wrap: wrap; gap: 12px 32px; }
+  .legal__meta--grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 24px; }
+  .legal-button { flex: none; }
+  .legal__draft { margin: 16px 24px 0; font-size: 14px; line-height: 20px; }
+}
+
+/* Mundarija: telefon va planshetda yig‘iladigan (planshetda ochiq), kompyuterda chapda yopishqoq. */
+.toc-side, .toc-fold--tablet { display: none; }
+.toc-fold { margin: 16px 16px 0; border: 1px solid var(--chiziq); border-radius: 10px; }
+.toc-fold summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 0 14px; font-weight: 700; cursor: pointer; list-style: none; }
+.toc-fold summary::-webkit-details-marker { display: none; }
+.toc-fold[open] summary .icon { transform: rotate(180deg); }
+.toc-fold ol { display: grid; grid-template-columns: 1fr; column-gap: 16px; padding: 4px 0 6px; border-top: 1px solid var(--chiziq); }
+.toc-fold li { min-width: 0; }
+.toc-fold a { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 2px 14px; text-decoration: none; }
+.toc-fold__n { flex: none; width: 28px; font-weight: 500; color: var(--matn-2); }
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .toc-fold--phone { display: none; }
+  .toc-fold--tablet { display: block; margin: 16px 24px 0; }
+  .toc-fold ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Bo‘limlar. */
+.legal-section { margin-top: 28px; padding: 20px 16px 0; border-top: 1px solid var(--chiziq); scroll-margin-top: 8px; }
+.legal-section h2 { font-size: 20px; line-height: 28px; font-weight: 700; }
+.clause { display: flex; gap: 8px; margin-top: 12px; }
+.clause__n { flex: none; width: 28px; font-size: 15px; font-weight: 500; color: var(--matn-2); }
+.clause p { flex: 1 1 auto; min-width: 0; }
+.legal-p { margin-top: 12px; }
+.legal-p--note { font-weight: 500; }
+.legal-link { margin-top: 6px; }
+.legal-link a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; }
+.kv { margin-top: 12px; border-bottom: 1px solid var(--chiziq); }
+.kv div { padding: 10px 0; border-top: 1px solid var(--chiziq); }
+.kv dt { font-size: 14px; line-height: 20px; color: var(--matn-2); }
+.kv dd { min-width: 0; }
+.ltable { margin-top: 16px; border-bottom: 1px solid var(--chiziq); font-size: 15px; line-height: 22px; }
+.ltable__head { display: none; }
+.ltable__row { padding: 12px 0; border-top: 1px solid var(--chiziq); }
+.ltable__row > span { display: block; min-width: 0; }
+.ltable__row > span:first-child { font-weight: 700; }
+.ltable__row > span + span { margin-top: 4px; }
+.ltable__label { display: block; font-size: 13px; line-height: 18px; color: var(--matn-2); }
+.lcards { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 16px; }
+.lcards__item { min-width: 0; padding: 14px 16px; border-radius: 10px; }
+.lcards--summary .lcards__item { background: var(--zamin); }
+.lcards--rights .lcards__item { border: 1px solid var(--chiziq); }
+.lcards__title { font-weight: 700; }
+.lcards__text { margin-top: 4px; font-size: 15px; line-height: 22px; }
+.lsteps { display: grid; grid-template-columns: 1fr; gap: 16px 24px; margin-top: 18px; }
+.lsteps li { display: flex; gap: 12px; min-width: 0; }
+.lsteps__title { font-weight: 700; }
+.lsteps__text { margin-top: 2px; }
+@media (min-width: 768px) {
+  .legal-section { margin-top: 36px; padding: 28px 24px 0; }
+  .legal-section h2 { font-size: 22px; line-height: 30px; }
+  .clause { margin-top: 14px; }
+  .clause__n { width: 40px; }
+  .clause p, .legal-p { max-width: 560px; }
+  .legal-p { margin-top: 14px; }
+  .legal-link { margin-top: 8px; }
+  .kv { max-width: 720px; margin-top: 14px; }
+  .kv div { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 16px; }
+  .kv dt { font-size: 15px; line-height: inherit; }
+  .ltable { margin-top: 18px; font-size: 16px; line-height: 24px; }
+  .ltable__head, .ltable__row { display: grid; gap: 16px; }
+  .ltable--three :is(.ltable__head, .ltable__row) { grid-template-columns: 1fr 1fr 1.2fr; }
+  .ltable--two :is(.ltable__head, .ltable__row) { grid-template-columns: 200px minmax(0, 1fr); }
+  .ltable__head { padding: 0 0 8px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--matn-2); }
+  .ltable__row > span:first-child { font-weight: 500; }
+  .ltable__row > span + span { margin-top: 0; }
+  .ltable__label { display: none; }
+  .lcards { gap: 12px; margin-top: 18px; }
+  .lcards--summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lcards--rights { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .lsteps { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 20px; }
+}
+
+/* Qaytarish: «Olishdan oldin» / «Olgandan keyin» kartalari. */
+.paths { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 20px; padding: 0 16px; }
+.paths__card { display: flex; flex-direction: column; min-width: 0; padding: 16px; border: 1px solid var(--chiziq); border-radius: 10px; }
+.paths__card h2 { font-size: 18px; line-height: 24px; font-weight: 700; }
+.paths__lead { margin-top: 12px; font-size: 17px; line-height: 26px; font-weight: 500; }
+.paths__card .legal-p { max-width: none; }
+.paths__tel { margin-top: 8px; }
+.legal-tel { display: flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 20px; border: 1px solid var(--chiziq); border-radius: 10px; background: #fff; font-weight: 700; text-decoration: none; }
+.paths__small { margin-top: 8px; font-size: 13px; line-height: 18px; color: var(--matn-2); }
+@media (min-width: 768px) {
+  .paths { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 28px; padding: 0 24px; }
+  .paths__card { padding: 20px 24px; }
+  .paths__card h2 { font-size: 20px; line-height: 28px; }
+  .paths__lead { margin-top: 14px; font-size: 19px; line-height: 30px; }
+  .legal-tel { display: inline-flex; }
+  .paths__small { margin-top: 10px; font-size: 14px; line-height: 20px; }
+  .kv--card div { display: block; }
+  .kv--card dt { font-size: 14px; line-height: 20px; }
+}
+
+/* Kompyuter. */
+@media (min-width: 1024px) {
+  .legal__main { max-width: 1280px; margin: 0 auto; padding: 16px 40px 0; }
+  .legal__main--toc { display: grid; grid-template-columns: 260px minmax(0, 1fr); grid-template-areas: "toc head" "toc draft" "toc body"; column-gap: 64px; }
+  .legal__main--toc > .legal__head { grid-area: head; }
+  .legal__main--toc > .legal__draft { grid-area: draft; }
+  .legal__main--toc > .legal__body { grid-area: body; min-width: 0; }
+  .legal__head { min-width: 0; padding: 0; }
+  .legal__head h1 { font-size: 40px; line-height: 48px; }
+  .legal__intro { max-width: 590px; font-size: 18px; line-height: 28px; }
+  .legal__meta--grid { max-width: 900px; }
+  .legal-button { height: 40px; }
+  .legal__draft { margin: 20px 0 0; }
+  .toc-fold--phone, .toc-fold--tablet { display: none; }
+  .toc-side { display: block; grid-area: toc; position: sticky; top: 24px; align-self: start; min-width: 0; }
+  .toc-side__title { margin-bottom: 8px; font-size: 15px; line-height: 20px; font-weight: 700; }
+  .toc-side a { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 12px; border-radius: 10px; font-size: 15px; line-height: 20px; text-decoration: none; }
+  .toc-side a[aria-current] { background: var(--zamin); font-weight: 700; }
+  .toc-side__n { flex: none; width: 24px; color: var(--matn-2); font-weight: 400; }
+  .legal-section { margin-top: 40px; padding: 32px 0 0; scroll-margin-top: 16px; }
+  .legal-section h2 { font-size: 24px; line-height: 32px; }
+  .clause__n { width: 48px; }
+  .kv div { grid-template-columns: 200px minmax(0, 1fr); }
+  .ltable--three :is(.ltable__head, .ltable__row) { grid-template-columns: 1.1fr 1fr 1.3fr; }
+  .ltable--two :is(.ltable__head, .ltable__row) { grid-template-columns: 240px minmax(0, 560px); }
+  .lcards--summary { grid-template-columns: repeat(auto-fit, minmax(clamp(calc((100% - 40px) / 4), calc((800px - 100%) * 999), calc((100% - 16px) / 2)), 1fr)); }
+  .lcards--summary .lcards__item { padding: 16px; }
+  .paths { padding: 0; }
+  .kv--card div { display: grid; grid-template-columns: 128px minmax(0, 1fr); }
+  .kv--card dt { font-size: 15px; line-height: inherit; }
+}
+
+/* Chop etish: faqat hujjat matni. */
+@media print {
+  .topbar, .legal__backrow, .legal__bottom, .legal__actions, .toc-side, .toc-fold, .site-footer, .legal__anchors { display: none !important; }
+  .legal__main--toc { display: block; }
+  .legal-section { break-inside: auto; }
+  .u-link { text-decoration: none; }
+}

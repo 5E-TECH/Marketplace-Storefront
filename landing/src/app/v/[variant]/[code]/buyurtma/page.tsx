@@ -4,15 +4,17 @@ import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { CheckIcon, DocIcon, NoCardIcon } from "@/components/icons";
 import { LeadForm } from "@/components/lead-form";
+import { NotFoundView } from "@/components/not-found-view";
 import { PageErrorView } from "@/components/page-error-view";
 import { Pixels } from "@/components/pixels";
 import { Total } from "@/components/price-block";
+import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { loadLanding, loadRegions } from "@/lib/load-landing";
 import { parseWhere, priceView } from "@/lib/pricing";
 import { landingUrl } from "@/lib/routing";
 import { trackingFromReferer } from "@/lib/tracking";
-import { BAD_NOTICE, FORM, formatSum, NOCARD, PAGE_ERROR, PAY } from "@/lib/texts";
+import { BAD_NOTICE, FORM, formatSum, NOCARD, PAY } from "@/lib/texts";
 
 /**
  * S3 buyurtma qadami (`S3-buyurtma`): xulosa kartasi (tovar, narx, yetkazish tanlovi, Jami), forma, Jami,
@@ -31,8 +33,8 @@ export default async function OrderStep({ params, searchParams }: Props) {
   const { variant, code } = await params;
   if (variant !== "s3") redirect(landingUrl(code));
   const loaded = await loadLanding(code);
-  if (!loaded.ok) return <PageErrorView retry={<a className="button button--secondary" href="">{PAGE_ERROR.retry}</a>} />;
-  if (!loaded.page) notFound();
+  if (!loaded.ok) return <PageErrorView />;
+  if (!loaded.page) return loaded.removed ? <NotFoundView removed /> : notFound();
   const page = loaded.page;
   if (page.state !== "OPEN") redirect(landingUrl(code));
   const view = priceView(page.price);
@@ -68,6 +70,7 @@ export default async function OrderStep({ params, searchParams }: Props) {
             </ul>
           } />
       </main>
+      <SiteFooter kind="s3" />
       <Pixels metaPixelId={page.metaPixelId} tiktokPixelId={page.tiktokPixelId} />
     </div>
   );

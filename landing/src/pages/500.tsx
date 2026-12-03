@@ -5,7 +5,7 @@ import { PAGE_ERROR } from "@/lib/texts";
 /**
  * xato-1 (SF-03): statik sotuvchi sahifasi hali yasalmagan paytda backend javob bermasa, sahifa xato tashlaydi
  * (xato sahifasi statik keshga yozilmasin — `app/v/[variant]/[code]/page.tsx`) va Next shu 500 sahifani beradi.
- * Statik HTML, JS siz ham ko‘rinadi; «Qayta urinish» — o‘sha manzilni qayta ochadi. Piksel yo‘q.
+ * Statik HTML, JS siz ham ko‘rinadi; «Qayta urinish» — o‘sha manzilni qayta ochadi (JS bilan — xato-2). Piksel yo‘q.
  */
 export default function ServerError() {
   return (
@@ -14,7 +14,7 @@ export default function ServerError() {
         <title>{`${PAGE_ERROR.title} | Elchi Market`}</title>
         <meta name="robots" content="noindex, nofollow" />
       </Head>
-      <PageErrorView retry={<a className="button button--secondary" href="">{PAGE_ERROR.retry}</a>} />
+      <PageErrorView />
     </>
   );
 }

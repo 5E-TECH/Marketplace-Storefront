@@ -69,9 +69,26 @@ Ism «Xato Sinov» — server xatosi, raqam `90 111 11 11` — dublikat.
   - Oqim: manzilli forma → «Rahmat» → Lead pikseli, S1 va S3 da.
 - Ikkalasi CI dagi `landing` job'ida.
 
+## Huquqiy va tizim sahifalari (SF-07)
+
+| Qism | Fayl | Manba |
+|---|---|---|
+| `/oferta`, `/maxfiylik`, `/qaytarish` — statik, backendsiz, cookie va piksel yo‘q; CDN keshi 5 daqiqa | `src/app/(huquqiy)/`, `src/lib/legal-texts.ts`, `src/components/legal/` | sf-oferta, sf-maxfiylik, sf-qaytarish-tartibi |
+| Rozilik versiyasi = `LEGAL_VERSION` (sahifada «Versiya»), formadagi «Ommaviy oferta» — yangi oynada | `src/lib/legal-texts.ts`, `src/lib/lead-form.ts` | BE-12 `consentVersion` |
+| {FOOT}: huquqiy havolalar va «Aloqa» oynasi (telefon sozlangan bo‘lsa) — sotuvchi, tizim va huquqiy sahifalarda | `src/components/site-footer.tsx`, `aloqa-link.tsx` | sf-karkas, karkas-4 |
+| 404-1 (noma’lum), 404-2 (o‘chirilgan: backend 410 [taklif]), xato-1/xato-2, to‘xtatilgan V1–V3 | `not-found-view.tsx`, `page-error-view.tsx`, `retry-button.tsx`, `stopped-view.tsx` | sf-landing-404, sf-xato, sf-landing-toxtatilgan |
+| Texnik ishlar: `MAINTENANCE=true` (+ ixtiyoriy `MAINTENANCE_ENDS_AT`, masalan `14:00`) — sotuvchi sahifasi yo‘llari `/texnik-ishlar` ni ko‘rsatadi, manzil o‘zgarmaydi; o‘chiq bo‘lsa `/texnik-ishlar` — 404 | `src/lib/maintenance.ts`, `src/middleware.ts`, `src/app/texnik-ishlar/` | sf-texnik-ishlar |
+
+- `MAINTENANCE` va `MAINTENANCE_ENDS_AT` ish paytida o‘qiladi: konteynerni qayta ishga tushirish kifoya, qayta build kerak emas.
+- Joy egalari («[huquqiy shaxs — EQ-10]», «[telefon — EQ-05]» va h.k.) mijozga chiqmaydi: qiymat yo‘q bo‘lsa band yoki qator ko‘rsatilmaydi.
+- Mock: `mockOchirilgan` — 404-2.
+- Backendda hali yo‘q [taklif]:
+  - `GET /landing/:code` o‘chirilgan kod uchun 410 (hozir 404 — sahifa 404-1 ni ko‘rsatadi);
+  - texnik ishlar holati yoki superadmin sozlamasi (hozir — muhit o‘zgaruvchisi);
+  - xaridor oferta/maxfiylik hujjat turi va `consentVersion` ni versiya bo‘yicha tekshirish.
+
 ## Hali yo‘q (keyingi kartalar)
 
 - Manzil maydonlari (viloyat, tuman, ko‘cha/uy) — SF-06. **Haqiqiy backend manzilsiz lidni 400 bilan rad etadi** — SF-02 SF-06 bilan birga ishga tushadi.
-- Statik HTML, kesh, Lighthouse — SF-03. Huquqiy sahifalar, {FOOT} va «Ommaviy oferta» havolasi sahifasi — SF-07.
 - S3 kompyuterdagi yuqori yopishqoq panel — [taklif] keyinroq; birinchi ekranda tugma bor.
 - Prod deploy (`docker-compose.prod.yml`, `marketplace_edge`, Cloudflare hostname) — domen (EQ-05) aniq bo‘lgach.
