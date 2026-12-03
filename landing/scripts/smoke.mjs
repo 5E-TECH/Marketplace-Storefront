@@ -38,8 +38,11 @@ if (!base) {
 }
 
 const text = async (response) => (await response.text()).replaceAll('<!-- -->', '');
-/** Sotuvchi piksellari (SF-03): huquqiy, xato va 404 sahifalarda bo‘lmasligi kerak (SF-07 TC4). */
-const PIXELS = /connect\.facebook\.net|analytics\.tiktok\.com|fbq\(|ttq\./;
+/**
+ * Sotuvchi piksellari (SF-03): huquqiy, xato, 404 va texnik ishlar sahifalarida bo‘lmasligi kerak (SF-07 TC4).
+ * Skriptlar brauzerda qo‘shiladi; server HTML ida piksel komponenti `mockPiksel` ID lari bilan ko‘rinadi.
+ */
+const PIXELS = /connect\.facebook\.net|analytics\.tiktok\.com|fbq\(|ttq\.|123456789012345|CABCDEFGH12345/;
 const get = (pathname, cookie) => fetch(`${base}${pathname}`, { redirect: 'manual', headers: cookie ? { cookie } : {} });
 const variantCookie = (response) => {
   for (const cookie of response.headers.getSetCookie()) {
@@ -376,7 +379,8 @@ if (!process.env.SMOKE_URL) {
   check('SF-07 texnik-1: MAINTENANCE=true (ish paytida, qayta build siz) — sotuvchi sahifasi o‘rnida texnik ishlar, huquqiy sahifalar ochiladi', async () => {
     const maintenance = await spawnServer({ MAINTENANCE: 'true', MAINTENANCE_ENDS_AT: '14:00' });
     try {
-      for (const pathname of [`/${CODE}`, `/${CODE}/buyurtma`, '/nomalumKod', '/texnik-ishlar']) {
+      // mockPiksel — sotuvchi piksellari bor sahifa: texnik ishlar paytida piksel yuklanmaydi (SF-07 mezoni).
+      for (const pathname of [`/${CODE}`, `/${CODE}/buyurtma`, '/mockPiksel', '/nomalumKod', '/texnik-ishlar']) {
         const response = await fetch(`${maintenance.base}${pathname}`, { redirect: 'manual' });
         assert.equal(response.status, 200, pathname);
         assert.equal(response.headers.get('set-cookie'), null, pathname);
@@ -385,7 +389,10 @@ if (!process.env.SMOKE_URL) {
         assert.match(html, /Taxminiy tugash vaqti:/, pathname);
         assert.match(html, /14:00/, pathname);
         assert.doesNotMatch(html, /lead-form|s3-order|data-variant="/, pathname);
+        assert.doesNotMatch(html, PIXELS, pathname);
       }
+      // Tekshiruvning o‘zi ishlaydi: texnik ishlar o‘chiq serverda mockPiksel da piksel bor.
+      assert.match(await page('/mockPiksel', 's1'), PIXELS);
       const legal = await fetch(`${maintenance.base}/oferta`);
       assert.equal(legal.status, 200);
       assert.match(await text(legal), /<h1>Ommaviy oferta<\/h1>/);
