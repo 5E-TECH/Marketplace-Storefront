@@ -1,11 +1,8 @@
 import Link from "next/link";
-import Image from "next/image";
-import { Star } from "lucide-react";
 import { catalogHref } from "@/lib/catalog-query";
-import { getSafeImageSrc } from "@/lib/product-storage";
 import { paginationItems } from "@/lib/pagination";
-import type { Banner, CatalogCategory, CatalogResult, ProductQuery, StorefrontShop } from "@/types/commerce";
-import { CategoryGrid, FeaturedShops, Products } from "./home-sections";
+import type { Banner, CatalogCategory, CatalogResult, ProductQuery } from "@/types/commerce";
+import { CategoryGrid, Products } from "./home-sections";
 import { BannerCarousel } from "./banner-carousel";
 import { ServiceHighlights } from "./service-highlights";
 import { ProductGrid } from "./product-grid";
@@ -24,15 +21,14 @@ function CatalogPagination({ query, catalog, basePath }: { query: ProductQuery; 
   </nav>;
 }
 
-export function StorefrontHome({ query, catalog, featuredShops = [], banners = [] }: { query: ProductQuery; catalog: CatalogResult; featuredShops?: StorefrontShop[]; banners?: Banner[] }) {
+export function StorefrontHome({ query, catalog, banners = [] }: { query: ProductQuery; catalog: CatalogResult; banners?: Banner[] }) {
   // Keyingi sahifa, saralash yoki qidiruvda foydalanuvchi to'g'ridan-to'g'ri ro'yxatni ko'rsin.
   const landing = (query.page ?? 1) === 1 && !query.search && query.sort === "createdAt:desc";
   return <main className="home-page">
     {/* Sahifa sarlavhasi qidiruv tizimi va ekran o'quvchi uchun; ko'rinadigan qism — bannerlar. */}
-    <h1 className="sr-only">Elchi Market — O‘zbekistondagi onlayn do‘kon va marketplace</h1>
+    <h1 className="sr-only">Elchi Market — O‘zbekiston bo‘ylab yetkazib beriladigan tovarlar</h1>
     {landing && <Container><BannerCarousel banners={banners}/></Container>}
     {landing && <ServiceHighlights/>}
-    <FeaturedShops shops={featuredShops}/>
     <Products products={catalog.data} total={catalog.total} query={query} basePath="/" apiError={catalog.error}/>
     <CatalogPagination query={query} catalog={catalog} basePath="/"/>
   </main>;
@@ -66,18 +62,5 @@ export function SearchStorefront({ query, catalog, suggestions }: { query: Produ
       <CatalogPagination query={query} catalog={catalog} basePath="/qidiruv"/>
       {!catalog.error && !catalog.data.length && suggestions.length > 0 && <Container><section className="content-section search-alternatives"><h2>Balki bular kerakdir</h2><p>So‘zni qisqaroq yoki boshqacha yozib ko‘ring — masalan, “telefon” o‘rniga “smartfon”.</p><ProductGrid products={suggestions}/></section></Container>}
     </>}
-  </main>;
-}
-
-export function ShopStorefront({ shop, query, catalog }: { shop: StorefrontShop; query: ProductQuery; catalog: CatalogResult }) {
-  const basePath = `/dokon/${encodeURIComponent(shop.slug)}`;
-  return <main>
-    <Container>
-      <Breadcrumbs items={[{ label: "Bosh sahifa", href: "/" }, { label: shop.name }]}/>
-      <header className="catalog-hero shop-hero">{shop.logoUrl ? <Image src={getSafeImageSrc(shop.logoUrl)} alt="" width={92} height={92}/> : <span>{shop.name.charAt(0).toLocaleUpperCase("uz")}</span>}<div><small>Do‘kon</small><h1>{shop.name}</h1>{(shop.description || shop.address) && <p>{shop.description || shop.address}</p>}<p className="shop-rating">{shop.rating > 0 ? <><Star aria-hidden/><b>{shop.rating.toFixed(1)}</b> reyting</> : "Hali baholanmagan"}</p></div></header>
-    </Container>
-    <Container><PriceFilterForm action={basePath} query={query} searchLabel="Do‘kon ichida qidirish" submitLabel="Ko‘rsatish" resetHref={basePath}/></Container>
-    <Products products={catalog.data} total={catalog.total} query={query} basePath={basePath} title={`${shop.name} mahsulotlari`} apiError={catalog.error}/>
-    <CatalogPagination query={query} catalog={catalog} basePath={basePath}/>
   </main>;
 }

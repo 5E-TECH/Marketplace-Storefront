@@ -71,6 +71,14 @@ const nextConfig: NextConfig = {
     minimumCacheTTL: 60 * 60 * 24 * 30,
   },
   poweredByHeader: false,
+  // SF-04: do‘kon sahifalari olib tashlandi — eski havolalar (qidiruv indeksi, ulashilgan linklar) katalogga
+  // doimiy 301 bilan o‘tadi. `permanent: true` 308 beradi, karta esa aynan 301 talab qiladi.
+  async redirects() {
+    return [
+      { source: "/dokon", destination: "/katalog", statusCode: 301 },
+      { source: "/dokon/:path*", destination: "/katalog", statusCode: 301 },
+    ];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders(process.env.NODE_ENV === "production") },

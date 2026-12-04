@@ -42,7 +42,7 @@ test('browser uses same-origin proxy and session headers without exposing backen
   });
   const { apiRequest } = loadTypeScript('src/lib/api.ts', {
     '@/config/env': config,
-    '@/lib/access-token': { sessionHeaders: () => ({ 'X-Session-Id': 'guest-test' }), getAccessToken: () => null },
+    '@/lib/session': { sessionHeaders: () => ({ 'X-Session-Id': 'guest-test' }) },
   });
   assert.deepEqual(await apiRequest('/storefront/products', { params: { limit: 5 }, headers: new Headers({ Authorization: 'Bearer override' }), validate: validateStorefrontProductsPageDto }), page);
 });
@@ -71,112 +71,25 @@ test('proxy backend cookie’sini storefront domeniga moslaydi (Domain yo‘q, y
   ]);
 });
 
-test('checkout proxy forwards guest session and idempotency headers upstream', async () => {
+test('savat proksisi mehmon kalitini (x-session-id) va idempotency sarlavhasini backendga uzatadi', async () => {
   let forwarded;
   const { proxyBackend } = loadTypeScript('src/lib/backend-proxy.ts', {
     'next/server': { NextResponse: { json: (body, init) => Response.json(body, init) } },
     '@/lib/api': {
       ApiError: class ApiError extends Error {},
-      apiResponse: async (path, options) => { forwarded = { path, options }; return Response.json({ id: 'order-1' }, { status: 201 }); },
+      apiResponse: async (path, options) => { forwarded = { path, options }; return Response.json({ items: [], totalAmount: 0, totalQuantity: 0 }, { status: 201 }); },
     },
   });
   const request = {
     method: 'POST',
     headers: new Headers({ 'X-Session-Id': 'guest-1', 'Idempotency-Key': 'request-1', 'Content-Type': 'application/json' }),
-    text: async () => '{"paymentMethod":"cod"}',
+    text: async () => '{"productId":"42","quantity":1}',
     nextUrl: { searchParams: new URLSearchParams() },
   };
-  const response = await proxyBackend(request, '/checkout');
+  const response = await proxyBackend(request, '/storefront/cart/items');
   assert.equal(response.status, 201);
   assert.equal(forwarded.options.headers.get('x-session-id'), 'guest-1');
   assert.equal(forwarded.options.headers.get('idempotency-key'), 'request-1');
-});
-
-test('generic proxy explicitly allows checkout preview, create and confirm routes', async () => {
-  const paths = [];
-  const route = loadTypeScript('src/app/api/backend/[...path]/route.ts', {
-    'next/server': { NextResponse: { json: (body, init) => Response.json(body, init) } },
-    '@/lib/backend-proxy': { proxyBackend: async (_request, path) => { paths.push(path); return new Response(null, { status: 201 }); } },
-  });
-  const request = { method: 'POST' };
-  await route.POST(request, { params: Promise.resolve({ path: ['checkout', 'delivery-preview'] }) });
-  await route.POST(request, { params: Promise.resolve({ path: ['checkout'] }) });
-  await route.POST(request, { params: Promise.resolve({ path: ['checkout', 'order-1', 'confirm'] }) });
-  const getRequest = { method: 'GET' };
-  await route.GET(getRequest, { params: Promise.resolve({ path: ['regions'] }) });
-  await route.GET(getRequest, { params: Promise.resolve({ path: ['regions', '1', 'districts'] }) });
-  await route.GET(getRequest, { params: Promise.resolve({ path: ['storefront', 'shops', 'featured'] }) });
-  await route.POST(request, { params: Promise.resolve({ path: ['payments'] }) });
-  assert.deepEqual(paths, ['/checkout/delivery-preview', '/checkout', '/checkout/order-1/confirm', '/regions', '/regions/1/districts', '/storefront/shops/featured', '/payments']);
-});
-
-test('generic proxy allows the tracking route once backend implements its contract', async () => {
-  const paths = [];
-  const route = loadTypeScript('src/app/api/backend/[...path]/route.ts', {
-    'next/server': { NextResponse: { json: (body, init) => Response.json(body, init) } },
-    '@/lib/backend-proxy': { proxyBackend: async (_request, path) => { paths.push(path); return Response.json({ status: 'CONFIRMED' }); } },
-  });
-  const response = await route.GET({ method: 'GET' }, { params: Promise.resolve({ path: ['orders', 'order-1', 'tracking'] }) });
-  assert.equal(response.status, 200);
-  assert.deepEqual(paths, ['/orders/order-1/tracking']);
-});
-
-test('generic proxy allows buyer order cancellation only as POST', async () => {
-  const calls = [];
-  const route = loadTypeScript('src/app/api/backend/[...path]/route.ts', {
-    'next/server': { NextResponse: { json: (body, init) => Response.json(body, init) } },
-    '@/lib/backend-proxy': { proxyBackend: async (request, path) => { calls.push([request.method, path]); return Response.json({ id: 'order-1', status: 'CANCELLED', idempotent: false }, { status: 201 }); } },
-  });
-  const context = { params: Promise.resolve({ path: ['orders', 'order-1', 'refund'] }) };
-  assert.equal((await route.POST({ method: 'POST' }, context)).status, 201);
-  const get = await route.GET({ method: 'GET' }, context);
-  assert.equal(get.status, 405);
-  assert.equal(get.headers.get('Allow'), 'POST');
-  assert.deepEqual(calls, [['POST', '/orders/order-1/refund']]);
-});
-
-test('generic proxy allows buyer return requests: create as POST, list and detail as GET', async () => {
-  const calls = [];
-  const route = loadTypeScript('src/app/api/backend/[...path]/route.ts', {
-    'next/server': { NextResponse: { json: (body, init) => Response.json(body, init) } },
-    '@/lib/backend-proxy': { proxyBackend: async (request, path) => { calls.push([request.method, path]); return new Response(null, { status: 200 }); } },
-  });
-  const at = (...path) => ({ params: Promise.resolve({ path }) });
-  assert.equal((await route.POST({ method: 'POST' }, at('orders', '62', 'returns'))).status, 200);
-  assert.equal((await route.GET({ method: 'GET' }, at('returns'))).status, 200);
-  assert.equal((await route.GET({ method: 'GET' }, at('returns', '1'))).status, 200);
-  // Sotuvchi/admin amallari storefront proxy orqali ochilmaydi.
-  assert.equal((await route.POST({ method: 'POST' }, at('returns', '1'))).status, 405);
-  assert.equal((await route.GET({ method: 'GET' }, at('orders', '62', 'returns'))).status, 405);
-  assert.equal((await route.POST({ method: 'POST' }, at('seller', 'returns', '1', 'approve'))).status, 404);
-  assert.deepEqual(calls, [['POST', '/orders/62/returns'], ['GET', '/returns'], ['GET', '/returns/1']]);
-});
-
-test('generic proxy allows buyer notifications: list GET, read and read-all PATCH', async () => {
-  const calls = [];
-  const route = loadTypeScript('src/app/api/backend/[...path]/route.ts', {
-    'next/server': { NextResponse: { json: (body, init) => Response.json(body, init) } },
-    '@/lib/backend-proxy': { proxyBackend: async (request, path) => { calls.push([request.method, path]); return new Response(null, { status: 200 }); } },
-  });
-  const at = (...path) => ({ params: Promise.resolve({ path }) });
-  assert.equal((await route.GET({ method: 'GET' }, at('notifications'))).status, 200);
-  assert.equal((await route.PATCH({ method: 'PATCH' }, at('notifications', '11', 'read'))).status, 200);
-  assert.equal((await route.PATCH({ method: 'PATCH' }, at('notifications', 'read-all'))).status, 200);
-  assert.equal((await route.DELETE({ method: 'DELETE' }, at('notifications', '11'))).status, 404);
-  assert.equal((await route.POST({ method: 'POST' }, at('notifications'))).status, 405);
-  assert.deepEqual(calls, [['GET', '/notifications'], ['PATCH', '/notifications/11/read'], ['PATCH', '/notifications/read-all']]);
-});
-
-test('generic proxy allows public review reads and authenticated review writes', async () => {
-  const calls = [];
-  const route = loadTypeScript('src/app/api/backend/[...path]/route.ts', {
-    'next/server': { NextResponse: { json: (body, init) => Response.json(body, init) } },
-    '@/lib/backend-proxy': { proxyBackend: async (request, path) => { calls.push([request.method, path]); return new Response(null, { status: 200 }); } },
-  });
-  const context = { params: Promise.resolve({ path: ['storefront', 'products', '6', 'reviews'] }) };
-  await route.GET({ method: 'GET' }, context);
-  await route.POST({ method: 'POST' }, context);
-  assert.deepEqual(calls, [['GET', '/storefront/products/6/reviews'], ['POST', '/storefront/products/6/reviews']]);
 });
 
 test('offline, 404, 500 and proxy timeout produce explicit API error kinds', async (t) => {
@@ -221,7 +134,7 @@ test('bad JSON, HTML success and incompatible product fields cannot silently suc
 test('204 is accepted for mutations but rejected when a catalog is required', async (t) => {
   const { apiRequest } = client();
   t.mock.method(globalThis, 'fetch', async () => new Response(null, { status: 204 }));
-  assert.equal(await apiRequest('/cart/items/1', { method: 'DELETE' }), undefined);
+  assert.equal(await apiRequest('/storefront/cart/items/1', { method: 'DELETE' }), undefined);
   await assert.rejects(apiRequest('/storefront/products', { validate: validateStorefrontProductsPageDto }), { kind: 'invalid_response' });
 });
 
@@ -236,23 +149,6 @@ test('invalid configuration and upstream path escapes never send a request', asy
   assert.equal(mockedFetch.mock.callCount(), 0);
 });
 
-test('contract cart rows keep price snapshots and resolve each product only once', async () => {
-  const calls = [];
-  const cartResponse = { ...fixture(schemas.CartDto), items: [
-    { ...fixture(schemas.CartItemDto), id: '1', productId: product.id, unitPriceSnapshot: 125, quantity: 2 },
-    { ...fixture(schemas.CartItemDto), id: '2', productId: product.id, unitPriceSnapshot: 150, quantity: 1 },
-  ] };
-  const { cartService, cartTotals } = loadTypeScript('src/services/cart.service.ts', { '@/lib/api': {
-    apiRequest: async (path, options) => { calls.push(path); const data = path === '/cart' ? cartResponse : product; assert.ok(options.validate(data)); return data; },
-    ApiError: class extends Error {},
-  } });
-  const cart = await cartService.get();
-  assert.equal(cart.items.length, 2);
-  assert.equal(cart.items[0].shopId, cartResponse.items[0].shopId);
-  assert.deepEqual(cartTotals(cart.items), { quantity: 3, subtotal: 400 });
-  assert.deepEqual(calls, ['/cart', `/storefront/products/${product.id}`]);
-});
-
 function withWindow(t, value = {}) {
   const previousWindow = globalThis.window;
   globalThis.window = { dispatchEvent: () => true, ...value };
@@ -263,58 +159,11 @@ function withWindow(t, value = {}) {
 test('CSRF: brauzer so‘rovlari X-Requested-With bilan ketadi, SSR uni o‘zi yasamaydi', async (t) => {
   const seen = [];
   t.mock.method(globalThis, 'fetch', async (url, options) => { seen.push(options.headers.get('X-Requested-With')); return Response.json({}); });
-  await client().apiRequest('/cart/items', { method: 'POST', body: {} });
+  await client().apiRequest('/storefront/cart/items', { method: 'POST', body: {} });
   withWindow(t);
-  const browser = loadTypeScript('src/lib/api.ts', { '@/config/env': config, '@/lib/access-token': { sessionHeaders: () => ({}), hasAuthSession: () => false } });
-  await browser.apiRequest('/cart/items', { method: 'POST', body: {} });
+  const browser = loadTypeScript('src/lib/api.ts', { '@/config/env': config, '@/lib/session': { sessionHeaders: () => ({}) } });
+  await browser.apiRequest('/storefront/cart/items', { method: 'POST', body: {} });
   assert.deepEqual(seen, [null, 'XMLHttpRequest']);
-});
-
-test('401: bitta refresh (parallel so‘rovlar uchun ham), eski Bearer’siz qayta yuborish, cookie rejimiga o‘tish', async (t) => {
-  withWindow(t);
-  const calls = [];
-  let cookieMode = 0;
-  let authorized = false;
-  t.mock.method(globalThis, 'fetch', async (url, options) => {
-    calls.push([options.method ?? 'GET', url, options.headers.get('Authorization')]);
-    if (url === '/api/backend/auth/refresh') { authorized = true; return Response.json({ statusCode: 200, data: {} }); }
-    return authorized ? Response.json({ data: { ok: true } }) : Response.json({ message: 'Token muddati tugagan' }, { status: 401 });
-  });
-  const { apiRequest } = loadTypeScript('src/lib/api.ts', { '@/config/env': config, '@/lib/access-token': {
-    sessionHeaders: () => ({}), hasAuthSession: () => true, markCookieSession: () => { cookieMode += 1; }, setAccessToken: () => assert.fail('cookie rejimida token saqlanmaydi'),
-  } });
-  const results = await Promise.all([apiRequest('/orders', { headers: { Authorization: 'Bearer eski' } }), apiRequest('/favorites')]);
-  assert.deepEqual(results, [{ ok: true }, { ok: true }]);
-  assert.equal(calls.filter(([, url]) => url.endsWith('/auth/refresh')).length, 1, 'refresh bir marta');
-  assert.equal(cookieMode, 1);
-  assert.deepEqual(calls.filter(([, url]) => url === '/api/backend/orders').map(([, , auth]) => auth), ['Bearer eski', null], 'qayta so‘rovda eski token yo‘q');
-});
-
-test('401: refresh tanada token qaytarsa u saqlanadi; refresh rad etilsa sessiya tugaydi; auth yo‘llari refresh qilinmaydi', async (t) => {
-  const events = [];
-  withWindow(t, { dispatchEvent: (event) => { events.push(event.type); return true; } });
-  let refreshOk = true;
-  const tokens = [];
-  const urls = [];
-  t.mock.method(globalThis, 'fetch', async (url) => {
-    urls.push(url);
-    if (url === '/api/backend/auth/refresh') return refreshOk ? Response.json({ data: { accessToken: 'yangi' } }) : Response.json({ message: 'Refresh yaroqsiz' }, { status: 401 });
-    return Response.json({ message: 'Ruxsat yo‘q' }, { status: 401 });
-  });
-  const { apiRequest } = loadTypeScript('src/lib/api.ts', { '@/config/env': config, '@/lib/access-token': {
-    sessionHeaders: () => ({}), hasAuthSession: () => true, markCookieSession: () => assert.fail('token kelgan'), setAccessToken: (token) => tokens.push(token),
-  } });
-  await assert.rejects(apiRequest('/orders'), (error) => error.status === 401);
-  assert.deepEqual(tokens, ['yangi']);
-  assert.deepEqual(urls, ['/api/backend/orders', '/api/backend/auth/refresh', '/api/backend/orders'], 'faqat bir marta qayta urinadi');
-  refreshOk = false;
-  urls.length = 0;
-  await assert.rejects(apiRequest('/orders'), (error) => error.status === 401);
-  assert.deepEqual(urls, ['/api/backend/orders', '/api/backend/auth/refresh']);
-  assert.ok(events.includes('elchi:auth-expired'));
-  urls.length = 0;
-  await assert.rejects(apiRequest('/auth/login', { method: 'POST', body: {} }), (error) => error.status === 401);
-  assert.deepEqual(urls, ['/api/backend/auth/login'], 'noto‘g‘ri parolda refresh yo‘q');
 });
 
 test('proxy CSRF, X-Forwarded-For (o‘zgartirmasdan) va X-Forwarded-Proto ni uzatadi, o‘zi qo‘shmaydi', async () => {
@@ -324,42 +173,11 @@ test('proxy CSRF, X-Forwarded-For (o‘zgartirmasdan) va X-Forwarded-Proto ni uz
     '@/lib/api': { ApiError: class ApiError extends Error {}, apiResponse: async (_path, options) => { forwarded.push(options.headers); return Response.json({}); } },
   });
   const request = (headers) => ({ method: 'POST', headers: new Headers(headers), text: async () => '{}', nextUrl: { searchParams: new URLSearchParams() } });
-  await proxyBackend(request({ 'X-Requested-With': 'XMLHttpRequest', 'X-Forwarded-For': '203.0.113.9, 62.164.155.87', 'X-Forwarded-Proto': 'https' }), '/cart/items');
+  await proxyBackend(request({ 'X-Requested-With': 'XMLHttpRequest', 'X-Forwarded-For': '203.0.113.9, 62.164.155.87', 'X-Forwarded-Proto': 'https' }), '/storefront/cart/items');
   assert.equal(forwarded[0].get('x-requested-with'), 'XMLHttpRequest');
   assert.equal(forwarded[0].get('x-forwarded-for'), '203.0.113.9, 62.164.155.87', 'mijoz yozgan qiymat ham, haqiqiy IP ham o‘z joyida');
   assert.equal(forwarded[0].get('x-forwarded-proto'), 'https');
-  await proxyBackend(request({}), '/cart/items');
+  await proxyBackend(request({}), '/storefront/cart/items');
   assert.equal(forwarded[1].get('x-requested-with'), null, 'boshqa saytdan kelgan forma uchun sarlavha yasalmaydi');
   assert.equal(forwarded[1].get('x-forwarded-for'), null);
-});
-
-test('generic proxy allows session refresh only as POST', async () => {
-  const paths = [];
-  const route = loadTypeScript('src/app/api/backend/[...path]/route.ts', {
-    'next/server': { NextResponse: { json: (body, init) => Response.json(body, init) } },
-    '@/lib/backend-proxy': { proxyBackend: async (_request, path) => { paths.push(path); return Response.json({}); } },
-  });
-  assert.equal((await route.POST({ method: 'POST' }, { params: Promise.resolve({ path: ['auth', 'refresh'] }) })).status, 200);
-  assert.equal((await route.GET({ method: 'GET' }, { params: Promise.resolve({ path: ['auth', 'refresh'] }) })).status, 405);
-  assert.deepEqual(paths, ['/auth/refresh']);
-});
-
-test('savat qatori nomi va rasmi kontraktdan (productName, imageUrl); mahsulot yuklanmasa ham ko‘rinadi', async () => {
-  const cartResponse = { ...fixture(schemas.CartDto), items: [
-    { ...fixture(schemas.CartItemDto), id: '1', productId: 'p1', productName: 'Smartfon X 128GB', imageUrl: 'https://cdn.test/v1.webp' },
-    { ...fixture(schemas.CartItemDto), id: '2', productId: 'p2', productName: 'Choy', imageUrl: null },
-  ] };
-  const { cartService } = loadTypeScript('src/services/cart.service.ts', { '@/lib/api': {
-    apiRequest: async (path, options) => {
-      if (path === '/cart') { assert.ok(options.validate(cartResponse), 'kontrakt validatori yangi maydonlarni qabul qiladi'); return cartResponse; }
-      if (path === '/storefront/products/p1') return { ...product, id: 'p1', name: 'Jonli nom', images: ['https://cdn.test/main.webp'] };
-      throw new Error('mahsulot topilmadi');
-    },
-    ApiError: class extends Error {},
-  } });
-  const [first, second] = (await cartService.get()).items;
-  assert.equal(first.product.name, 'Smartfon X 128GB', 'savatga qo‘shilgandagi nom (buyurtmaga ham shu o‘tadi)');
-  assert.equal(first.product.image, 'https://cdn.test/v1.webp', 'variant rasmi');
-  assert.equal(second.product.name, 'Choy', 'mahsulot so‘rovi yiqilsa ham “Mahsulot #id” emas');
-  assert.equal(second.product.image, '/placeholder-product.svg');
 });

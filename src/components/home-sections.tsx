@@ -1,9 +1,7 @@
-import { ArrowRight, Package, Star } from "lucide-react";
-import Image from "next/image";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { catalogHref } from "@/lib/catalog-query";
-import { getSafeImageSrc } from "@/lib/product-storage";
-import type { CatalogCategory, Product, ProductQuery, ProductSort, StorefrontShop } from "@/types/commerce";
+import type { CatalogCategory, Product, ProductQuery, ProductSort } from "@/types/commerce";
 import { ProductGrid } from "./product-grid";
 import { Container } from "./ui";
 import { CategoryIcon } from "./category-icon";
@@ -11,18 +9,6 @@ import { CategoryIcon } from "./category-icon";
 export function CategoryGrid({ categories }: { categories: CatalogCategory[] }) {
   if (!categories.length) return null;
   return <Container><section className="category-grid" aria-label="Kategoriyalar">{categories.slice(0, 6).map((category) => <Link href={`/katalog/${encodeURIComponent(category.slug)}`} className="category-card" key={category.id}><CategoryIcon className="category-card-icon" name={category.name} iconUrl={category.iconUrl}/><span><b>{category.name}</b></span><ArrowRight size={18}/></Link>)}</section></Container>;
-}
-
-export function FeaturedShops({ shops }: { shops: StorefrontShop[] }) {
-  if (!shops.length) return null;
-  return <Container><section className="featured-shops" aria-labelledby="featured-shops-title">
-    <div className="section-header"><h2 id="featured-shops-title">Tavsiya etilgan do‘konlar</h2></div>
-    <div className="featured-shops-grid">{shops.map((shop) => <Link className="featured-shop-card" href={`/dokon/${encodeURIComponent(shop.slug)}`} key={shop.id}>
-      <span className="featured-shop-logo">{shop.logoUrl ? <Image src={getSafeImageSrc(shop.logoUrl)} alt="" width={72} height={72}/> : shop.name.charAt(0).toLocaleUpperCase("uz")}</span>
-      <span className="featured-shop-copy"><b>{shop.name}</b>{shop.description && <small>{shop.description}</small>}<span className="featured-shop-meta">{shop.rating > 0 ? <span><Star size={14} fill="currentColor"/> {shop.rating.toFixed(1)}</span> : <span className="featured-shop-unrated">Hali baholanmagan</span>}{shop.productCount !== undefined && <span><Package size={14}/> {shop.productCount} ta mahsulot</span>}</span></span>
-      <ArrowRight aria-hidden size={19}/>
-    </Link>)}</div>
-  </section></Container>;
 }
 
 // `short` — telefonda uchala variant bir qatorga sig'ishi uchun.

@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Elchi Market",
     short_name: "Elchi Market",
-    description: "O‘zbekistondagi do‘konlarning mahsulotlari bitta joyda.",
+    description: "O‘zbekiston bo‘ylab yetkazib beriladigan tovarlar.",
     start_url: "/",
     display: "standalone",
     background_color: "#ffffff",

@@ -21,7 +21,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const [{ slug }, rawQuery, categories] = await Promise.all([params, searchParams, categoryService.list()]);
   const category = requireCategory(categories, slug);
   const basePath = `/katalog/${encodeURIComponent(category.slug)}`;
-  const description = clipDescription(`${category.name}: Elchi Market’dagi do‘konlardan mahsulotlar va narxlar. Narx bo‘yicha saralang, onlayn buyurtma bering — O‘zbekiston bo‘ylab yetkazib beramiz, qabul qilganda to‘laysiz.`);
+  const description = clipDescription(`${category.name}: Elchi Market’dagi mahsulotlar va narxlar. Narx bo‘yicha saralang, onlayn buyurtma bering — O‘zbekiston bo‘ylab yetkazib beramiz, qabul qilganda to‘laysiz.`);
   return { title: pagedTitle(`${category.name} — narxlar va onlayn xarid`, rawQuery), description, ...listingSeo(basePath, rawQuery), openGraph: { ...baseOpenGraph, title: category.name, description, url: basePath, images: defaultOpenGraphImages } };
 }
 

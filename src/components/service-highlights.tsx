@@ -1,15 +1,15 @@
-import { Banknote, PackageSearch, Truck, Undo2 } from "lucide-react";
+import { Banknote, Package, PhoneCall, Truck } from "lucide-react";
 import { Container } from "./ui";
 
 /**
- * Bosh sahifadagi xarid afzalliklari. Faqat haqiqatan ishlayotgan xizmatlar: yetkazish narxi checkout'da
- * hisoblanadi, to'lov — qabul qilganda (v1 COD), kuzatish va qaytarish (backend `RETURN_WINDOW_DAYS`, standart 10).
+ * Bosh sahifadagi xarid afzalliklari — lid-sotuv modeli (SF-04): operator tasdiqlaydi, hamma tovar bitta posilkada,
+ * to'lov qabul qilganda. Kabinetdagi buyurtma kuzatuvi va onlayn qaytarish olib tashlangan.
  */
 const items = [
-  { icon: Truck, title: "O‘zbekiston bo‘ylab yetkazish", text: "Narxi manzilga qarab hisoblanadi" },
+  { icon: Truck, title: "O‘zbekiston bo‘ylab yetkazish", text: "Elchi Pochta olib boradi" },
   { icon: Banknote, title: "Qabul qilganda to‘lash", text: "Naqd yoki kuryer terminali orqali" },
-  { icon: PackageSearch, title: "Buyurtmani kuzatish", text: "Har bir bosqich ko‘rinib turadi" },
-  { icon: Undo2, title: "Oson qaytarish", text: "Yetkazilgach 10 kun ichida" },
+  { icon: PhoneCall, title: "Operator tasdiqlaydi", text: "Qo‘ng‘iroq yoki SMS orqali" },
+  { icon: Package, title: "Hammasi bitta posilkada", text: "Yetkazish bir marta, og‘irlikka qarab" },
 ] as const;
 
 export function ServiceHighlights() {

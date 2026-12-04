@@ -7,7 +7,6 @@ const storefront = (process.env.SEO_STOREFRONT_URL ?? "https://elchimarket.uz").
 const canonicalBase = (process.env.SEO_CANONICAL_URL ?? storefront).replace(/\/+$/, "");
 const admin = process.env.SEO_ADMIN_URL?.replace(/\/+$/, "");
 const productId = process.env.SEO_PRODUCT_ID ?? "6";
-const shopSlug = process.env.SEO_SHOP_SLUG ?? "qa-seller-4925281-4925281";
 
 const get = async (url) => {
   const response = await fetch(url, { redirect: "follow" });
@@ -31,11 +30,11 @@ assertIndexablePage(home, "/");
 
 const storefrontRobots = await get(`${storefront}/robots.txt`);
 assert.match(storefrontRobots, /User-Agent: \*[\s\S]*Allow: \//i, "TC3: storefront robots katalogni ochishi kerak");
-assert.doesNotMatch(storefrontRobots, /Disallow: \/(?:product|dokon)/, "Mahsulot va do‘kon sahifalari robotsda yopilmasligi kerak");
+assert.doesNotMatch(storefrontRobots, /Disallow: \/(?:product|katalog)/, "Mahsulot va katalog sahifalari robotsda yopilmasligi kerak");
 
 const sitemap = await get(`${storefront}/sitemap.xml`);
 assert.match(sitemap, new RegExp(`<loc>${canonicalBase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/product/${productId}</loc>`), "Sitemap mahsulotni o‘z ichiga olishi kerak");
-assert.match(sitemap, new RegExp(`<loc>${canonicalBase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/dokon/${shopSlug}</loc>`), "Sitemap do‘konni o‘z ichiga olishi kerak");
+assert.doesNotMatch(sitemap, /\/dokon\//, "SF-04: sitemapda do‘kon sahifalari yo‘q");
 
 const product = await get(`${storefront}/product/${encodeURIComponent(productId)}`);
 assertIndexablePage(product, `/product/${productId}`);
@@ -45,15 +44,19 @@ assert.match(product, /<meta property="og:image" content="https?:\/\/[^\"]+"\s*\
 assert.match(product, new RegExp(`<link rel="canonical" href="${canonicalBase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/product/${productId}"\\s*/?>`), "Mahsulot canonical manzili kerak");
 assert.match(product, /<script type="application\/ld\+json">[^<]*"@type":"Product"[^<]*"priceCurrency":"UZS"[^<]*"availability":"https:\/\/schema\.org\/(?:InStock|OutOfStock)"[^<]*<\/script>/, "Google Product JSON-LD narx va mavjudlik bilan kerak");
 
-const shop = await get(`${storefront}/dokon/${encodeURIComponent(shopSlug)}`);
-assertIndexablePage(shop, `/dokon/${shopSlug}`);
-assert.match(shop, /<h1>[^<]+<\/h1>/, "Do‘kon SSR HTML ichida nom bilan chiqishi kerak");
-assert.match(shop, new RegExp(`<link rel="canonical" href="${canonicalBase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/dokon/${shopSlug}"\\s*/?>`), "Do‘kon canonical manzili kerak");
-assert.match(shop, /<meta property="og:title" content="[^"]+"\s*\/?>/, "Do‘kon ulashish teglari kerak");
+// SF-04 TC1: eski do‘kon havolasi katalogga doimiy 301 bilan o‘tadi.
+const oldShop = await fetch(`${storefront}/dokon/abc`, { redirect: "manual" });
+assert.equal(oldShop.status, 301, "SF-04 TC1: /dokon/abc — 301");
+assert.equal(new URL(oldShop.headers.get("location"), storefront).pathname, "/katalog", "SF-04 TC1: Location /katalog");
 
-// Ochiq sahifalar indekslanadi; savatcha, kabinet, checkout kabi shaxsiy sahifalar esa noindex.
+// Ochiq sahifalar indekslanadi; savat — noindex. Kirish, kabinet, checkout olib tashlangan (SF-04) — 404 va noindex.
 const publicRoutes = ["/katalog", "/qidiruv"];
-const privateRoutes = ["/cart", "/checkout", "/favorites", "/login", "/register", "/forgot-password", "/profile", "/profile/orders", "/orders/seo-test"];
+const privateRoutes = ["/cart"];
+for (const route of ["/checkout", "/favorites", "/login", "/register", "/forgot-password", "/profile", "/profile/orders", "/orders/seo-test"]) {
+  const response = await fetch(`${storefront}${route}`);
+  assert.equal(response.status, 404, `SF-04: ${route} — 404`);
+  assert.match(await response.text(), /<meta name="robots" content="[^"]*noindex/i, `${route}: 404 sahifasi noindex`);
+}
 const staticRoutes = [...publicRoutes, ...privateRoutes];
 const staticPages = await Promise.all(staticRoutes.map(async (route) => [route, await get(`${storefront}${route}`)]));
 for (const [route, html] of staticPages) {
@@ -79,4 +82,4 @@ if (admin) {
   assert.ok(/noindex/i.test(xRobots) || /<meta name="robots" content="[^"]*noindex/i.test(adminDom), "TC3: kabinet header yoki meta orqali noindex bo‘lishi kerak");
 }
 
-console.log(`PASS SEO: ${storefront} SSR/index/canonical/sitemap; product ${productId} Open Graph va JSON-LD; shop ${shopSlug}.${admin ? ` ${admin} login/noindex.` : ""}`);
+console.log(`PASS SEO: ${storefront} SSR/index/canonical/sitemap; product ${productId} Open Graph va JSON-LD; /dokon/abc -> 301 /katalog; olib tashlangan yo‘llar 404.${admin ? ` ${admin} login/noindex.` : ""}`);

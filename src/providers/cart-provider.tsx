@@ -1,7 +1,6 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { authService } from "@/services/auth.service";
 import { cartService, cartTotals } from "@/services/cart.service";
 import { errorMessage } from "@/lib/errors";
 import { useToast } from "./toast-provider";
@@ -15,7 +14,7 @@ type CartActionsContextValue = { items: CartItem[]; loading: boolean; ready: boo
 const CartActionsContext = createContext<CartActionsContextValue | null>(null);
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
-  const [cart, setCart] = useState<Cart>({ items: [] });
+  const [cart, setCart] = useState<Cart>({ items: [], totalAmount: 0, totalQuantity: 0 });
   const [loading, setLoading] = useState(true);
   // Savat birinchi marta yuklanguncha kartalar mahsulot savatda bor-yo'qligini bilmaydi: shu paytda qo'shish miqdorni ikkilantirardi.
   const [ready, setReady] = useState(false);
@@ -120,16 +119,6 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       updates.forEach((item) => { if (item.timer) clearTimeout(item.timer); });
     };
   }, [refresh]);
-  useEffect(() => {
-    // Muddati o'tgan token har so'rovda 401 olib turmasin: sessiya tozalanadi, savatcha mehmon sifatida qayta yuklanadi.
-    const expired = () => { authService.clearSession(); void refresh(); };
-    window.addEventListener("elchi:guest-merged", refresh);
-    window.addEventListener("elchi:auth-expired", expired);
-    return () => {
-      window.removeEventListener("elchi:guest-merged", refresh);
-      window.removeEventListener("elchi:auth-expired", expired);
-    };
-  }, [refresh]);
 
   const add = useCallback(async (input: AddCartInput) => run(() => cartService.add(input)), [run]);
   const update = useCallback(async (id: string, quantity: number) => {
@@ -155,7 +144,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     if (active) await active;
     await run(() => cartService.remove(id));
   }, [run]);
-  const clear = useCallback(async () => { await flush(); await run(() => cartService.clear(cartRef.current)); }, [flush, run]);
+  const clear = useCallback(async () => { await flush(); await run(() => cartService.clear()); }, [flush, run]);
 
   const actions = useMemo(() => ({ items: cart.items, loading, ready, add, update, remove }), [add, cart.items, loading, ready, remove, update]);
   const value = useMemo(() => ({ ...cart, ...cartTotals(cart.items), loading, ready, syncing, error, add, update, remove, clear, refresh, flush }), [add, cart, clear, error, flush, loading, ready, refresh, remove, syncing, update]);

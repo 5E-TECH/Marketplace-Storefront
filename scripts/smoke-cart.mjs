@@ -1,10 +1,16 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 
+/**
+ * SF-04 TC3 (jonli): mehmon savati kirishsiz ishlaydi — tovar qo‘shiladi, sahifa yangilangach saqlanadi,
+ * savat sahifasida hammasi bitta posilkada (do‘kon guruhi va tanlash belgisi yo‘q). So‘rovlar `/api/backend/storefront/cart*`
+ * ga `X-Session-Id` bilan ketadi; kirish, sevimli, checkout yo‘llariga birorta so‘rov ketmaydi.
+ * `CART_AUDIT_FILE` berilsa — brauzer yuborgan hamma backend so‘rovi (usul, yo‘l, status) shu faylga yoziladi.
+ */
 const base = process.env.CART_TEST_URL ?? "http://127.0.0.1:3002";
 const profile = await mkdtemp(join(tmpdir(), "elchi-cart-browser-"));
 const chrome = spawn(process.env.CHROME_PATH ?? "google-chrome", ["--headless=new", "--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "about:blank"], { stdio: "ignore" });
@@ -31,13 +37,16 @@ try {
   let sequence = 0;
   const pending = new Map();
   const exceptions = [];
-  const cartPatches = [];
-  const productDetailGets = [];
+  const backend = new Map();
   socket.addEventListener("message", (event) => {
     const data = JSON.parse(event.data);
     if (data.method === "Runtime.exceptionThrown") exceptions.push(data.params.exceptionDetails.text);
-    if (data.method === "Network.requestWillBeSent" && data.params.request.method === "PATCH" && /\/cart\/items\//.test(data.params.request.url)) cartPatches.push(data.params.request);
-    if (data.method === "Network.requestWillBeSent" && data.params.request.method === "GET" && /\/api\/backend\/storefront\/products\/[^/?]+/.test(data.params.request.url)) productDetailGets.push(data.params.request);
+    if (data.method === "Network.requestWillBeSent" && data.params.request.url.includes("/api/")) {
+      const url = new URL(data.params.request.url);
+      const headers = Object.fromEntries(Object.entries(data.params.request.headers).map(([key, value]) => [key.toLowerCase(), value]));
+      backend.set(data.params.requestId, { method: data.params.request.method, path: url.pathname, session: headers["x-session-id"] ?? null, status: null });
+    }
+    if (data.method === "Network.responseReceived" && backend.has(data.params.requestId)) backend.get(data.params.requestId).status = data.params.response.status;
     const request = pending.get(data.id);
     if (!request) return;
     pending.delete(data.id);
@@ -50,102 +59,63 @@ try {
     socket.send(JSON.stringify({ id, method, params }));
   });
   const evaluate = async (expression) => (await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true })).result.value;
+  const requests = () => [...backend.values()];
+  const cartPatches = () => requests().filter((item) => item.method === "PATCH" && /\/storefront\/cart\/items\//.test(item.path));
   await send("Runtime.enable");
   await send("Page.enable");
-  // Headless oynada fokus hodisalari ishlashi uchun (checkout ro'yxatlari onFocus bilan ochiladi).
-  await send("Emulation.setFocusEmulationEnabled", { enabled: true });
   await send("Network.enable");
   await send("Emulation.setDeviceMetricsOverride", { width: 375, height: 812, deviceScaleFactor: 1, mobile: true });
+
   await send("Page.navigate", { url: base });
   await until(() => evaluate("document.readyState === 'complete' && Boolean([...document.querySelectorAll('[data-testid=product-card-add]')].find((button) => !button.disabled))"), "enabled cart button");
-  assert.equal(await evaluate("Boolean(document.querySelector('.cart-drawer'))"), false, "Cart drawer must not be rendered");
-  await until(() => evaluate("Boolean([...document.querySelectorAll('.product-card .favorite')].find((button) => !button.disabled))"), "hydrated favorite button");
-  await evaluate("[...document.querySelectorAll('.product-card .favorite')].find((button) => !button.disabled).click()");
-  await until(() => evaluate("document.querySelector('.header-favorite span')?.textContent === '1'"), "optimistic favorite count");
-  await evaluate("document.querySelector('.header-favorite').click()");
-  await until(() => evaluate("location.pathname === '/favorites' && Boolean(document.querySelector('.favorites-grid .product-card'))"), "guest favorites page");
-  await until(() => evaluate("!document.querySelector('.favorites-grid .favorite')?.disabled"), "favorite remove button");
-  await evaluate("document.querySelector('.favorites-grid .favorite').click()");
-  await until(() => evaluate("Boolean(document.querySelector('.state-panel--empty'))"), "favorite cleanup");
-  if (process.env.UI_AUTH_LIVE === "true") {
-    await send("Page.navigate", { url: base });
-    await until(() => evaluate("Boolean([...document.querySelectorAll('.product-card .favorite')].find((button) => !button.disabled))"), "favorite before registration");
-    await evaluate("[...document.querySelectorAll('.product-card .favorite')].find((button) => !button.disabled).click()");
-    await until(() => evaluate("document.querySelector('.header-favorite span')?.textContent === '1'"), "guest favorite before merge");
-    const suffix = String(Date.now()).slice(-9);
-    const phone = `+998${suffix}`;
-    const password = `TcFavorite!${suffix.slice(-4)}`;
-    await send("Page.navigate", { url: `${base}/register` });
-    await until(() => evaluate("document.readyState === 'complete' && Boolean(document.querySelector('form input[name=name]'))"), "register form");
-    await evaluate(`(() => { const form=[...document.forms].find(item => item.querySelector('[name=name]')); form.elements.name.value='Favorites TC Buyer'; form.elements.phone.value=${JSON.stringify(phone)}; form.elements.password.value=${JSON.stringify(password)}; form.elements.passwordConfirm.value=${JSON.stringify(password)}; form.requestSubmit(); })()`);
-    await until(() => evaluate("location.pathname === '/profile'"), "registration and guest merge");
-    await send("Page.navigate", { url: `${base}/favorites` });
-    await until(() => evaluate("document.readyState === 'complete' && Boolean(document.querySelector('.favorites-grid .product-card'))"), "favorite retained after login");
-    assert.equal(await evaluate("document.querySelector('.header-favorite span')?.textContent"), "1", "Merged account must retain the guest favorite");
-    await until(() => evaluate("!document.querySelector('.favorites-grid .favorite')?.disabled"), "merged favorite cleanup button");
-    await evaluate("document.querySelector('.favorites-grid .favorite').click()");
-    await until(() => evaluate("Boolean(document.querySelector('.state-panel--empty'))"), "merged favorite cleanup");
+  for (const selector of ["a[href='/login']", "a[href='/profile']", "a[href='/favorites']", ".favorite", ".header-notifications"]) {
+    assert.equal(await evaluate(`Boolean(document.querySelector(${JSON.stringify(selector)}))`), false, `${selector} olib tashlanishi kerak`);
   }
-  await send("Page.navigate", { url: base });
-  await until(() => evaluate("document.readyState === 'complete' && Boolean([...document.querySelectorAll('[data-testid=product-card-add]')].find((button) => !button.disabled))"), "catalog after favorites");
-  await evaluate("[...document.querySelectorAll('[data-testid=product-card-add]')].find((button) => !button.disabled).click()");
-  assert.equal(await until(() => evaluate("document.querySelector('[data-testid=product-card-stepper] b')?.textContent"), "inline quantity stepper"), "1");
-  productDetailGets.length = 0;
+  const productId = await evaluate("[...document.querySelectorAll('[data-testid=product-card-add]')].find((button) => !button.disabled).closest('[data-product-id]').dataset.productId");
+  await evaluate(`document.querySelector('[data-product-id="${productId}"] [data-testid=product-card-add]').click()`);
+  await until(() => evaluate(`document.querySelector('[data-product-id="${productId}"] [data-testid=product-card-stepper] b')?.textContent === '1'`), "inline quantity stepper");
+
+  // TC3: sahifa yangilangach tovar savatda turadi (kalit shu qurilmada saqlangan).
+  const sessionId = await evaluate("localStorage.getItem('guest_session_id')");
+  assert.match(sessionId ?? "", /^[a-zA-Z0-9_-]{16,128}$/, "BE-34 x-session-id formati");
   await send("Page.reload");
-  await until(() => evaluate("document.readyState === 'complete' && document.querySelector('[data-testid=product-card-stepper] b')?.textContent === '1'"), "cart restore without N+1 product requests");
-  assert.equal(productDetailGets.length, 0, "Catalog data must hydrate cart products without one GET per cart item");
-  const patchCountBefore = cartPatches.length;
+  await until(() => evaluate(`document.readyState === 'complete' && document.querySelector('[data-product-id="${productId}"] [data-testid=product-card-stepper] b')?.textContent === '1'`), "cart restored after reload");
+  assert.equal(await evaluate("localStorage.getItem('guest_session_id')"), sessionId, "yangilashda kalit o‘zgarmaydi");
+
+  const patchesBefore = cartPatches().length;
   await evaluate(`(async () => {
-    for (let count = 2; count <= 5; count += 1) {
-      document.querySelector('[data-testid=product-card-stepper] button:last-child').click();
+    for (let count = 2; count <= 4; count += 1) {
+      document.querySelector('[data-product-id="${productId}"] [data-testid=product-card-stepper] button:last-child').click();
       await new Promise(requestAnimationFrame);
     }
   })()`);
-  await until(() => evaluate("document.querySelector('[data-testid=product-card-stepper] b')?.textContent === '5'"), "optimistic quantity increase");
-  assert.equal(cartPatches.length, patchCountBefore, "Rapid clicks must update UI without an immediate request per click");
-  await until(() => cartPatches.length === patchCountBefore + 1, "debounced cart synchronization");
-  assert.equal(cartPatches.length, patchCountBefore + 1, "Four rapid clicks must be collapsed into one PATCH");
-  assert.equal(await evaluate("document.querySelector('.floating-cart')?.getAttribute('href')"), "/cart");
-  assert.equal(await evaluate("getComputedStyle(document.querySelector('.floating-cart')).position"), "fixed");
-  await evaluate("document.querySelector('.floating-cart').click()");
-  await until(() => evaluate("location.pathname === '/cart' && Boolean(document.querySelector('[data-testid=cart-item]'))"), "full cart page");
-  assert.equal(await evaluate("document.querySelector('[data-testid=cart-item] .quantity b')?.textContent"), "5");
-  assert.ok(await evaluate("Boolean(document.querySelector('.order-summary'))"));
-  assert.ok(await evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth"), "Mobile cart must not overflow horizontally");
-  await evaluate("document.querySelector('.order-summary a[href=\"/checkout\"]').click()");
-  await until(() => evaluate("location.pathname === '/checkout' && Boolean(document.querySelector('[name=region]'))"), "checkout address form");
-  // Viloyat va tuman qidiruvli ro'yxatdan (SelectField) tanlanadi — matn yozish tanlov emas.
-  await evaluate(`(() => {
-    const values = { recipientName: 'Test Xaridor', phone: '901234567', street: 'Bunyodkor ko‘chasi 1' };
-    for (const [name, value] of Object.entries(values)) {
-      const field = document.querySelector('[name=' + name + ']');
-      const prototype = field instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
-      Object.getOwnPropertyDescriptor(prototype, 'value').set.call(field, value);
-      field.dispatchEvent(new Event('input', { bubbles: true }));
-    }
-  })()`);
-  const pickOption = async (name, match) => {
-    await until(() => evaluate(`!document.querySelector('[name=${name}]')?.disabled`), `${name} select enabled`);
-    await evaluate(`document.querySelector('[name=${name}]').focus()`);
-    const picked = await until(() => evaluate(`(() => {
-      const option = [...document.querySelectorAll('[role=option]')].find((item) => ${match ? `item.textContent.trim().startsWith(${JSON.stringify(match)})` : "true"});
-      if (!option) return "";
-      option.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
-      return option.textContent.trim();
-    })()`), `${name} option`);
-    return picked;
-  };
-  await pickOption("region", "Toshkent shahri");
-  await pickOption("district");
-  await until(() => evaluate("/Yetkazish avtomatik hisoblandi/.test(document.querySelector('.delivery-preview-status')?.textContent ?? '')"), "automatic delivery preview");
-  assert.equal(await evaluate("document.querySelector('[name=regionId], [name=districtId]')"), null, "Checkout must not expose technical IDs");
+  await until(() => evaluate(`document.querySelector('[data-product-id="${productId}"] [data-testid=product-card-stepper] b')?.textContent === '4'`), "optimistic quantity increase");
+  await until(() => cartPatches().length === patchesBefore + 1, "debounced cart synchronization");
+  await delay(1200);
+  assert.equal(cartPatches().length, patchesBefore + 1, "Uchta tez bosish bitta PATCH bo‘lishi kerak");
+
   await send("Page.navigate", { url: `${base}/cart` });
-  await until(() => evaluate("document.readyState === 'complete' && Boolean(document.querySelector('[data-testid=cart-item]'))"), "cart after delivery preview");
-  await until(() => evaluate("!document.querySelector('[data-testid=cart-item] button[aria-label=\"O‘chirish\"]')?.disabled"), "cart actions ready");
-  await evaluate("document.querySelector('[data-testid=cart-item] button[aria-label=\"O‘chirish\"]').click()");
-  await until(() => evaluate("!document.querySelector('[data-testid=cart-item]')"), "cart cleanup");
+  await until(() => evaluate("document.readyState === 'complete' && Boolean(document.querySelector('[data-testid=cart-item]'))"), "cart page");
+  assert.equal(await evaluate("document.querySelectorAll('[data-testid=cart-parcel]').length"), 1, "hammasi bitta posilkada");
+  assert.match(await evaluate("document.querySelector('[data-testid=cart-parcel]').textContent"), /Hammasi bitta posilkada/);
+  assert.equal(await evaluate(`document.querySelector('[data-testid=cart-item][data-product-id="${productId}"] .quantity b')?.textContent`), "4");
+  assert.equal(await evaluate("document.querySelectorAll('input[type=checkbox], .cart-seller-group').length"), 0, "do‘kon guruhi va tanlash belgisi yo‘q");
+  assert.equal(await evaluate("Boolean(document.querySelector('a[href=\"/checkout\"]'))"), false, "eski checkout havolasi yo‘q");
+  assert.ok(await evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth"), "Mobil savat gorizontal toshmaydi");
+
+  await until(() => evaluate("!document.querySelector('[data-testid=cart-item] .cart-row-actions > button')?.disabled"), "cart actions ready");
+  await evaluate("document.querySelector('[data-testid=cart-item] .cart-row-actions > button').click()");
+  await until(() => evaluate("!document.querySelector('[data-testid=cart-item]') && /Savatingiz hozircha bo‘sh/.test(document.body.textContent)"), "cart cleanup");
+
+  const calls = requests();
+  const cartCalls = calls.filter((item) => item.path.startsWith("/api/backend/storefront/cart"));
+  assert.ok(cartCalls.length >= 4, "savat so‘rovlari /api/backend/storefront/cart* ga ketadi");
+  assert.ok(cartCalls.every((item) => item.session === sessionId), "har savat so‘rovida X-Session-Id");
+  assert.deepEqual(calls.filter((item) => /\/(auth|favorites|checkout|orders|guest|notifications|storefront\/shops|storefront\/search)\b|\/api\/backend\/cart/.test(item.path)), [], "olib tashlangan yo‘llarga so‘rov yo‘q");
+  assert.deepEqual(calls.filter((item) => item.status !== null && item.status >= 400), [], "backend xato bermadi");
   assert.deepEqual(exceptions, []);
-  console.log(`PASS: favorite TC1 add, TC2 list, TC3 remove${process.env.UI_AUTH_LIVE === "true" ? ", TC4 guest-to-account merge" : ""}; floating cart; optimistic quantity; four rapid clicks -> one PATCH; no cart N+1; automatic delivery preview without technical IDs; totals and cleanup.`);
+  if (process.env.CART_AUDIT_FILE) await writeFile(process.env.CART_AUDIT_FILE, `${JSON.stringify(calls.map(({ method, path, status, session }) => ({ method, path, status, session: session ? "x-session-id" : null })), null, 2)}\n`);
+  console.log(`PASS SF-04 TC3: mehmon savati (productId ${productId}) qo‘shildi, yangilashdan keyin saqlandi, bitta posilka, 3 bosish -> 1 PATCH, o‘chirildi; ${calls.length} backend so‘rovi, ${cartCalls.length} tasi savatga, hammasi X-Session-Id bilan.`);
 } finally {
   socket?.close();
   chrome.kill();

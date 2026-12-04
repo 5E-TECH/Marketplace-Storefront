@@ -22,7 +22,7 @@ const ownPageCanonical = (params: CatalogSearchParams): string | undefined => {
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const params = await searchParams;
   const { alternates, ...seo } = listingSeo("/", params);
-  return { title: { absolute: pagedTitle(SITE_TITLE, params) }, description, ...seo, ...(ownPageCanonical(params) ? {} : { alternates }), openGraph: { ...baseOpenGraph, title: "Elchi Market — onlayn do‘kon va marketplace", description, url: "/", images: defaultOpenGraphImages } };
+  return { title: { absolute: pagedTitle(SITE_TITLE, params) }, description, ...seo, ...(ownPageCanonical(params) ? {} : { alternates }), openGraph: { ...baseOpenGraph, title: SITE_TITLE, description, url: "/", images: defaultOpenGraphImages } };
 }
 
 const organizationLd = [
@@ -33,7 +33,7 @@ const organizationLd = [
 export default async function Home({ searchParams }: Props) {
   const params = await searchParams;
   const query = parseCatalogQuery(params);
-  const [catalog, featuredShops, banners] = await Promise.all([productService.list(query), productService.featuredShops(), bannerService.list()]);
+  const [catalog, banners] = await Promise.all([productService.list(query), bannerService.list()]);
   const canonical = ownPageCanonical(params);
-  return <>{canonical && <link rel="canonical" href={canonical}/>}<script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(organizationLd) }}/><StorefrontHome query={query} catalog={catalog} featuredShops={featuredShops} banners={banners.data}/></>;
+  return <>{canonical && <link rel="canonical" href={canonical}/>}<script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(organizationLd) }}/><StorefrontHome query={query} catalog={catalog} banners={banners.data}/></>;
 }
