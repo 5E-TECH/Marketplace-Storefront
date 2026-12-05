@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { AlertCircle, Inbox } from "lucide-react";
+import { AlertIcon, BoxIcon } from "../icons";
 
 type StatePanelProps = {
   kind?: "empty" | "error";
@@ -15,7 +15,7 @@ type StatePanelProps = {
 export function StatePanel({ kind = "empty", title, description, action, icon, compact = false, headingLevel = 2 }: StatePanelProps) {
   const Heading = headingLevel === 1 ? "h1" : "h2";
   return <section className={`state-panel state-panel--${kind}${compact ? " state-panel--compact" : ""}`} role={kind === "error" ? "alert" : "status"}>
-    <span className="state-panel__icon">{icon ?? (kind === "error" ? <AlertCircle/> : <Inbox/>)}</span>
+    <span className="state-panel__icon">{icon ?? (kind === "error" ? <AlertIcon size={28}/> : <BoxIcon size={28}/>)}</span>
     <Heading>{title}</Heading>
     <p>{description}</p>
     {action && <div className="state-panel__action">{action}</div>}

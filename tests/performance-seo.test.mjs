@@ -25,10 +25,12 @@ test('kategoriya ro‘yxati JSON-LD’da sahifa tartibi bilan, sahifa yo‘li Br
   assert.match(read('src/app/katalog/[slug]/page.tsx'), /productListLd\(/);
 });
 
-test('mahsulot sahifasi: sarlavhada narx; o‘xshash mahsulotlar shu javobdagi «related» — qo‘shimcha so‘rov yo‘q', () => {
+test('mahsulot sahifasi: sarlavhada narx; «Shu bo‘limdan» shu javobdagi «related», upsell uchun bitta keshlangan ro‘yxat (SF-05)', () => {
   const page = read('src/app/product/[id]/page.tsx');
   assert.match(page, /`\$\{product\.name\} — narxi \$\{price\} so‘m`/);
-  assert.match(page, /<SimilarProducts product=\{product\} related=\{related\}/);
-  assert.doesNotMatch(page, /productService\.list\(|listByShop|reviewService|aggregateRating|seller/, 'do‘kon, sharh va reyting yo‘q');
-  assert.match(page, /availability: `https:\/\/schema\.org\/\$\{product\.inStock === false \? "OutOfStock" : "InStock"\}`/);
+  assert.match(page, /const shelf = pickShelf\(product, related\)/);
+  assert.equal(page.match(/productService\.list\(/g)?.length, 1, '«Yana qo‘shasizmi?» va «Boshqa bo‘limlardan» bitta ro‘yxatdan');
+  assert.doesNotMatch(page, /listByShop|reviewService|aggregateRating|seller/, 'do‘kon, sharh va reyting yo‘q');
+  assert.match(page, /availability: `https:\/\/schema\.org\/\$\{out \? "OutOfStock" : "InStock"\}`/);
+  assert.match(page, /const out = product\.inStock === false;/);
 });

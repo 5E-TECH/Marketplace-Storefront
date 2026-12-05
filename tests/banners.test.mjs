@@ -87,40 +87,56 @@ test('ishonchsiz domendagi rasm o‘rniga zaxira rasm qo‘yiladi', () => {
 });
 
 test('bo‘sh ro‘yxatda banner bloki umuman chizilmaydi', () => {
-  const component = source('src/components/banner-carousel.tsx');
+  const component = source('src/components/home/home-banner.tsx');
   assert.match(component, /if \(!count\) return null;/);
 });
 
-test('rasm alt bo‘sh — sarlavha ekran o‘quvchida ikki marta o‘qilmaydi', () => {
-  const component = source('src/components/banner-carousel.tsx');
-  assert.match(component, /<Image src=\{getSafeImageSrc\(banner\.imageUrl\)\} alt="" fill sizes=\{SIZES\}/);
+test('ko‘rinmayotgan slayd Tab bilan tanlanmaydi va ekran o‘quvchiga o‘qilmaydi', () => {
+  const component = source('src/components/home/home-banner.tsx');
+  assert.match(component, /"aria-hidden": !active \|\| undefined, tabIndex: active \? undefined : -1/);
+  assert.match(component, /aria-roledescription="karusel"/);
 });
 
-test('banner to‘liq kenglikda: sizes konteyner eniga mos, rasm xira chiqmaydi', () => {
-  const component = source('src/components/banner-carousel.tsx');
-  assert.match(component, /const SIZES = "\(max-width: 1280px\) calc\(100vw - 24px\), 1240px";/);
-});
-
-test('karusel o‘zi almashadi, qo‘lda ham o‘tkaziladi va bitta bannerda boshqaruv chiqmaydi', () => {
-  const component = source('src/components/banner-carousel.tsx');
+test('karusel o‘zi almashadi (6 s), qo‘lda ham o‘tkaziladi va bitta bannerda boshqaruv chiqmaydi', () => {
+  const component = source('src/components/home/home-banner.tsx');
+  assert.match(component, /const AUTOPLAY_MS = 6000;/);
   assert.match(component, /window\.setInterval\(/);
   assert.match(component, /prefers-reduced-motion: reduce/);
-  assert.match(component, /aria-label="Oldingi banner"/);
-  assert.match(component, /aria-label="Keyingi banner"/);
-  assert.match(component, /\{count > 1 && <>/);
+  assert.match(component, /aria-label="Oldingi taklif"/);
+  assert.match(component, /aria-label="Keyingi taklif"/);
+  assert.match(component, /const controls = count > 1;/);
 });
 
-test('sarlavha och rasmda ham o‘qiladi', () => {
-  const css = source('src/app/globals.css');
-  const rule = css.match(/\.banner-title \{[^}]*\}/)[0];
-  assert.match(rule, /rgba\(10,10,14,\.78\) 0%/);
+test('banner slaydi: mahsulot havolasi — bo‘lim nomi va narx, bo‘lim havolasi — «Bo‘lim», soni va mini rasmlar', async () => {
+  const product = { id: '2', name: 'Aqlli soat', price: 170000, image: '/a.png', categoryInfo: { id: '1', name: 'Elektronika' } };
+  const { homeService } = loadTypeScript('src/services/home.service.ts', {
+    './product.service': { productService: {
+      getById: async (id) => (id === '2' ? { product, related: [] } : null),
+      list: async () => ({ data: [product], total: 7, page: 1, limit: 4, totalPages: 2, source: 'api' }),
+    } },
+    './category.service': { findCategoryBySlug: (list, slug) => list.find((item) => item.slug === slug) },
+  });
+  const categories = [{ id: '1', name: 'Elektronika', slug: 'elektronika', icon: '', children: [] }];
+  const [toProduct, toSection, missing, external] = await homeService.slides([
+    banner({ id: 'a', linkUrl: '/product/2' }),
+    banner({ id: 'b', linkUrl: '/katalog/elektronika', imageUrl: '/placeholder-product.svg' }),
+    banner({ id: 'c', linkUrl: '/product/404' }),
+    banner({ id: 'd', linkUrl: 'https://instagram.com/elchimarket' }),
+  ], categories);
+  assert.equal(toProduct.kicker, 'Elektronika');
+  assert.equal(toProduct.value, '170 000 so‘m');
+  assert.equal(toSection.kicker, 'Bo‘lim');
+  assert.equal(toSection.value, '7 tovar');
+  assert.deepEqual(toSection.images, [{ src: '/a.png', alt: 'Aqlli soat' }]);
+  assert.equal(missing.kicker, undefined, 'mahsulot topilmasa banner o‘zicha');
+  assert.equal(external.external, true);
 });
 
-test('bosh sahifa bannerlarni StorefrontHome ga uzatadi', () => {
+test('bosh sahifa bannerlarni HomeBanner ga slayd qilib uzatadi', () => {
   const page = source('src/app/(home)/page.tsx');
   assert.match(page, /bannerService\.list\(\)/);
-  assert.match(page, /banners=\{banners\.data\}/);
-  assert.match(source('src/components/storefront-home.tsx'), /<BannerCarousel banners=\{banners\}\/>/);
+  assert.match(page, /homeService\.slides\(banners\.data, categories\.data\)/);
+  assert.match(page, /<HomeBanner slides=\{slides\}\/>/);
 });
 
 test('storefront xavfsizlik sarlavhalarini o‘zi qo‘yadi (Cloudflare Caddy’siz ulanadi)', async () => {

@@ -3,15 +3,16 @@ import { connection } from "next/server";
 import { preload } from "react-dom";
 import "./fonts.css";
 import "./globals.css";
+import { CartBar } from "@/components/cart-bar";
+import { CookieBanner } from "@/components/cookie-banner";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
-import { FloatingCart } from "@/components/floating-cart";
 import { CartProvider } from "@/providers/cart-provider";
 import { ToastProvider } from "@/providers/toast-provider";
 import { categoryService } from "@/services/category.service";
 import { baseOpenGraph, defaultOpenGraphImages, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, siteUrl } from "@/lib/seo";
 
-export const viewport: Viewport = { themeColor: "#e30613", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#ffffff", width: "device-width", initialScale: 1 };
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
@@ -30,14 +31,21 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   // Asosiy (lotin) subset birinchi bo'yashdan oldin yuklansin; qolganlari kerak bo'lsa unicode-range bo'yicha.
-  preload("/fonts/inter-latin.woff2", { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
+  preload("/fonts/onest-latin.woff2", { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
   const categories = await categoryService.list();
   // Build paytida backend javob bermasa, bo'sh kategoriyalar statik sahifalarga (katalog, savat...) muhrlanib
   // qolmasin: bunday sahifa so'rov vaqtida quriladi. Oddiy ishlashda (backend javob bersa) hech narsa o'zgarmaydi.
   if (categories.error && process.env.NEXT_PHASE === "phase-production-build") await connection();
   return (
     <html lang="uz">
-      <body><ToastProvider><CartProvider><Header categories={categories.data}/>{children}<FloatingCart/><Footer categories={categories.data}/></CartProvider></ToastProvider></body>
+      <body><ToastProvider><CartProvider>
+        <a className="skip-link" href="#main">Asosiy qismga o‘tish</a>
+        <CookieBanner/>
+        <Header categories={categories.data}/>
+        <div id="main" className="site-main">{children}</div>
+        <CartBar/>
+        <Footer/>
+      </CartProvider></ToastProvider></body>
     </html>
   );
 }

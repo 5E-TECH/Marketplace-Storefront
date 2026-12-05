@@ -31,3 +31,6 @@ export const formatLongDate = (value: string): string => {
   if (Number.isNaN(date.getTime())) return "—";
   return `${date.getUTCDate()}-${months[date.getUTCMonth()]}, ${date.getUTCFullYear()}`;
 };
+
+/** Og‘irlik kartada va savatda: «5.6 kg» (bitta kasr, «.0» tushadi). */
+export const formatWeight = (grams: number): string => `${String(Math.round(grams / 100) / 10)} kg`;

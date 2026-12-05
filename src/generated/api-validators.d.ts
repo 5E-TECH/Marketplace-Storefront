@@ -6,3 +6,6 @@ export declare const validateStorefrontProductsPageDto: (value: unknown) => valu
 export declare const validateCategoryTreeDto: (value: unknown) => value is components["schemas"]["CategoryTreeDto"];
 export declare const validateStorefrontCartDto: (value: unknown) => value is components["schemas"]["StorefrontCartDto"];
 export declare const validateStorefrontBannerDto: (value: unknown) => value is components["schemas"]["StorefrontBannerDto"];
+export declare const validateSiteOrderCreatedDto: (value: unknown) => value is components["schemas"]["SiteOrderCreatedDto"];
+export declare const validateSiteOrderConfirmedDto: (value: unknown) => value is components["schemas"]["SiteOrderConfirmedDto"];
+export declare const validateLeadRegionGroupDto: (value: unknown) => value is components["schemas"]["LeadRegionGroupDto"];

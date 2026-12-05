@@ -1,27 +1,28 @@
-import Link from "next/link";
-import { Banknote, PhoneCall, Truck } from "lucide-react";
-import type { CatalogCategory } from "@/types/commerce";
-import { Container } from "./ui";
+import { HOURS, supportPhone } from "@/lib/site";
+import { AloqaLink } from "./aloqa-link";
+import { FooterLegalLinks } from "./footer-links";
 
-const FOOTER_CATEGORIES = 6;
+const DIALOG_ID = "aloqa";
 
-/** Footer: asosiy bo'limlar va mashhur kategoriyalar — har sahifadan kategoriyalarga ichki havola. Akkaunt bo'limi yo'q — kirish olib tashlangan (SF-04). */
-export function Footer({ categories = [] }: { categories?: CatalogCategory[] }) {
-  const year = new Date().getUTCFullYear();
+/**
+ * S2 pastki qismi, hozirgi holati (sf-karkas, M2): «Ommaviy oferta», «Maxfiylik», «Qaytarish tartibi», «Aloqa».
+ * Huquqiy shaxs nomi va STIR (EQ-10) chiqmaydi — bo‘sh joy qoldirilmaydi (SF-07 qarori). «Aloqa» oynasi (soat,
+ * telefon, «Yopish») faqat telefon (EQ-05) sozlanganda; bo‘lmasa havola ham yo‘q.
+ */
+export function Footer() {
+  const phone = supportPhone();
   return <footer className="site-footer">
-    <Container className="footer-grid">
-      <div className="footer-brand">
-        <Link className="logo logo--footer" href="/" aria-label="Elchi Market bosh sahifa"><i className="logo-mark" aria-hidden>e</i><span>elchi</span><b>market</b></Link>
-        <p>O‘zbekiston bo‘ylab yetkazib beriladigan tovarlar. Operator qo‘ng‘iroq qilib tasdiqlaydi, posilkani Elchi Pochta olib boradi.</p>
-        <ul className="footer-perks">
-          <li><Truck aria-hidden/> O‘zbekiston bo‘ylab yetkazish</li>
-          <li><Banknote aria-hidden/> Qabul qilganda to‘lash</li>
-          <li><PhoneCall aria-hidden/> Operator buyurtmani tasdiqlaydi</li>
-        </ul>
-      </div>
-      <nav aria-label="Xaridorlar uchun"><b>Xaridorlar uchun</b><Link href="/cart">Savat</Link><Link href="/katalog">Katalog</Link><Link href="/qidiruv">Mahsulot qidirish</Link></nav>
-      <nav aria-label="Katalog"><b>Katalog</b>{categories.slice(0, FOOTER_CATEGORIES).map((category) => <Link href={`/katalog/${encodeURIComponent(category.slug)}`} key={category.id}>{category.name}</Link>)}<Link href="/katalog">Barcha kategoriyalar</Link></nav>
-    </Container>
-    <Container><div className="copyright"><span>© {year} Elchi Market. Barcha huquqlar himoyalangan.</span><span>Tovarni olganingizda to‘laysiz</span></div></Container>
+    <div className="wrap">
+      <nav className="site-footer__links" aria-label="Hujjatlar">
+        <FooterLegalLinks/>
+        {phone && <AloqaLink target={DIALOG_ID}/>}
+      </nav>
+    </div>
+    {phone && <dialog id={DIALOG_ID} className="aloqa" aria-labelledby={`${DIALOG_ID}-sarlavha`}>
+      <h2 id={`${DIALOG_ID}-sarlavha`}>Aloqa</h2>
+      <p className="aloqa__hours">Qo‘ng‘iroqlar <span className="nowrap">{HOURS}</span> <span className="nowrap">(Toshkent vaqti).</span></p>
+      <p className="aloqa__phone"><a href={`tel:${phone.replace(/[^+\d]/g, "")}`}>{phone}</a></p>
+      <form method="dialog"><button className="btn btn--secondary btn--block aloqa__close" type="submit">Yopish</button></form>
+    </dialog>}
   </footer>;
 }

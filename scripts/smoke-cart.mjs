@@ -98,13 +98,13 @@ try {
   await until(() => evaluate("document.readyState === 'complete' && Boolean(document.querySelector('[data-testid=cart-item]'))"), "cart page");
   assert.equal(await evaluate("document.querySelectorAll('[data-testid=cart-parcel]').length"), 1, "hammasi bitta posilkada");
   assert.match(await evaluate("document.querySelector('[data-testid=cart-parcel]').textContent"), /Hammasi bitta posilkada/);
-  assert.equal(await evaluate(`document.querySelector('[data-testid=cart-item][data-product-id="${productId}"] .quantity b')?.textContent`), "4");
+  assert.equal(await evaluate(`document.querySelector('[data-testid=cart-item][data-product-id="${productId}"] .stepper b')?.textContent`), "4");
   assert.equal(await evaluate("document.querySelectorAll('input[type=checkbox], .cart-seller-group').length"), 0, "do‘kon guruhi va tanlash belgisi yo‘q");
   assert.equal(await evaluate("Boolean(document.querySelector('a[href=\"/checkout\"]'))"), false, "eski checkout havolasi yo‘q");
   assert.ok(await evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth"), "Mobil savat gorizontal toshmaydi");
 
-  await until(() => evaluate("!document.querySelector('[data-testid=cart-item] .cart-row-actions > button')?.disabled"), "cart actions ready");
-  await evaluate("document.querySelector('[data-testid=cart-item] .cart-row-actions > button').click()");
+  await until(() => evaluate("!document.querySelector('[data-testid=cart-item] .cart-line__remove')?.disabled"), "cart actions ready");
+  await evaluate("document.querySelector('[data-testid=cart-item] .cart-line__remove').click()");
   await until(() => evaluate("!document.querySelector('[data-testid=cart-item]') && /Savatingiz hozircha bo‘sh/.test(document.body.textContent)"), "cart cleanup");
 
   const calls = requests();
