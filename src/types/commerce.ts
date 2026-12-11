@@ -25,6 +25,8 @@ export type Product = {
   inStock: boolean | null;
   deliveryToCenter?: number;
   deliveryToAddress?: number;
+  /** Og‘irlik, gramm [taklif — BE-34 da yo‘q]: 3 kg dan og‘ir tovarda kartada «· 5.6 kg» (sf-karkas, NRX-7). */
+  weightGrams?: number;
 };
 
 /** Mehmon savati qatori (BE-34 `StorefrontCartLineDto`): nom, rasm va narx savatga qo‘shilgandagi surat. */
@@ -48,3 +50,11 @@ export type CatalogCategory = { id: ID; name: string; slug: string; parentId?: I
 export type CategoryResult = { data: CatalogCategory[]; source: "api" | "unavailable"; error?: string };
 export type Banner = { id: string; title: string; imageUrl: string; linkUrl?: string; sortOrder: number };
 export type BannerResult = { data: Banner[]; source: "api" | "unavailable"; error?: string };
+
+/**
+ * Bosh sahifa banneri slaydi (S2-bosh «Takliflar»). BE-34 bannerida faqat `title, imageUrl, linkUrl` —
+ * yorliq, narx va mini rasmlar havola mahsulot yoki bo‘limga olib borsa o‘sha yerdan olinadi [taklif, E3].
+ */
+export type HomeSlide = { id: string; href?: string; external?: boolean; kicker?: string; title: string; value?: string; image?: string; images: { src: string; alt: string }[] };
+/** To‘plam bloki: to‘plamlar API si yo‘q [taklif, BE-34 savol 1] — hozircha bo‘lim va undagi sotuvdagi 4 tovar. */
+export type HomeCollection = { id: string; title: string; href: string; total: number; products: Product[] };

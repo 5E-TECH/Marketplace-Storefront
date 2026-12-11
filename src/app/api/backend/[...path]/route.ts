@@ -7,10 +7,15 @@ type Context = { params: Promise<{ path: string[] }> };
 const routes: [RegExp, string[]][] = [
   [/^\/categories$/, ["GET"]],
   [/^\/storefront\/products(?:\/[^/]+)?$/, ["GET"]],
+  // [taklif] «Qaytganda xabar bering» — backend qo‘shguncha 404 qaytadi, oyna xatoni o‘zi tushuntiradi.
+  [/^\/storefront\/products\/[^/]+\/notify$/, ["POST"]],
   [/^\/storefront\/banners$/, ["GET"]],
   [/^\/storefront\/cart$/, ["GET", "DELETE"]],
   [/^\/storefront\/cart\/items$/, ["POST"]],
   [/^\/storefront\/cart\/items\/[^/]+$/, ["PATCH", "DELETE"]],
+  // SF-05: savatdan mehmon buyurtmasi va SMS havola orqali tasdiqlash.
+  [/^\/storefront\/orders$/, ["POST"]],
+  [/^\/storefront\/orders\/confirm$/, ["POST"]],
 ];
 async function handle(request: NextRequest, context: Context) {
   const segments = (await context.params).path;

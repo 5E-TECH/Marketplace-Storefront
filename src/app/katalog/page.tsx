@@ -1,13 +1,27 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Container } from "@/components/ui";
-import { categoryService } from "@/services/category.service";
-import { baseOpenGraph, defaultOpenGraphImages } from "@/lib/seo";
-import { CategoryIcon } from "@/components/category-icon";
+import { CatalogListing } from "@/components/catalog/catalog-listing";
+import { parseCatalogQuery, type CatalogSearchParams } from "@/lib/catalog-query";
+import { productService } from "@/services/product.service";
+import { baseOpenGraph, breadcrumbLd, defaultOpenGraphImages, jsonLd, listingSeo, pagedTitle, productListLd } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Mahsulotlar katalogi", description: "Elchi Market’da telefon, elektronika, kiyim, uy-ro‘zg‘or va boshqa mahsulotlar katalogini ko‘ring.", alternates: { canonical: "/katalog" }, openGraph: { ...baseOpenGraph, title: "Mahsulotlar katalogi", description: "Elchi Market mahsulot kategoriyalari va narxlari.", url: "/katalog", images: defaultOpenGraphImages } };
+type Props = { searchParams: Promise<CatalogSearchParams> };
+const DESCRIPTION = "Elchi Market’dagi hamma tovarlar va narxlar. Onlayn buyurtma bering — operator qo‘ng‘iroq qilib tasdiqlaydi, tovarni olganda to‘laysiz.";
 
-export default async function CatalogPage() {
-  const categories = await categoryService.list();
-  return <main><Container><section className="catalog-page"><div className="page-heading"><div><h1>Barcha kategoriyalar</h1></div></div>{categories.error && <div className="catalog-notice catalog-notice--error"><p>Kategoriyalarni hozir yuklab bo‘lmadi. Birozdan keyin sahifani yangilang.</p></div>}<div className="catalog-page-grid">{categories.data.map((category) => <article key={category.id}><Link href={`/katalog/${encodeURIComponent(category.slug)}`}><CategoryIcon name={category.name} iconUrl={category.iconUrl}/><h2>{category.name}</h2></Link>{category.children.length ? <div>{category.children.slice(0, 6).map((child) => <Link href={`/katalog/${encodeURIComponent(child.slug)}`} key={child.id}>{child.name}</Link>)}{category.children.length > 6 && <Link className="catalog-page-more" href={`/katalog/${encodeURIComponent(category.slug)}`}>Yana {category.children.length - 6} ta</Link>}</div> : <Link className="catalog-page-more" href={`/katalog/${encodeURIComponent(category.slug)}`}>Mahsulotlarni ko‘rish →</Link>}</article>)}</div></section></Container></main>;
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const rawQuery = await searchParams;
+  return { title: pagedTitle("Katalog — hamma tovarlar", rawQuery), description: DESCRIPTION, ...listingSeo("/katalog", rawQuery), openGraph: { ...baseOpenGraph, title: "Katalog", description: DESCRIPTION, url: "/katalog", images: defaultOpenGraphImages } };
+}
+
+/**
+ * Hamma tovarlar: «Katalog» havolasining JS siz manzili (menyu ochilmasa) va bo‘limsiz tovarlar ham shu yerda.
+ * Ko‘rinishi bo‘lim sahifasidek (S2-katalog), faqat «Boshqa bo‘limlardan» yo‘q.
+ */
+export default async function CatalogPage({ searchParams }: Props) {
+  const query = parseCatalogQuery(await searchParams);
+  const catalog = await productService.listShown(query);
+  const structuredData = [breadcrumbLd([{ name: "Bosh sahifa", path: "/" }, { name: "Katalog", path: "/katalog" }]), productListLd("Katalog", "/katalog", catalog.data)];
+  return <>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(structuredData) }}/>
+    <CatalogListing kind="all" basePath="/katalog" title="Katalog" label="Katalog" crumbs={[{ label: "Bosh sahifa", href: "/" }, { label: "Katalog" }]} query={query} result={catalog}/>
+  </>;
 }

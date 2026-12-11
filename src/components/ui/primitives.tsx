@@ -1,16 +1,18 @@
 import Link from "next/link";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
-import { LoaderCircle } from "lucide-react";
+import { SpinnerIcon } from "../icons";
 import { formatPrice } from "@/lib/format";
 
 export function Container({ children, className = "" }: { children: ReactNode; className?: string }) {
   return <div className={`container ${className}`}>{children}</div>;
 }
 
-type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" | "ghost" | "danger"; loading?: boolean };
+type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" | "ghost" | "danger"; loading?: boolean; block?: boolean; large?: boolean };
 
-export function Button({ children, variant = "primary", loading = false, className = "", disabled, ...props }: ButtonProps) {
-  return <button className={`button button--${variant} ${className}`} disabled={disabled || loading} aria-busy={loading || undefined} {...props}>{loading && <LoaderCircle className="button-spinner" aria-hidden/>}{children}</button>;
+/** S2 tugmasi: `primary` — to‘q sariq «xarid», `secondary` — oq, chiziqli (sf-tizim). */
+export function Button({ children, variant = "primary", loading = false, block = false, large = false, className = "", disabled, ...props }: ButtonProps) {
+  const classes = ["btn", `btn--${variant}`, block && "btn--block", large && "btn--lg", className].filter(Boolean).join(" ");
+  return <button className={classes} disabled={disabled || loading} aria-busy={loading || undefined} {...props}>{loading && <SpinnerIcon className="spinner"/>}{children}</button>;
 }
 
 /** `href` berilmasa havola ko‘rsatilmaydi: mavjud bo‘lmagan langarga olib boruvchi havola chiqmasligi kerak. */

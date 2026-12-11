@@ -7,3 +7,6 @@ export type StorefrontProductsResponse = components["schemas"]["StorefrontProduc
 export type StorefrontCartDto = components["schemas"]["StorefrontCartDto"];
 export type CategoryTreeDto = components["schemas"]["CategoryTreeDto"];
 export type StorefrontBannerDto = components["schemas"]["StorefrontBannerDto"];
+export type SiteOrderDto = components["schemas"]["SiteOrderDto"];
+export type SiteOrderCreatedDto = components["schemas"]["SiteOrderCreatedDto"];
+export type LeadRegionGroupDto = components["schemas"]["LeadRegionGroupDto"];

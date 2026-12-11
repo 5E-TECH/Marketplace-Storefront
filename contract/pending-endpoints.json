@@ -1,0 +1,6 @@
+{
+  "$comment": "Backend sxemasida HALI YO‘Q, sayt [taklif] sifatida chaqiradigan endpointlar. Taklif qilingan shakl: docs/api-taklif/sf-05-sayt.md. contract:check ularni xato emas, ogohlantirish deb ko‘rsatadi; backend qo‘shgach — shu ro‘yxatdan o‘chiring (skript eslatadi).",
+  "endpoints": [
+    {"operation": "POST /api/v1/storefront/products/{}/notify", "card": "BE-34 taklif (60-qaror)", "note": "«Qaytganda xabar bering»: telefon va rozilik, tovar sotuvga qaytganda bitta SMS (sf-sayt-mahsulot mah-2)"}
+  ]
+}

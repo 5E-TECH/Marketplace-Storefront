@@ -40,13 +40,6 @@ function withStorage(t, initial = {}) {
   return stored;
 }
 
-test('catalog pagination exposes direct page links without client-side load more', () => {
-  const { paginationItems } = loadTypeScript('src/lib/pagination.ts');
-  assert.deepEqual(paginationItems(5, 1), [1, 2, 3, 4, 5]);
-  assert.deepEqual(paginationItems(20, 10), [1, 'ellipsis', 10, 'ellipsis', 20]);
-  assert.deepEqual(paginationItems(20, 20), [1, 'ellipsis', 18, 19, 20]);
-});
-
 test('product image URLs only allow local assets and the configured marketplace media host', () => {
   const { getSafeImageSrc } = loadTypeScript('src/lib/product-storage.ts');
   assert.equal(getSafeImageSrc('/placeholder-product.svg'), '/placeholder-product.svg');
@@ -134,18 +127,22 @@ test('savat hisobi joriy (optimistik) miqdordan: bitta posilka, do‘kon bo‘yi
 });
 
 test('SF-04 TC3: savat sahifasi — hamma tovar bitta posilkada, do‘kon guruhi va tanlash belgisi yo‘q', () => {
-  const Stub = ({ children }) => React.createElement(React.Fragment, null, children);
   const items = [
     { id: '1', productId: '42', name: 'Simsiz quloqchinlar', image: '/a.png', unitPrice: 262000, quantity: 1, lineTotal: 262000 },
     { id: '2', productId: '43', name: 'Elektr choynak', image: '/b.png', unitPrice: 323000, quantity: 2, lineTotal: 646000 },
   ];
-  const { CartContent } = loadTypeScript('src/components/cart-content.tsx', {
+  const cart = { items, quantity: 3, subtotal: 908000, ready: true, loading: false, loadFailed: false, lineError: null, inlineErrors: () => () => {}, refresh: async () => {}, tryAdd: async () => ({ ok: true }), update: async () => {}, remove: async () => true };
+  const { cartSummary } = loadTypeScript('src/lib/cart-view.ts');
+  const { CartView } = loadTypeScript('src/components/cart/cart-view.tsx', {
+    'next/navigation': { useRouter: () => ({ push() {}, back() {} }) },
     'next/link': { __esModule: true, default: ({ href, children, className }) => React.createElement('a', { href, className }, children) },
     'next/image': { __esModule: true, default: () => null },
-    './ui': { Button: Stub, ConfirmDialog: () => null, LoadingGrid: () => null, StatePanel: Stub, Price: ({ value }) => React.createElement('b', null, value), QuantityStepper: () => null },
-    '@/providers/cart-provider': { useCart: () => ({ items, quantity: 3, subtotal: 908000, loading: false, error: null, update: async () => {}, remove: async () => {}, clear: async () => {}, refresh: async () => {} }) },
+    '@/providers/cart-provider': { useCart: () => cart, useCartActions: () => cart },
+    // Qatorlar mahsulotini olib bo‘lmadi — savatdagi surat bilan ko‘rinadi.
+    './use-line-products': { useCartSummary: (lines) => ({ summary: cartSummary(lines, { 42: { status: 'error' }, 43: { status: 'error' } }), pending: false }) },
+    '../product-card': { MAX_QUANTITY: 1000, ProductCard: () => null },
   });
-  const html = renderToStaticMarkup(React.createElement(Stub, null, React.createElement(CartContent)));
+  const html = renderToStaticMarkup(React.createElement(CartView, { pool: [] }));
   assert.equal(html.match(/data-testid="cart-parcel"/g)?.length, 1, 'bitta posilka');
   assert.equal(html.match(/data-testid="cart-item"/g)?.length, 2);
   assert.match(html, /Hammasi bitta posilkada/);
@@ -219,15 +216,95 @@ test('API client preserves Headers authorization when sending JSON', async (t) =
 });
 
 test('catalog query keeps shareable filters and only accepts backend sort values', () => {
-  const { catalogHref, parseCatalogQuery } = loadTypeScript('src/lib/catalog-query.ts');
+  const { catalogHref, parseCatalogQuery, activeFilterCount } = loadTypeScript('src/lib/catalog-query.ts');
   assert.deepEqual(parseCatalogQuery({ search: '  iphone  ', sort: 'price:asc', page: '3', minPrice: '100' }, 'phones'), {
-    search: 'iphone', categoryId: 'phones', minPrice: 100, maxPrice: undefined, sort: 'price:asc', page: 3, limit: 20,
+    search: 'iphone', categoryId: 'phones', minPrice: 100, maxPrice: undefined, sort: 'price:asc', page: 3, limit: 24,
   });
   assert.equal(parseCatalogQuery({ sort: 'price:drop table', page: '-4' }).sort, 'createdAt:desc');
   assert.equal(parseCatalogQuery({ sort: 'price:drop table', page: '-4' }).page, 1);
   assert.equal(parseCatalogQuery({ q: '  telefon  ', search: 'ignored' }).search, 'telefon');
-  assert.equal(catalogHref('/katalog/telefonlar', { search: 'iphone 16', sort: 'price:asc', page: 3, limit: 20 }, { page: 2 }), '/katalog/telefonlar?search=iphone+16&sort=price%3Aasc&page=2#products');
-  assert.equal(catalogHref('/qidiruv', { search: 'iphone 16', minPrice: 100, sort: 'price:asc', page: 1, limit: 20 }), '/qidiruv?q=iphone+16&minPrice=100&sort=price%3Aasc#products');
+  // Teskari oraliq almashtiriladi (BE-34 400 qaytaradi), manfiy va kasr narx olinmaydi, «300 000» o‘qiladi.
+  const swapped = parseCatalogQuery({ minPrice: '300 000', maxPrice: '150000', inStock: '1' });
+  assert.equal(swapped.minPrice, 150000);
+  assert.equal(swapped.maxPrice, 300000);
+  assert.equal(swapped.inStock, true);
+  assert.equal(activeFilterCount(swapped), 2);
+  assert.equal(parseCatalogQuery({ minPrice: '-5', maxPrice: '1.5' }).minPrice, undefined);
+  assert.equal(parseCatalogQuery({ inStock: '0' }).inStock, undefined);
+  assert.equal(catalogHref('/katalog/telefonlar', { search: 'iphone 16', sort: 'price:asc', page: 3, limit: 24 }, { page: 2 }), '/katalog/telefonlar?search=iphone+16&sort=price%3Aasc&page=2');
+  assert.equal(catalogHref('/qidiruv', { search: 'iphone 16', minPrice: 100, inStock: true, sort: 'price:asc', page: 1, limit: 24 }), '/qidiruv?q=iphone+16&minPrice=100&inStock=1&sort=price%3Aasc');
+});
+
+const catalogMocks = () => {
+  const icon = () => null;
+  return {
+    'next/link': { __esModule: true, default: ({ href, children, className, ...rest }) => React.createElement('a', { href, className, 'aria-current': rest['aria-current'] }, children) },
+    'next/navigation': { useRouter: () => ({ push() {}, refresh() {} }) },
+    '@/services/search.service': { searchService: {} },
+    '../product-card': { ProductCard: ({ product, className }) => React.createElement('article', { className: ['product-card', className].filter(Boolean).join(' ') }, product.name) },
+    '../trust': { TrustRow: ({ className }) => React.createElement('ul', { className }) },
+    './filter-panel': { FilterPanel: () => null },
+    '../icons': new Proxy({}, { get: () => icon }),
+  };
+};
+const catalogItem = (id, extra = {}) => ({ id: String(id), name: `Tovar ${id}`, price: 1000 * id, image: '', images: [], category: 'Uy', description: '', attributes: [], isBad: false, inStock: true, deliveryToCenter: 30000, deliveryToAddress: 40000, ...extra });
+const catalogPage = (data, total = data.length, extra = {}) => ({ data, total, page: 1, limit: 24, totalPages: Math.ceil(total / 24), source: 'api', ...extra });
+
+test('SF-05 katalog: 24 tadan, filtr chiplari, «Yana ko‘rsatish», «Boshqa bo‘limlardan» faqat ro‘yxat oxirida', () => {
+  const { CatalogListing, filterChips } = loadTypeScript('src/components/catalog/catalog-listing.tsx', catalogMocks());
+  assert.deepEqual(filterChips({ maxPrice: 300000, inStock: true }).map((chip) => chip.label), ['300 000 so‘mgacha', 'Faqat mavjud']);
+  assert.deepEqual(filterChips({ minPrice: 150000, maxPrice: 300000 }).map((chip) => chip.label), ['150 000 – 300 000 so‘m']);
+  assert.deepEqual(filterChips({ minPrice: 150000 }).map((chip) => chip.label), ['150 000 so‘mdan']);
+  const query = { categoryId: '3', sort: 'createdAt:desc', page: 1, limit: 24 };
+  const render = (props) => renderToStaticMarkup(React.createElement(CatalogListing, { kind: 'category', basePath: '/katalog/uy', title: 'Uy-ro‘zg‘or', label: 'Uy-ro‘zg‘or', crumbs: [{ label: 'Bosh sahifa', href: '/' }, { label: 'Uy-ro‘zg‘or' }], query, ...props }));
+
+  // 30 tadan 24 tasi: «Yana ko‘rsatish» (JS siz ?page=2), «Boshqa bo‘limlardan» hali chiqmaydi.
+  let html = render({ result: catalogPage(Array.from({ length: 24 }, (_, index) => catalogItem(index + 1)), 30), others: [catalogItem(99)] });
+  assert.match(html, />30 ta tovar</);
+  assert.match(html, /Uy-ro‘zg‘or: 30 tadan 24 tasi ko‘rsatildi/);
+  assert.match(html, /href="\/katalog\/uy\?page=2"[^>]*>Yana ko‘rsatish/);
+  assert.doesNotMatch(html, /Boshqa bo‘limlardan/);
+  assert.match(html, /aria-current="true"[^>]*>Yangi kelganlar/, 'joriy saralash belgilangan');
+
+  // Hammasi ko‘rindi: «Boshqa bo‘limlardan» oxirgi qatorning bo‘sh 3 ustunida, yonidagi karta cho‘ziladi.
+  html = render({ result: catalogPage([1, 2, 3, 4, 5].map((id) => catalogItem(id))), others: [catalogItem(97), catalogItem(98), catalogItem(99, { inStock: false })] });
+  assert.match(html, /Boshqa bo‘limlardan/);
+  assert.match(html, /--rest:3/);
+  assert.equal(html.match(/catalog-card--beside/g)?.length, 1);
+  assert.match(html, /Uy-ro‘zg‘or: 5 tadan 5 tasi ko‘rsatildi/);
+  assert.doesNotMatch(html, /Yana ko‘rsatish/);
+
+  // Filtr bo‘yicha bo‘sh: «Hech narsa topilmadi», «Filtrlarni tozalash», chiplar va «Filtrlar 2».
+  html = render({ query: { ...query, maxPrice: 150000, inStock: true }, result: catalogPage([]), others: [catalogItem(99)] });
+  assert.match(html, /Hech narsa topilmadi/);
+  assert.match(html, /Filtrlarni tozalash/);
+  assert.match(html, /Filtrni olib tashlash: 150 000 so‘mgacha/);
+  assert.match(html, /Filtrni olib tashlash: Faqat mavjud/);
+  assert.match(html, /catalog-filter__badge[^>]*>2</);
+
+  // Server javob bermadi: qizil xabar va «Qayta urinish», tovar soni chiqmaydi.
+  html = render({ result: catalogPage([], 0, { source: 'unavailable', error: 'x' }) });
+  assert.match(html, /Tovarlarni yuklab bo‘lmadi\. Internetni tekshirib, qayta urinib ko‘ring\./);
+  assert.match(html, /Qayta urinish/);
+  assert.doesNotMatch(html, /ta tovar</);
+});
+
+test('SF-05 qidiruv: natijasiz — boshqa so‘z, 3 ta bo‘lim va «Balki bular kerakdir»; «Vaqtincha yo‘q» oxirida', () => {
+  const { CatalogListing } = loadTypeScript('src/components/catalog/catalog-listing.tsx', catalogMocks());
+  const query = { search: 'muzlatgich', sort: 'createdAt:desc', page: 1, limit: 24 };
+  const categories = [{ id: '1', name: 'Elektronika', slug: 'elektronika', icon: '', children: [] }, { id: '2', name: 'Uy-ro‘zg‘or', slug: 'uy', icon: '', children: [] }];
+  const html = renderToStaticMarkup(React.createElement(CatalogListing, { kind: 'search', basePath: '/qidiruv', title: '«muzlatgich» bo‘yicha natijalar', label: '«muzlatgich»', query, result: catalogPage([]), fallback: { categories, products: [catalogItem(1)] } }));
+  assert.match(html, /<h1>«muzlatgich» bo‘yicha hech narsa topilmadi<\/h1>/);
+  assert.match(html, /Boshqa so‘z bilan qidiring yoki bo‘limni oching\./);
+  assert.match(html, /href="\/katalog\/uy"/);
+  assert.match(html, /Balki bular kerakdir/);
+  assert.doesNotMatch(html, /catalog-controls/, 'natijasiz qidiruvda filtr va saralash yo‘q');
+
+  const { inStockFirst } = loadTypeScript('src/services/product.service.ts', {
+    '@/config/env': { env: { apiUrl: 'https://api.test/api/v1' } },
+    '@/lib/api': { ApiError: class ApiError extends Error {}, apiRequest: async () => ({}) },
+  });
+  assert.deepEqual(inStockFirst([catalogItem(1, { inStock: false }), catalogItem(2), catalogItem(3, { inStock: null })]).map((item) => item.id), ['2', '3', '1']);
 });
 
 test('qidiruv takliflari katalogning o‘zidan (BE-34 da /storefront/search yo‘q), do‘kon nomisiz', async () => {
@@ -259,9 +336,15 @@ test('category service uses backend slugs and finds nested categories by slug an
 });
 
 test('miqdor tugmalari optimistik yangilanishda bloklanmaydi (tez bosishlar yo‘qolmaydi)', () => {
-  for (const file of ['src/components/product-card.tsx', 'src/components/cart-item-row.tsx']) {
+  // S2 kartasi: yashil stepperdagi «+» va «−» (1 dan ko‘p) optimistik — `run()` ichida emas.
+  const card = read('src/components/product-card.tsx');
+  const plus = card.match(/aria-label="Ko‘paytirish"[^\n]*onClick=\{([^\n]+)\}>/)?.[1] ?? '';
+  assert.ok(plus, 'product-card: «Ko‘paytirish» topilmadi');
+  assert.doesNotMatch(plus, /run\(/, 'product-card: oshirish run() ichida — tugma pending bo‘lib, bosishlar yo‘qoladi');
+  assert.match(card, /else void cart\.update\(line\.id, line\.quantity - 1\)/);
+  for (const file of ['src/components/cart/cart-line.tsx', 'src/components/product/line-stepper.tsx']) {
     const source = read(file);
-    const increase = source.match(/onIncrease=\{([^\n]+)\}\/>/)?.[1] ?? '';
+    const increase = source.match(/bittaga ko‘paytirish`\}[^\n]*onClick=\{([^\n]+)\}>/)?.[1] ?? '';
     assert.ok(increase, `${file}: onIncrease topilmadi`);
     assert.doesNotMatch(increase, /run\(/, `${file}: oshirish run() ichida — tugma pending bo‘lib, bosishlar yo‘qoladi`);
   }
@@ -339,9 +422,11 @@ test('404: ochilgan havola yaqin bo‘limga bog‘lanadi (sf-sayt-404 [taklif]),
 
 test('404 sahifasi sf-sayt-404 matnlari bilan: sarlavha, havola qutisi, katalog va bosh sahifa, javon', () => {
   const page = read('src/app/not-found.tsx');
-  for (const text of ['Bu sahifa topilmadi', 'Havola eskirgan yoki tovar sotuvdan olingan bo‘lishi mumkin.', 'Katalogni ochish', 'Bosh sahifaga', 'Qanday ishlaydi', 'Izlaganingiz topilmasa — bular hozir sotuvda', 'To‘lov — tovarni olganingizda', 'Katalogdagi hamma tovarlar']) {
+  for (const text of ['Bu sahifa topilmadi', 'Havola eskirgan yoki tovar sotuvdan olingan bo‘lishi mumkin.', 'Katalogni ochish', 'Bosh sahifaga', 'Qanday ishlaydi', 'Izlaganingiz topilmasa — bular hozir sotuvda', 'Katalogdagi hamma tovarlar']) {
     assert.ok(page.includes(text), text);
   }
+  assert.match(page, /\{PAY_ON_RECEIPT\}/);
+  assert.ok(read('src/lib/site.ts').includes('"To‘lov — tovarni olganingizda"'));
   assert.match(page, /product\.inStock !== false/, 'qoldig‘i 0 mahsulot javonga chiqmaydi');
   assert.match(page, /index: false/);
   assert.ok(read('src/components/not-found-link.tsx').includes('Siz ochgan havola'));

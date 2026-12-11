@@ -24,7 +24,7 @@ function jsonSchema(value) {
   return schema;
 }
 // SF-04: faqat sayt chaqiradigan BE-34 javoblari (katalog, mahsulot, kategoriya, banner, mehmon savati).
-const names = ['StorefrontProductDto', 'StorefrontProductDetailsDto', 'StorefrontProductsPageDto', 'CategoryTreeDto', 'StorefrontCartDto', 'StorefrontBannerDto'];
+const names = ['StorefrontProductDto', 'StorefrontProductDetailsDto', 'StorefrontProductsPageDto', 'CategoryTreeDto', 'StorefrontCartDto', 'StorefrontBannerDto', 'SiteOrderCreatedDto', 'SiteOrderConfirmedDto', 'LeadRegionGroupDto'];
 const ajv = new Ajv({ strict: false, validateFormats: false, code: { source: true, esm: true, lines: true } });
 ajv.addSchema({ $id: 'elchi', components: { schemas: jsonSchema(contract.components.schemas) } });
 const exports = {};

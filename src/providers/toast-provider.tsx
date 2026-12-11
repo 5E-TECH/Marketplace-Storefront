@@ -1,7 +1,7 @@
 "use client";
 
-import { CheckCircle2, CircleAlert, Info, X } from "lucide-react";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { AlertIcon, CheckIcon, CloseIcon } from "@/components/icons";
 
 export type ToastTone = "success" | "error" | "info";
 type Toast = { id: number; tone: ToastTone; message: string };
@@ -10,7 +10,7 @@ type ToastContextValue = { show: (message: string, tone?: ToastTone) => void; di
 const VISIBLE_MS = 5_000;
 const MAX_VISIBLE = 3;
 const ToastContext = createContext<ToastContextValue | null>(null);
-const icons = { success: CheckCircle2, error: CircleAlert, info: Info } as const;
+const icons = { success: CheckIcon, error: AlertIcon, info: AlertIcon } as const;
 
 /**
  * Sahifada alohida xato joyi yo'q amallar (kartadan savatga qo'shish, yurak tugmasi)
@@ -44,9 +44,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {toasts.map(({ id, tone, message }) => {
         const Icon = icons[tone];
         return <output className={`toast toast--${tone}`} key={id} aria-live={tone === "error" ? "assertive" : "polite"}>
-          <Icon aria-hidden/>
+          <Icon/>
           <span>{message}</span>
-          <button type="button" onClick={() => dismiss(id)} aria-label="Xabarni yopish"><X/></button>
+          <button className="icon-button" type="button" onClick={() => dismiss(id)} aria-label="Xabarni yopish"><CloseIcon size={18}/></button>
         </output>;
       })}
     </div>

@@ -1,9 +1,9 @@
 "use client";
 
-import { X } from "lucide-react";
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useScrollLock } from "@/hooks/use-scroll-lock";
+import { CloseIcon } from "../icons";
 import { Button } from "./primitives";
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -18,13 +18,15 @@ type ModalProps = {
   /** So'rov ketayotganda oynani yopib yuborishga yo'l qo'ymaslik uchun false beriladi. */
   dismissible?: boolean;
   className?: string;
+  /** Qatlam joylashuvi: masalan, filtr — telefonda pastdan varaq, planshet va kompyuterda o‘ngdan panel. */
+  layerClassName?: string;
 };
 
 /**
  * Loyihadagi yagona popup: backdrop, Escape, fokus tuzog'i va scroll lock shu yerda.
  * Yangi dialog kerak bo'lsa shu komponent ustiga qurish kerak, yangi overlay yozilmaydi.
  */
-export function Modal({ open, title, description, children, footer, onClose, dismissible = true, className = "" }: ModalProps) {
+export function Modal({ open, title, description, children, footer, onClose, dismissible = true, className = "", layerClassName = "" }: ModalProps) {
   const [mounted, setMounted] = useState(false);
   const dialogRef = useRef<HTMLDivElement>(null);
   const restoreFocus = useRef<HTMLElement | null>(null);
@@ -62,12 +64,12 @@ export function Modal({ open, title, description, children, footer, onClose, dis
 
   if (!mounted || !open) return null;
   return createPortal(
-    <div className="modal-layer" onKeyDown={onKeyDown}>
+    <div className={`modal-layer ${layerClassName}`.trim()} onKeyDown={onKeyDown}>
       <div className="modal-backdrop" role="presentation" onClick={close}/>
       <div className={`modal ${className}`.trim()} role="dialog" aria-modal="true" aria-labelledby={titleId} aria-describedby={description ? descriptionId : undefined} tabIndex={-1} ref={dialogRef}>
         <header className="modal__head">
           <h2 id={titleId}>{title}</h2>
-          {dismissible && <button className="modal__close" type="button" onClick={onClose} aria-label="Yopish"><X/></button>}
+          {dismissible && <button className="icon-button modal__close" type="button" onClick={onClose} aria-label="Yopish"><CloseIcon size={24}/></button>}
         </header>
         {description && <p className="modal__description" id={descriptionId}>{description}</p>}
         {children && <div className="modal__body">{children}</div>}

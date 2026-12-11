@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Check, ChevronRight } from "lucide-react";
 import { NotFoundLink } from "@/components/not-found-link";
-import { ShelfProductCard } from "@/components/shelf-product-card";
+import { CheckIcon, ChevronRightIcon } from "@/components/icons";
+import { ProductCard } from "@/components/product-card";
 import { Container } from "@/components/ui";
 import { siteUrl } from "@/lib/seo";
+import { PAY_ON_RECEIPT } from "@/lib/site";
 import { categoryService } from "@/services/category.service";
 import { productService } from "@/services/product.service";
 import type { CatalogCategory } from "@/types/commerce";
@@ -42,10 +43,10 @@ export default async function NotFound() {
     </div>
     {shelf.length > 0 && <section className="not-found-shelf" aria-labelledby="not-found-shelf-title">
       <div className="not-found-shelf__head">
-        <div><h2 id="not-found-shelf-title">Izlaganingiz topilmasa — bular hozir sotuvda</h2><p><Check aria-hidden/> To‘lov — tovarni olganingizda</p></div>
-        <Link href="/katalog">Katalogdagi hamma tovarlar <ChevronRight aria-hidden/></Link>
+        <div><h2 id="not-found-shelf-title">Izlaganingiz topilmasa — bular hozir sotuvda</h2><p><CheckIcon/> {PAY_ON_RECEIPT}</p></div>
+        <Link href="/katalog">Katalogdagi hamma tovarlar <ChevronRightIcon size={18}/></Link>
       </div>
-      <div className="not-found-shelf__grid">{shelf.map((product) => <ShelfProductCard product={product} key={product.id}/>)}</div>
+      <div className="product-grid">{shelf.map((product) => <ProductCard product={product} key={product.id}/>)}</div>
     </section>}
   </Container></main>;
 }

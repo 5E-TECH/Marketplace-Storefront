@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { absoluteUrl } from "@/lib/seo";
+import { LEGAL_LINKS } from "@/lib/site";
 import { categoryService } from "@/services/category.service";
 import { productService } from "@/services/product.service";
 import type { CatalogCategory, Product } from "@/types/commerce";
@@ -26,5 +27,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const categoryEntries = flattenCategories(categories.data).map((category) => ({ url: absoluteUrl(`/katalog/${encodeURIComponent(category.slug)}`), changeFrequency: "daily" as const, priority: 0.8 }));
   // Rasm ham xaritada: mahsulot Google Rasmlar qidiruvida chiqadi.
   const productEntries = products.map((product) => ({ url: absoluteUrl(`/product/${encodeURIComponent(String(product.id))}`), changeFrequency: "daily" as const, priority: 0.9, ...(/^https?:\/\//.test(product.image) ? { images: [product.image] } : {}) }));
-  return [{ url: absoluteUrl("/"), changeFrequency: "hourly", priority: 1 }, { url: absoluteUrl("/katalog"), changeFrequency: "daily", priority: 0.8 }, ...categoryEntries, ...productEntries];
+  const legalEntries = LEGAL_LINKS.map((link) => ({ url: absoluteUrl(link.href), changeFrequency: "monthly" as const, priority: 0.2 }));
+  return [{ url: absoluteUrl("/"), changeFrequency: "hourly", priority: 1 }, { url: absoluteUrl("/katalog"), changeFrequency: "daily", priority: 0.8 }, ...categoryEntries, ...productEntries, ...legalEntries];
 }

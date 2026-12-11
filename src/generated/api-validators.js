@@ -2019,3 +2019,206 @@ return false;
 validate18.errors = vErrors;
 return errors === 0;
 }
+
+export const validateSiteOrderCreatedDto = validate19;
+const schema23 = {"type":"object","properties":{"leadId":{"type":"string"},"confirmMode":{"type":"string","enum":["CALL","SMS"],"description":"Haqiqiy usul: SMS so‘ralgan bo‘lsa ham qora ro‘yxat yoki dublikatda — CALL"}},"required":["leadId","confirmMode"]};
+
+function validate19(data, {instancePath="", parentData, parentDataProperty, rootData=data}={}){
+let vErrors = null;
+let errors = 0;
+if(errors === 0){
+if(data && typeof data == "object" && !Array.isArray(data)){
+let missing0;
+if(((data.leadId === undefined) && (missing0 = "leadId")) || ((data.confirmMode === undefined) && (missing0 = "confirmMode"))){
+validate19.errors = [{instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: missing0},message:"must have required property '"+missing0+"'"}];
+return false;
+}
+else {
+if(data.leadId !== undefined){
+const _errs1 = errors;
+if(typeof data.leadId !== "string"){
+validate19.errors = [{instancePath:instancePath+"/leadId",schemaPath:"#/properties/leadId/type",keyword:"type",params:{type: "string"},message:"must be string"}];
+return false;
+}
+var valid0 = _errs1 === errors;
+}
+else {
+var valid0 = true;
+}
+if(valid0){
+if(data.confirmMode !== undefined){
+let data1 = data.confirmMode;
+const _errs3 = errors;
+if(typeof data1 !== "string"){
+validate19.errors = [{instancePath:instancePath+"/confirmMode",schemaPath:"#/properties/confirmMode/type",keyword:"type",params:{type: "string"},message:"must be string"}];
+return false;
+}
+if(!((data1 === "CALL") || (data1 === "SMS"))){
+validate19.errors = [{instancePath:instancePath+"/confirmMode",schemaPath:"#/properties/confirmMode/enum",keyword:"enum",params:{allowedValues: schema23.properties.confirmMode.enum},message:"must be equal to one of the allowed values"}];
+return false;
+}
+var valid0 = _errs3 === errors;
+}
+else {
+var valid0 = true;
+}
+}
+}
+}
+else {
+validate19.errors = [{instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"}];
+return false;
+}
+}
+validate19.errors = vErrors;
+return errors === 0;
+}
+
+export const validateSiteOrderConfirmedDto = validate20;
+const schema24 = {"type":"object","properties":{"status":{"type":"string"}},"required":["status"]};
+
+function validate20(data, {instancePath="", parentData, parentDataProperty, rootData=data}={}){
+let vErrors = null;
+let errors = 0;
+if(errors === 0){
+if(data && typeof data == "object" && !Array.isArray(data)){
+let missing0;
+if((data.status === undefined) && (missing0 = "status")){
+validate20.errors = [{instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: missing0},message:"must have required property '"+missing0+"'"}];
+return false;
+}
+else {
+if(data.status !== undefined){
+if(typeof data.status !== "string"){
+validate20.errors = [{instancePath:instancePath+"/status",schemaPath:"#/properties/status/type",keyword:"type",params:{type: "string"},message:"must be string"}];
+return false;
+}
+}
+}
+}
+else {
+validate20.errors = [{instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"}];
+return false;
+}
+}
+validate20.errors = vErrors;
+return errors === 0;
+}
+
+export const validateLeadRegionGroupDto = validate21;
+const schema25 = {"type":"object","properties":{"satoCode":{"type":"string"},"name":{"type":"string"},"districts":{"type":"array","items":{"$ref":"#/components/schemas/LeadDistrictOptionDto"}}},"required":["satoCode","name","districts"]};
+const schema26 = {"type":"object","properties":{"satoCode":{"type":"string"},"name":{"type":"string"}},"required":["satoCode","name"]};
+
+function validate21(data, {instancePath="", parentData, parentDataProperty, rootData=data}={}){
+let vErrors = null;
+let errors = 0;
+if(errors === 0){
+if(data && typeof data == "object" && !Array.isArray(data)){
+let missing0;
+if((((data.satoCode === undefined) && (missing0 = "satoCode")) || ((data.name === undefined) && (missing0 = "name"))) || ((data.districts === undefined) && (missing0 = "districts"))){
+validate21.errors = [{instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: missing0},message:"must have required property '"+missing0+"'"}];
+return false;
+}
+else {
+if(data.satoCode !== undefined){
+const _errs1 = errors;
+if(typeof data.satoCode !== "string"){
+validate21.errors = [{instancePath:instancePath+"/satoCode",schemaPath:"#/properties/satoCode/type",keyword:"type",params:{type: "string"},message:"must be string"}];
+return false;
+}
+var valid0 = _errs1 === errors;
+}
+else {
+var valid0 = true;
+}
+if(valid0){
+if(data.name !== undefined){
+const _errs3 = errors;
+if(typeof data.name !== "string"){
+validate21.errors = [{instancePath:instancePath+"/name",schemaPath:"#/properties/name/type",keyword:"type",params:{type: "string"},message:"must be string"}];
+return false;
+}
+var valid0 = _errs3 === errors;
+}
+else {
+var valid0 = true;
+}
+if(valid0){
+if(data.districts !== undefined){
+let data2 = data.districts;
+const _errs5 = errors;
+if(errors === _errs5){
+if(Array.isArray(data2)){
+var valid1 = true;
+const len0 = data2.length;
+for(let i0=0; i0<len0; i0++){
+let data3 = data2[i0];
+const _errs7 = errors;
+const _errs8 = errors;
+if(errors === _errs8){
+if(data3 && typeof data3 == "object" && !Array.isArray(data3)){
+let missing1;
+if(((data3.satoCode === undefined) && (missing1 = "satoCode")) || ((data3.name === undefined) && (missing1 = "name"))){
+validate21.errors = [{instancePath:instancePath+"/districts/" + i0,schemaPath:"#/components/schemas/LeadDistrictOptionDto/required",keyword:"required",params:{missingProperty: missing1},message:"must have required property '"+missing1+"'"}];
+return false;
+}
+else {
+if(data3.satoCode !== undefined){
+const _errs10 = errors;
+if(typeof data3.satoCode !== "string"){
+validate21.errors = [{instancePath:instancePath+"/districts/" + i0+"/satoCode",schemaPath:"#/components/schemas/LeadDistrictOptionDto/properties/satoCode/type",keyword:"type",params:{type: "string"},message:"must be string"}];
+return false;
+}
+var valid3 = _errs10 === errors;
+}
+else {
+var valid3 = true;
+}
+if(valid3){
+if(data3.name !== undefined){
+const _errs12 = errors;
+if(typeof data3.name !== "string"){
+validate21.errors = [{instancePath:instancePath+"/districts/" + i0+"/name",schemaPath:"#/components/schemas/LeadDistrictOptionDto/properties/name/type",keyword:"type",params:{type: "string"},message:"must be string"}];
+return false;
+}
+var valid3 = _errs12 === errors;
+}
+else {
+var valid3 = true;
+}
+}
+}
+}
+else {
+validate21.errors = [{instancePath:instancePath+"/districts/" + i0,schemaPath:"#/components/schemas/LeadDistrictOptionDto/type",keyword:"type",params:{type: "object"},message:"must be object"}];
+return false;
+}
+}
+var valid1 = _errs7 === errors;
+if(!valid1){
+break;
+}
+}
+}
+else {
+validate21.errors = [{instancePath:instancePath+"/districts",schemaPath:"#/properties/districts/type",keyword:"type",params:{type: "array"},message:"must be array"}];
+return false;
+}
+}
+var valid0 = _errs5 === errors;
+}
+else {
+var valid0 = true;
+}
+}
+}
+}
+}
+else {
+validate21.errors = [{instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"}];
+return false;
+}
+}
+validate21.errors = vErrors;
+return errors === 0;
+}

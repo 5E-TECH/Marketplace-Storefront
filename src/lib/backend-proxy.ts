@@ -7,8 +7,9 @@ import { ApiError, apiResponse } from "@/lib/api";
  * - `x-forwarded-for` — o'zgartirmasdan (qo'shmasdan, kesmasdan): backend ichki tarmoq manzillarini tashlab, birinchi
  *   ommaviy IP'ni mijozniki deb oladi — login limiti va audit shu IP bo'yicha (backend docs/C4.8-TRUST-PROXY.md).
  * - `x-forwarded-proto` — HTTPS'da backend cookie'ni `Secure` bilan yozadi.
+ * - `user-agent` — sayt buyurtmasi (BE-34 `POST /storefront/orders`) lidga xaridor brauzerini yozadi, proksinikini emas.
  */
-const FORWARDED_HEADERS = ["authorization", "cookie", "accept-language", "x-session-id", "idempotency-key", "content-type", "x-requested-with", "x-forwarded-for", "x-forwarded-proto"] as const;
+const FORWARDED_HEADERS = ["authorization", "cookie", "accept-language", "x-session-id", "idempotency-key", "content-type", "x-requested-with", "x-forwarded-for", "x-forwarded-proto", "user-agent"] as const;
 
 const PROXY_PREFIX = "/api/backend";
 

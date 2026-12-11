@@ -1,6 +1,6 @@
 "use client";
 
-import { Minus, Plus, Trash2 } from "lucide-react";
+import { MinusIcon, PlusIcon, TrashIcon } from "../icons";
 
 type Props = {
   value: number;
@@ -17,9 +17,9 @@ type Props = {
 /** Mahsulot kartasi, savat qatori va mahsulot sahifasi bitta stepperdan foydalanadi. */
 export function QuantityStepper({ value, decreaseAction = "decrease", max, disabled = false, onDecrease, onIncrease, className = "", testId }: Props) {
   const removes = decreaseAction === "remove" && value <= 1;
-  return <div className={`quantity ${className}`.trim()} data-testid={testId}>
-    <button type="button" disabled={disabled || (!removes && value <= 1)} onClick={onDecrease} aria-label={removes ? "Savatdan olib tashlash" : "Kamaytirish"}>{removes ? <Trash2/> : <Minus/>}</button>
+  return <div className={`stepper ${className}`.trim()} data-testid={testId}>
+    <button type="button" disabled={disabled || (!removes && value <= 1)} onClick={onDecrease} aria-label={removes ? "Savatdan olib tashlash" : "Kamaytirish"}>{removes ? <TrashIcon/> : <MinusIcon/>}</button>
     <b aria-live="polite" aria-label={`${value} ta`}>{value}</b>
-    <button type="button" disabled={disabled || (max !== undefined && value >= max)} onClick={onIncrease} aria-label="Ko‘paytirish"><Plus/></button>
+    <button type="button" disabled={disabled || (max !== undefined && value >= max)} onClick={onIncrease} aria-label="Ko‘paytirish"><PlusIcon/></button>
   </div>;
 }
