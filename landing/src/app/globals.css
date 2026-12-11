@@ -71,20 +71,12 @@ button, input, select { font: inherit; color: inherit; }
   .lp[data-variant="s3"] .site-header__name { font-size: 18px; line-height: 22px; }
 }
 
-/* ── SF-01: 404-1 va xato-1 ────────────────────────────────────────── */
-.page { max-width: 720px; margin: 0 auto; padding: 16px; }
-.page h1 { font-size: 22px; line-height: 28px; margin: 8px 0; }
+/* ── Umumiy ─────────────────────────────────────────────────────── */
 .block { margin-top: 24px; }
 .block__title { font-size: 16px; line-height: 24px; font-weight: 700; margin: 0 0 8px; }
-.steps { margin: 8px 0 0; padding-left: 20px; list-style: decimal; }
-.steps li + li { margin-top: 8px; }
 .muted { color: var(--matn-2); }
-.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
-.alert { padding: 16px; border-radius: 10px; }
-.alert--error { background: var(--xato-fon); color: var(--xato); }
-.button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border-radius: 10px; font: inherit; font-weight: 700; cursor: pointer; text-decoration: none; }
-.button--secondary { background: var(--sirt); color: var(--matn); border: 1px solid var(--chiziq); }
-.price { font-size: 22px; line-height: 28px; font-weight: 700; }
+/* xato-1 Pages Router sahifasi (`pages/_app.tsx`) — App Router’dagi shrift. */
+.font-root { font-family: var(--font-onest), Onest, system-ui, sans-serif; }
 
 /* ── Tugmalar (sf-tizim:138-168) ───────────────────────────────────── */
 .buy {
@@ -230,6 +222,8 @@ button, input, select { font: inherit; color: inherit; }
 .table tr:last-child td { border-bottom: 0; }
 .table th { font-size: 13px; line-height: 18px; color: var(--matn-2); font-weight: 500; }
 .table td:last-child { font-weight: 700; white-space: nowrap; }
+/* 360 px telefonda uch ustun (summalar bo‘linmaydi) sig‘ishi uchun — SF-07 TC5; 390 px va undan kengda dizayndagidek. */
+@media (max-width: 389.98px) { .table th, .table td { padding-left: 8px; padding-right: 8px; } }
 .faq { background: var(--zamin); padding: 20px 0; }
 .faq dl { display: grid; gap: 14px; }
 .faq dt { font-weight: 700; }
@@ -273,15 +267,6 @@ button, input, select { font: inherit; color: inherit; }
   .thanks__title { font-size: 32px; line-height: 40px; }
 }
 
-/* ── To‘xtatilgan sahifa (sf-landing-toxtatilgan) ──────────────────── */
-.stopped { display: grid; gap: 12px; padding: 16px 0 24px; }
-.stopped__photo { height: 220px; background: var(--zamin); border-radius: 10px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
-.stopped__photo img { width: 100%; height: 100%; object-fit: contain; }
-.stopped__photo--dim img { opacity: .45; filter: grayscale(1); }
-.tag { display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border-radius: 8px; background: var(--etibor-fon); color: var(--etibor); font-size: 13px; font-weight: 700; justify-self: start; }
-.notice { padding: 12px; border-radius: 10px; background: var(--etibor-fon); border: 1.5px solid var(--etibor); font-weight: 700; }
-.notice--neutral { background: var(--zamin); border: 1px solid var(--chiziq); font-weight: 400; }
-
 /* ── Kompyuter: ikki ustun ────────────────────────────────────────── */
 @media (min-width: 1024px) {
   .hero { display: grid; gap: 48px; padding-top: 8px; padding-bottom: 36px; }
@@ -317,3 +302,216 @@ button, input, select { font: inherit; color: inherit; }
 @media (min-width: 768px) { .fields--row .field--wide { grid-column: 1 / -1; } }
 select.input { appearance: auto; }
 select.input:disabled { background: var(--zamin); color: var(--matn-2); }
+
+/* ═══ SF-07: tizim sahifalari, {FOOT}, «Aloqa», to‘xtatilgan sahifa ═══════════════════════════════
+ * Qiymatlar taxtalardan: sf-landing-404, sf-xato, sf-texnik-ishlar, sf-landing-toxtatilgan (.mobil, .planshet,
+ * .holatlar), sf-karkas (karkas-4, {FOOT}). Telefon < 768, planshet 768–1023, kompyuter ≥ 1024.
+ */
+
+/* Chiziqli sarlavha (tizim va huquqiy sahifalar): chiziq butun kenglikda, ichi 1280 gacha. */
+.topbar { border-bottom: 1px solid var(--chiziq); }
+.site-header--line { height: 52px; }
+.site-header--line .site-header__name { line-height: 20px; white-space: nowrap; }
+@media (min-width: 768px) {
+  .site-header--line { height: 56px; gap: 10px; }
+  .site-header--line .site-header__name { font-size: 17px; line-height: 22px; }
+}
+@media (min-width: 1024px) {
+  .site-header--line { height: 64px; }
+  .site-header--line img { width: 36px; height: 36px; }
+  .site-header--line .site-header__name { font-size: 18px; line-height: 22px; }
+}
+
+/* ── {FOOT} ───────────────────────────────────────────────────────── */
+.site-footer { padding: 14px 16px 16px; border-top: 1px solid var(--chiziq); font-size: 13px; line-height: 18px; color: var(--matn-2); }
+.site-footer[data-kind="s1"] { padding-top: 16px; }
+.site-footer[data-kind="s3"] { border-top: 0; }
+.site-footer__links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.site-footer__links a { display: flex; align-items: center; min-height: 44px; white-space: nowrap; text-decoration: none; }
+.site-footer__links a[aria-current="page"] { font-weight: 700; color: var(--matn); }
+@media (min-width: 768px) {
+  .site-footer { padding: 12px 24px 16px; font-size: 14px; line-height: 20px; }
+  .site-footer__links { display: flex; flex-wrap: wrap; gap: 0 24px; }
+  .site-footer[data-kind="s1"] { padding-top: 12px; }
+  .site-footer[data-kind="s1"] .site-footer__links { gap: 0 28px; }
+}
+@media (min-width: 1024px) {
+  .site-footer { max-width: 1280px; margin: 0 auto; padding: 0 40px 16px; border-top: 0; }
+  .site-footer__links { justify-content: flex-end; padding-top: 12px; border-top: 1px solid var(--chiziq); }
+  .site-footer__links a { min-height: 40px; }
+  .site-footer[data-kind="s1"] { margin-top: 24px; padding-bottom: 24px; }
+  .site-footer[data-kind="s1"] .site-footer__links { padding-top: 8px; }
+  .site-footer[data-kind="s3"] .site-footer__links { border-top: 0; }
+}
+
+/* karkas-4 «Aloqa» oynasi. JS siz — `:target` bilan (havola `#aloqa`). */
+.aloqa { width: 400px; max-width: calc(100% - 32px); padding: 24px; border: 0; border-radius: 10px; background: #fff; color: var(--matn); font-size: 16px; line-height: 24px; }
+.aloqa::backdrop { background: rgba(16, 24, 40, .56); }
+.aloqa:target:not([open]) { display: block; position: fixed; inset: 0; z-index: 10; height: fit-content; margin: auto; box-shadow: 0 0 0 100vmax rgba(16, 24, 40, .56); }
+.aloqa h2 { font-size: 22px; line-height: 28px; font-weight: 700; }
+.aloqa__hours { margin-top: 8px; }
+.aloqa__phone { margin-top: 2px; color: var(--matn-2); }
+.aloqa__close { display: block; width: 100%; height: 48px; margin-top: 20px; padding: 0; border: 1px solid var(--chiziq); border-radius: 10px; background: #fff; font-size: 16px; line-height: 22px; font-weight: 700; cursor: pointer; }
+.phone-link { text-decoration: none; }
+
+/* ── Tizim sahifalari karkasi ─────────────────────────────────────── */
+.sys-main { padding: 24px 16px 32px; }
+.sys[data-page="xato"] .sys-main, .sys[data-page="texnik"] .sys-main, .sys[data-page="toxtatilgan"] .sys-main { padding-top: 20px; }
+.sys-main__side { display: grid; gap: 16px; margin-top: 24px; align-items: start; }
+@media (min-width: 768px) {
+  .sys-main { padding: 32px 24px; }
+  .sys-main__side { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 32px; }
+  .sys-intro { max-width: 620px; }
+}
+@media (min-width: 1024px) {
+  .sys-main, .sys[data-page] .sys-main { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 64px; align-items: start; max-width: 1280px; margin: 0 auto; padding: 48px 40px 56px; }
+  .sys-main__body { min-width: 0; }
+  .sys-main__side { display: flex; flex-direction: column; align-items: stretch; gap: 16px; margin-top: 0; min-width: 0; }
+  .sys-intro { max-width: none; }
+}
+
+.sys-title { font-size: 24px; line-height: 30px; font-weight: 700; }
+.sys-lead { margin-top: 8px; color: var(--matn-2); }
+.sys-section { margin-top: 28px; }
+.sys-h2 { font-size: 18px; line-height: 24px; font-weight: 700; }
+@media (min-width: 768px) {
+  .sys-title { font-size: 28px; line-height: 34px; }
+  .sys-lead { font-size: 16px; line-height: 24px; }
+  .sys-section { margin-top: 32px; }
+  .sys-h2 { font-size: 20px; line-height: 28px; }
+}
+@media (min-width: 1024px) {
+  .sys-title { font-size: 32px; line-height: 40px; }
+  .sys-lead { font-size: 17px; line-height: 26px; }
+  .sys-section { margin-top: 40px; }
+}
+
+/* «Siz ochgan havola»: domen kulrang, yo‘l qalin. */
+.opened-link { display: flex; flex-direction: column; margin-top: 16px; padding: 12px 14px; border-radius: 10px; background: var(--zamin); }
+.opened-link__label { font-size: 13px; line-height: 18px; color: var(--matn-2); }
+.opened-link__value { margin-top: 2px; font-size: 16px; line-height: 24px; overflow-wrap: anywhere; }
+.opened-link--plain { display: block; margin-top: 6px; padding: 0; background: none; }
+@media (min-width: 768px) { .opened-link:not(.opened-link--plain) { width: fit-content; max-width: 100%; } }
+
+/* Raqamli qadamlar: «Nima qilish mumkin» (28 px kulrang) va {STEPS} (24 px oq). */
+.num-steps { display: flex; flex-direction: column; gap: 14px; margin-top: 12px; }
+.num-steps li { display: flex; gap: 12px; min-width: 0; }
+.num-steps__n { flex: none; width: 28px; height: 28px; border-radius: 10px; background: var(--zamin); font-size: 14px; line-height: 28px; font-weight: 700; text-align: center; }
+.num-steps__text { min-width: 0; padding-top: 3px; }
+.num-steps__text > * { display: block; }
+@media (min-width: 768px) and (max-width: 1023.98px) { .num-steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; } }
+.badge-steps { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.badge-steps li { display: flex; align-items: flex-start; gap: 10px; }
+.badge-steps li > span:last-child { min-width: 0; line-height: 24px; }
+.badge-steps__n { flex: none; width: 24px; height: 24px; border: 1px solid var(--chiziq); border-radius: 10px; background: #fff; font-size: 13px; line-height: 22px; font-weight: 700; text-align: center; }
+
+/* O‘ng ustun kartalari. */
+.sys-card { min-width: 0; padding: 16px; border: 1px solid var(--chiziq); border-radius: 10px; }
+.sys-card--grey { border: 0; background: var(--zamin); }
+.sys-card__head { display: flex; align-items: flex-start; gap: 10px; font-weight: 700; }
+.sys-card__head .icon { margin-top: 1px; }
+.sys-card__title { font-size: 18px; line-height: 24px; font-weight: 700; }
+.sys-card__title--sm { font-size: 16px; line-height: 22px; }
+.sys-card__line { margin-top: 6px; }
+.sys-card__line--tight { margin-top: 4px; }
+.sys-card__phone { margin-top: 2px; color: var(--matn-2); }
+.sys-card__hours { margin-top: 2px; }
+@media (max-width: 767.98px) { .sys-card--plain-mobile { padding: 0; border: 0; } }
+@media (min-width: 768px) {
+  .sys-card { padding: 20px; }
+  .sys-card__title { font-size: 20px; line-height: 28px; }
+  .sys-card__title--sm { font-size: 18px; line-height: 24px; }
+}
+@media (min-width: 1024px) { .sys-card { padding: 24px; } }
+
+/* Holat qutisi: xato-1 (qizil, role=alert), texnik-1 (sariq), toxtatilgan-3 (neytral). */
+.sys-box { display: flex; gap: 12px; padding: 16px; border-radius: 10px; }
+.sys-box__icon { flex: none; width: 24px; height: 24px; margin-top: 2px; }
+.sys-box__text { min-width: 0; }
+.sys-box h1 { font-size: 22px; line-height: 28px; font-weight: 700; }
+.sys-box__text > p:first-of-type { margin-top: 6px; font-size: 15px; line-height: 22px; }
+.sys-box__ends { margin-top: 10px; font-weight: 500; }
+.sys-box__ends span { font-weight: 400; color: var(--matn-2); }
+.sys-box--error { border: 1.5px solid var(--xato); background: var(--xato-fon); }
+.sys-box--error h1, .sys-box--error .sys-box__icon { color: var(--xato); }
+.sys-box--amber { border: 1.5px solid var(--etibor); background: var(--etibor-fon); }
+.sys-box--amber h1, .sys-box--amber .sys-box__icon { color: var(--etibor); }
+.sys-box--neutral { border: 1px solid var(--chiziq); background: var(--zamin); }
+.sys-box--neutral .sys-box__icon { color: var(--matn-2); }
+@media (min-width: 768px) {
+  .sys-box { gap: 14px; padding: 20px; }
+  .sys-box__icon { margin-top: 4px; }
+  .sys-box h1 { font-size: 26px; line-height: 32px; }
+  .sys-box__text > p:first-of-type { font-size: 16px; line-height: 24px; }
+}
+@media (min-width: 1024px) {
+  .sys-box { padding: 24px; }
+  .sys-box__icon { width: 28px; height: 28px; margin-top: 5px; }
+  .sys-box h1 { font-size: 30px; line-height: 38px; }
+  .sys-box__text > p:first-of-type { font-size: 17px; line-height: 26px; }
+}
+
+/* «Qayta urinish», «Sahifani yangilash»: oq tugma; xato-2 — o‘chiq, «Tekshirilmoqda…». */
+.sys-actions { margin-top: 16px; }
+.sys-button { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 48px; padding: 0 28px; border: 1px solid var(--chiziq); border-radius: 10px; background: #fff; color: var(--matn); font-size: 16px; line-height: 22px; font-weight: 700; text-decoration: none; cursor: pointer; }
+.sys-button[aria-busy="true"] { background: var(--zamin); color: var(--matn-2); cursor: progress; }
+@media (min-width: 768px) {
+  .sys-actions { margin-top: 20px; }
+  .sys-button { display: inline-flex; width: auto; min-width: 240px; }
+}
+.spin { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
+
+/* ── To‘xtatilgan sahifa (toxtatilgan-1, 2) ───────────────────────── */
+.stopped { display: grid; grid-template-areas: "photo" "head" "about" "ask"; padding: 0 16px 32px; }
+.stopped__photo { grid-area: photo; display: flex; align-items: center; justify-content: center; height: 232px; margin: 0 -16px; overflow: hidden; background: var(--zamin); }
+.stopped__photo img { display: block; height: 100%; max-width: 100%; object-fit: contain; }
+.stopped__photo--dim img { opacity: .45; filter: grayscale(1); }
+.stopped__head { grid-area: head; min-width: 0; padding-top: 16px; }
+.stopped__title { font-size: 22px; line-height: 28px; font-weight: 700; }
+.stopped__title + .muted { margin-top: 2px; }
+.stopped__price { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-top: 12px; }
+.tag { display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border-radius: 8px; background: var(--etibor-fon); color: var(--etibor); font-size: 13px; line-height: 16px; font-weight: 700; white-space: nowrap; }
+.stopped__sum { font-size: 18px; line-height: 24px; font-weight: 500; color: var(--matn-2); white-space: nowrap; }
+.stopped__closed { margin-top: 8px; font-size: 16px; line-height: 22px; font-weight: 700; }
+.status-box { display: flex; align-items: flex-start; gap: 10px; margin-top: 14px; padding: 12px 14px; border-radius: 10px; font-weight: 700; }
+.status-box .icon { margin-top: 1px; }
+.status-box--amber { border: 1.5px solid var(--etibor); background: var(--etibor-fon); color: var(--etibor); }
+.stopped__ask { margin-top: 14px; }
+.stopped__ask .muted { margin-top: 2px; }
+.stopped__about { grid-area: about; min-width: 0; margin-top: 28px; }
+.stopped__about h2 { font-size: 18px; line-height: 24px; font-weight: 700; }
+.stopped__gap { margin-top: 8px; }
+.checks { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+.checks li { display: flex; align-items: flex-start; gap: 8px; }
+.checks .icon { color: var(--joyida); margin-top: 2px; }
+.spec-rows { margin-top: 12px; }
+.spec-rows div { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px; padding: 8px 0; border-top: 1px solid var(--chiziq); }
+.spec-rows dt { color: var(--matn-2); }
+.stopped__card { grid-area: ask; min-width: 0; margin-top: 24px; padding: 16px; border-radius: 10px; background: var(--zamin); }
+.stopped__card h2 { font-size: 18px; line-height: 24px; font-weight: 700; }
+.stopped__card-line { margin-top: 6px; }
+.stopped__card .muted { margin-top: 2px; }
+.stopped__keep { margin-top: 10px; }
+.stopped__card--bare { padding: 0; background: none; color: var(--matn-2); }
+@media (min-width: 768px) {
+  .stopped { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "photo photo" "head head" "about ask"; column-gap: 24px; align-items: start; padding: 0 24px 32px; }
+  .stopped__photo { height: 340px; margin: 0 -24px; }
+  .stopped__title { font-size: 28px; line-height: 34px; }
+  .stopped__sum { font-size: 20px; line-height: 26px; }
+  .stopped__closed { font-size: 18px; line-height: 24px; }
+  .stopped__about, .stopped__card { margin-top: 32px; }
+  .stopped__about h2 { font-size: 20px; line-height: 28px; }
+  .stopped__card { padding: 20px; }
+}
+@media (min-width: 1024px) {
+  .stopped { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; grid-template-areas: "photo head" "photo ask" "about ask"; column-gap: 48px; max-width: 1280px; margin: 0 auto; padding: 32px 40px 56px; }
+  .stopped__photo { height: 480px; margin: 0; border-radius: 10px; }
+  .stopped__photo img { height: auto; max-height: 440px; }
+  .stopped__head { padding-top: 0; }
+  .stopped__title { font-size: 32px; line-height: 40px; }
+  .stopped__sum { font-size: 22px; line-height: 28px; }
+  .stopped__about { margin-top: 40px; }
+  .stopped__card { margin-top: 24px; }
+}

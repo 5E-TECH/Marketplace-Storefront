@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:net';
 import path from 'node:path';
+import { spawnServer } from './serve.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const CODE = 'k7Qm2x';
@@ -36,6 +37,12 @@ if (!base) {
   });
 }
 
+const text = async (response) => (await response.text()).replaceAll('<!-- -->', '');
+/**
+ * Sotuvchi piksellari (SF-03): huquqiy, xato, 404 va texnik ishlar sahifalarida bo‘lmasligi kerak (SF-07 TC4).
+ * Skriptlar brauzerda qo‘shiladi; server HTML ida piksel komponenti `mockPiksel` ID lari bilan ko‘rinadi.
+ */
+const PIXELS = /connect\.facebook\.net|analytics\.tiktok\.com|fbq\(|ttq\.|123456789012345|CABCDEFGH12345/;
 const get = (pathname, cookie) => fetch(`${base}${pathname}`, { redirect: 'manual', headers: cookie ? { cookie } : {} });
 const variantCookie = (response) => {
   for (const cookie of response.headers.getSetCookie()) {
@@ -113,8 +120,10 @@ check('backend xatosi → xato-1 serverda chiziladi (JS siz ham ko‘rinadi), st
   assert.equal(response.headers.get('x-nextjs-cache'), null);
   const html = await response.text();
   assert.match(html, /Sahifani ochib bo‘lmadi/);
-  // «Qayta urinish» joriy manzilni (havola parametrlari bilan) qayta ochadi.
-  assert.match(html, /<a class="button button--secondary" href="">/);
+  // «Qayta urinish» joriy manzilni (havola parametrlari bilan) qayta ochadi; JS bilan — xato-2 «Tekshirilmoqda…».
+  assert.match(html, /<a class="sys-button" href="" role="button">Qayta urinish<\/a>/);
+  // SF-07 TC4: xato sahifasida piksel yo‘q.
+  assert.doesNotMatch(html, PIXELS);
 });
 
 check('POST /api/clicks → 201 clickId', async () => {
@@ -135,7 +144,6 @@ check('boshqa saytdan klik (text/plain, sendBeacon kabi) → 403', async () => {
 });
 
 // ─── SF-02 ─────────────────────────────────────────────────────────────────────
-const text = async (response) => (await response.text()).replaceAll('<!-- -->', '');
 const page = async (pathname, variant) => text(await get(pathname, `elchi_variant=${variant}`));
 const arizaCookie = (response) => response.headers.getSetCookie().find((value) => value.startsWith('elchi_ariza='))?.split(';')[0];
 
@@ -307,11 +315,92 @@ check('SF-03 TC2: har variant statik keshdan; query string keshni buzmaydi; S1 k
   assert.deepEqual(await health.json(), { status: 'ok', service: 'landing' });
 });
 
-check('«Ommaviy oferta» havolasi sotuvchi sahifasi kodi deb qaralmaydi', async () => {
-  const response = await get('/oferta', 'elchi_variant=s1');
-  assert.equal(response.status, 404);
-  assert.equal(response.headers.get('set-cookie'), null);
+// ─── SF-07: huquqiy va tizim sahifalari ──────────────────────────────────────────
+const LEGAL = [['/oferta', 'Ommaviy oferta'], ['/maxfiylik', 'Shaxsiy ma’lumotlar siyosati'], ['/qaytarish', 'Qaytarish tartibi']];
+
+check('SF-07 TC1: /oferta, /maxfiylik, /qaytarish — shu domenda 200, sotuvchi sahifasi kodi emas: cookie va variant yo‘q', async () => {
+  for (const [pathname, title] of LEGAL) {
+    const response = await get(pathname, 'elchi_variant=s1');
+    assert.equal(response.status, 200, pathname);
+    assert.equal(response.headers.get('set-cookie'), null, pathname);
+    assert.equal((await get(pathname)).headers.get('set-cookie'), null, `${pathname}: cookie siz ham`);
+    // Next sukuti (s-maxage bir yil) emas: CDN eski oferta matnini deploydan keyin uzoq saqlamaydi.
+    assert.equal(response.headers.get('cache-control'), 'public, max-age=0, s-maxage=300', pathname);
+    const html = await text(response);
+    assert.match(html, new RegExp(`<h1>${title}</h1>`), pathname);
+    assert.doesNotMatch(html, /data-variant="/, pathname);
+    // Joy egasi («[…]», EQ-) mijozga chiqmaydi; piksel yo‘q (TC4); footer’da shu sahifa tanlangan.
+    assert.doesNotMatch(html, /EQ-\d|\[telefon|\[taklif\]|\[huquqiy/, pathname);
+    assert.doesNotMatch(html, PIXELS, pathname);
+    assert.match(html, new RegExp(`<a href="${pathname}" aria-current="page">`), pathname);
+  }
+  const oferta = await text(await get('/oferta'));
+  assert.match(oferta, /Versiya<\/dt><dd>\d{4}-\d{2}-\d{2}<\/dd>/);
+  assert.match(oferta, /href="\/qaytarish"/);
+  assert.match(oferta, /href="\/maxfiylik"/);
 });
+
+check('SF-07 TC3: maxfiylikda formadagi maydonlar — ism, telefon, viloyat, tuman, ko‘cha va uy', async () => {
+  assert.match(await text(await get('/maxfiylik')), /Ism, telefon va manzil: viloyat, tuman, ko‘cha va uy/);
+});
+
+check('SF-07: sotuvchi sahifasi, buyurtma, «Rahmat» oldi va to‘xtatilgan sahifalarda footer — huquqiy havolalar; rozilik havolasi yangi oynada', async () => {
+  for (const [pathname, variant] of [[`/${CODE}`, 's1'], [`/${CODE}`, 's3'], [`/${CODE}/buyurtma`, 's3'], ['/mockYoq', 's1'], ['/mockHavola', 's3'], ['/mockOlingan', 's1']]) {
+    const html = await page(pathname, variant);
+    const footer = /<footer class="site-footer[\s\S]*?<\/footer>/.exec(html)?.[0] ?? '';
+    for (const [href] of LEGAL) assert.match(footer, new RegExp(`<a href="${href}">`), `${pathname} ${variant} ${href}`);
+    // Telefon (EQ-05) sozlanmagan: «Aloqa» va uning oynasi chiqmaydi.
+    assert.doesNotMatch(html, /id="aloqa"/, `${pathname} ${variant}`);
+    assert.doesNotMatch(footer, />Aloqa</, `${pathname} ${variant}`);
+  }
+  for (const variant of ['s1', 's3']) {
+    const form = variant === 's1' ? await page(`/${CODE}`, 's1') : await page(`/${CODE}/buyurtma`, 's3');
+    assert.match(form, /<a href="\/oferta" target="_blank" rel="noopener">Ommaviy oferta<\/a>/, variant);
+  }
+});
+
+check('SF-07 404-2: o‘chirilgan sahifa (backend 410) — «Bu sahifa endi ishlamaydi», telefon yo‘q — 2-qadam yo‘q, forma yo‘q', async () => {
+  for (const variant of ['s1', 's3']) {
+    const response = await get('/mockOchirilgan', `elchi_variant=${variant}`);
+    assert.equal(response.status, 200);
+    const html = await text(response);
+    assert.match(html, /<h1 class="sys-title">Bu sahifa endi ishlamaydi<\/h1>/);
+    assert.match(html, /Reklamadagi havolani qayta bosib oching/);
+    assert.doesNotMatch(html, /Yangi havola topilmasa|lead-form|s3-order/);
+    assert.doesNotMatch(html, PIXELS);
+  }
+});
+
+check('SF-07 texnik-1: texnik ishlar o‘chiq — /texnik-ishlar 404', async () => {
+  assert.equal((await get('/texnik-ishlar')).status, 404);
+});
+
+if (!process.env.SMOKE_URL) {
+  check('SF-07 texnik-1: MAINTENANCE=true (ish paytida, qayta build siz) — sotuvchi sahifasi o‘rnida texnik ishlar, huquqiy sahifalar ochiladi', async () => {
+    const maintenance = await spawnServer({ MAINTENANCE: 'true', MAINTENANCE_ENDS_AT: '14:00' });
+    try {
+      // mockPiksel — sotuvchi piksellari bor sahifa: texnik ishlar paytida piksel yuklanmaydi (SF-07 mezoni).
+      for (const pathname of [`/${CODE}`, `/${CODE}/buyurtma`, '/mockPiksel', '/nomalumKod', '/texnik-ishlar']) {
+        const response = await fetch(`${maintenance.base}${pathname}`, { redirect: 'manual' });
+        assert.equal(response.status, 200, pathname);
+        assert.equal(response.headers.get('set-cookie'), null, pathname);
+        assert.match(response.headers.get('cache-control') ?? '', /no-store/, pathname);
+        const html = await text(response);
+        assert.match(html, /Taxminiy tugash vaqti:/, pathname);
+        assert.match(html, /14:00/, pathname);
+        assert.doesNotMatch(html, /lead-form|s3-order|data-variant="/, pathname);
+        assert.doesNotMatch(html, PIXELS, pathname);
+      }
+      // Tekshiruvning o‘zi ishlaydi: texnik ishlar o‘chiq serverda mockPiksel da piksel bor.
+      assert.match(await page('/mockPiksel', 's1'), PIXELS);
+      const legal = await fetch(`${maintenance.base}/oferta`);
+      assert.equal(legal.status, 200);
+      assert.match(await text(legal), /<h1>Ommaviy oferta<\/h1>/);
+    } finally {
+      maintenance.stop();
+    }
+  });
+}
 
 check('TC7: BAD tovar — «Dori vositasi emas» S1 va S3 da; TC8: ochiq bo‘lmagan sahifada forma va xarid tugmasi yo‘q', async () => {
   for (const variant of ['s1', 's3']) assert.match(await page('/mockBad', variant), /Dori vositasi emas/);

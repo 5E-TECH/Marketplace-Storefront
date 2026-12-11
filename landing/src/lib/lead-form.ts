@@ -2,6 +2,7 @@ import { TRACKING_FIELDS, type CreateLead, type TrackingField, type WhereDeliver
 import { parseWhere } from "./pricing";
 import { ADDRESS_MAX_LENGTH } from "./address";
 import { phoneDigits, toE164 } from "./phone";
+import { LEGAL_VERSION } from "./legal-texts";
 import { FORM } from "./texts";
 import { CLICK_FIELD_MAX_LENGTH, trackingFromQuery } from "./tracking";
 import { isVariant, type Variant } from "./variant";
@@ -13,10 +14,10 @@ import { isVariant, type Variant } from "./variant";
 
 /**
  * Mijoz rozi bo‘lgan oferta va maxfiylik matni versiyasi (`CreateLeadDto.consentVersion`, BE-12 lidda saqlaydi).
- * [taklif] Hozircha qoralama matnlar sanasi — holat-matnlari.md 2026-11-08 versiyasi; yurist tasdiqlagan
- * versiya EQ-10 va SF-07 da (8-bo‘lim «Ofertalar»).
+ * SF-07: `/oferta` va `/maxfiylik` sahifalarida «Versiya» qatorida ko‘rinadigan kalit bilan bir xil. Yurist
+ * tasdiqlagan versiya EQ-10 dan keyin — matn o‘zgarsa kalit ham o‘zgaradi (`legal-texts.ts`).
  */
-export const CONSENT_VERSION = "2026-11-08";
+export const CONSENT_VERSION = LEGAL_VERSION;
 
 /** Forma maydonlari nomi (`name`). Yashirin maydon backend nomi bilan — `website` (BE-12). */
 export const FIELDS = {

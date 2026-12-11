@@ -1,11 +1,12 @@
 import { unstable_cache } from "next/cache";
 import { cache } from "react";
 import { sortRegions } from "./address";
-import { getLanding, getRegionTree } from "./backend";
+import { getLanding, getRegionTree, LANDING_REMOVED } from "./backend";
 import { readConfig } from "./config";
 import type { LandingPage, RegionGroup } from "./contract";
 
-export type Loaded = { ok: true; page: LandingPage | null } | { ok: false };
+/** `page: null` — sahifa yo‘q; `removed` — bor edi, o‘chirilgan (404-2, SF-07). */
+export type Loaded = { ok: true; page: LandingPage | null; removed: boolean } | { ok: false };
 
 /**
  * Sotuvchi sahifasi statik (SF-03): har kod va variant uchun HTML bir marta yasaladi va shu muddatda
@@ -22,7 +23,8 @@ export const REGIONS_REVALIDATE = 300;
  */
 export const loadLanding = cache(async (code: string): Promise<Loaded> => {
   try {
-    return { ok: true, page: await getLanding(code, {}, readConfig(), fetch, LANDING_REVALIDATE) };
+    const page = await getLanding(code, {}, readConfig(), fetch, LANDING_REVALIDATE);
+    return page === LANDING_REMOVED ? { ok: true, page: null, removed: true } : { ok: true, page, removed: false };
   } catch (error) {
     console.error(`landing ${code}:`, (error as Error).message);
     return { ok: false };

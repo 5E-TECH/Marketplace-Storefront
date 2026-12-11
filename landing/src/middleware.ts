@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { classifyPath, LANDING_CACHE_CONTROL, NOT_FOUND_PATH, VARIANT_HEADER } from "@/lib/routing";
+import { readMaintenance } from "@/lib/maintenance";
+import { classifyPath, LANDING_CACHE_CONTROL, LEGAL_CACHE_CONTROL, LEGAL_PATHS, MAINTENANCE_PATH, NOT_FOUND_PATH, VARIANT_HEADER } from "@/lib/routing";
 import { cryptoRandomByte, resolveVariant, VARIANT_COOKIE, variantCookieOptions, type RandomByte } from "@/lib/variant";
 
 /** Ichki yo‘l: `nextUrl` nusxasi — Next uni ichki rewrite deb biladi (boshqa hostga proksi qilmaydi). */
@@ -9,7 +10,7 @@ const internalUrl = (request: NextRequest, pathname: string) => {
   return url;
 };
 
-export function handle(request: NextRequest, random: RandomByte = cryptoRandomByte): NextResponse {
+export function handle(request: NextRequest, random: RandomByte = cryptoRandomByte, env: Record<string, string | undefined> = process.env): NextResponse {
   const route = classifyPath(request.nextUrl.pathname);
 
   // Variant sarlavhasini faqat shu middleware qo‘yadi: mijoz yuborgani har doim olib tashlanadi.
@@ -18,7 +19,19 @@ export function handle(request: NextRequest, random: RandomByte = cryptoRandomBy
 
   // Ichki variant yo‘llari tashqaridan ochilmaydi: aks holda havolaga `/v/s3/…` yozib variantni tanlash mumkin bo‘lardi.
   if (route.kind === "internal") return NextResponse.rewrite(internalUrl(request, NOT_FOUND_PATH), { request: { headers } });
-  if (route.kind !== "landing") return NextResponse.next({ request: { headers } });
+  if (route.kind !== "landing") {
+    const response = NextResponse.next({ request: { headers } });
+    if (LEGAL_PATHS.has(request.nextUrl.pathname)) response.headers.set("Cache-Control", LEGAL_CACHE_CONTROL);
+    return response;
+  }
+
+  // SF-07 texnik-1: texnik ishlar paytida manzil o‘zgarmaydi (mijoz havolani saqlab, keyin qayta ochadi), sahifa —
+  // texnik ishlar. Variant tanlanmaydi, cookie yozilmaydi, backendga so‘rov ketmaydi; javob keshlanmaydi.
+  if (readMaintenance(env).on) {
+    const response = NextResponse.rewrite(internalUrl(request, MAINTENANCE_PATH), { request: { headers } });
+    response.headers.set("Cache-Control", LANDING_CACHE_CONTROL);
+    return response;
+  }
 
   const { variant, assigned } = resolveVariant(request.cookies.get(VARIANT_COOKIE)?.value, random);
   headers.set(VARIANT_HEADER, variant);
