@@ -4,6 +4,8 @@
  * Tizimdagi Chrome (`playwright-core`, `channel: 'chrome'`, brauzer yuklanmaydi; CI: `npm i --no-save playwright-core@1.64.1`).
  * Sotuvchi piksel skriptlari (Meta, TikTok) tarmoqqa chiqmaydi — bo‘sh skript beriladi, chaqiriqlar navbatda qoladi.
  * Tekshiriladi: Lead bir marta, eventID = lid ID (Meta va TikTok bir xil); qayta yuklanganda Lead yo‘q (TC3 SF-02).
+ * SF-07: huquqiy sahifalar shu domenda (footer — shu oynada, «Tovar sahifasiga qaytish» bilan; rozilik havolasi — yangi
+ * oynada), noma’lum havola — 404-1, huquqiy/xato/404 sahifalarida piksel so‘rovi yo‘q, 360 px da yon aylantirish yo‘q.
  */
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
@@ -58,6 +60,82 @@ async function scenario(variant) {
   return events.meta[0];
 }
 
+// ─── SF-07: huquqiy va tizim sahifalari ──────────────────────────────────────────
+const PIXEL_HOSTS = /connect\.facebook\.net|facebook\.com\/tr|analytics\.tiktok\.com/;
+
+/** Brauzer konteksti (360 px telefon) va shu kontekstdagi piksel so‘rovlari. */
+async function phoneContext(variant = 's1') {
+  const context = await browser.newContext({ viewport: { width: 360, height: 780 } });
+  await context.addCookies([{ name: 'elchi_variant', value: variant, url: server.base }]);
+  const pixelRequests = [];
+  await context.route(PIXEL_HOSTS, (route) => { pixelRequests.push(route.request().url()); return route.fulfill({ status: 200, contentType: 'application/javascript', body: '' }); });
+  return { context, pixelRequests };
+}
+
+const SF07 = [
+  ['TC1: footer havolasi shu oynada, shu domenda; «Tovar sahifasiga qaytish» tovarga qaytaradi; rozilik havolasi yangi oynada', async () => {
+    const { context } = await phoneContext('s1');
+    try {
+      const page = await context.newPage();
+      await page.goto(`${server.base}/${CODE}?sub1=abc&utm_source=fb`);
+      const footerLink = page.locator('.site-footer a', { hasText: 'Ommaviy oferta' });
+      await footerLink.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+      await footerLink.click();
+      await page.waitForURL(`${server.base}/oferta`);
+      await page.locator('h1', { hasText: 'Ommaviy oferta' }).waitFor();
+      assert.equal(await page.locator('.site-footer a[aria-current="page"]').textContent(), 'Ommaviy oferta');
+      for (const [label, href] of [['Maxfiylik', '/maxfiylik'], ['Qaytarish tartibi', '/qaytarish']]) {
+        assert.equal(await page.locator('.site-footer a', { hasText: label }).getAttribute('href'), href);
+      }
+      // Qaytish havolasi reklama parametrlarini saqlaydi: qaytishdagi klik ham o‘sha manba bilan.
+      const back = page.locator('.legal__backrow a');
+      assert.equal(await back.getAttribute('href'), `/${CODE}?sub1=abc&utm_source=fb`);
+      await back.click();
+      await page.waitForURL(`${server.base}/${CODE}?sub1=abc&utm_source=fb`);
+
+      const consent = page.locator('label.consent a');
+      await consent.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+      const [popup] = await Promise.all([context.waitForEvent('page'), consent.click()]);
+      await popup.waitForLoadState();
+      assert.equal(popup.url(), `${server.base}/oferta`);
+      assert.equal(page.url(), `${server.base}/${CODE}?sub1=abc&utm_source=fb`, 'forma sahifasi o‘z joyida qoladi');
+    } finally {
+      await context.close();
+    }
+  }],
+  ['TC2: noma’lum havola — 404-1 matni va ochilgan havola (shu domen va yo‘l)', async () => {
+    const { context } = await phoneContext('s3');
+    try {
+      const page = await context.newPage();
+      const response = await page.goto(`${server.base}/nomalumKod1`);
+      assert.equal(response.status(), 404);
+      await page.locator('h1', { hasText: 'Bu havola bo‘yicha sahifa topilmadi' }).waitFor();
+      await page.locator('.opened-link', { hasText: '/nomalumKod1' }).waitFor();
+    } finally {
+      await context.close();
+    }
+  }],
+  ['TC4 va TC5: huquqiy, xato, 404 va to‘xtatilgan sahifalarda piksel so‘rovi yo‘q; 360 px da yon aylantirish yo‘q', async () => {
+    for (const variant of ['s1', 's3']) {
+      const { context, pixelRequests } = await phoneContext(variant);
+      try {
+        const page = await context.newPage();
+        for (const pathname of ['/oferta', '/maxfiylik', '/qaytarish', '/nomalumKod1', '/mockOchirilgan', '/mockXato', '/mockYoq', '/mockHavola', '/mockOlingan']) {
+          await page.goto(`${server.base}${pathname}`, { waitUntil: 'networkidle' });
+          const width = await page.evaluate(() => document.documentElement.scrollWidth);
+          assert.ok(width <= 360, `${variant} ${pathname}: kenglik ${width} px`);
+        }
+        assert.deepEqual(pixelRequests, [], `${variant}: piksel so‘rovlari`);
+        // Mahsulot sahifasi ham 360 px ga sig‘adi.
+        await page.goto(`${server.base}/${CODE}`, { waitUntil: 'networkidle' });
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth) <= 360, `${variant} /${CODE}`);
+      } finally {
+        await context.close();
+      }
+    }
+  }],
+];
+
 let failed = 0;
 try {
   for (const variant of ['s1', 's3']) {
@@ -69,9 +147,18 @@ try {
       console.error(`not ok - ${variant}: ${error.message}`);
     }
   }
+  for (const [name, run] of SF07) {
+    try {
+      await run();
+      console.log(`ok - SF-07 ${name}`);
+    } catch (error) {
+      failed += 1;
+      console.error(`not ok - SF-07 ${name}: ${error.message}`);
+    }
+  }
 } finally {
   await browser.close();
   server.stop();
 }
 if (failed) process.exit(1);
-console.log('\ne2e: S1 va S3 o‘tdi');
+console.log('\ne2e: S1, S3 va SF-07 o‘tdi');

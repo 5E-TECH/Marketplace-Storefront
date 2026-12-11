@@ -58,11 +58,21 @@ function clientHeaders(client: ClientHeaders, extra: Record<string, string>): Re
   return headers;
 }
 
-/** `GET /landing/:code`. 404 — bunday sotuvchi sahifasi yo‘q (null). Boshqa javoblar — BackendError. */
-export async function getLanding(code: string, client: ClientHeaders = {}, config: ServerConfig = readConfig(), fetcher: Fetcher = fetch, revalidate?: number): Promise<LandingPage | null> {
+/**
+ * SF-07 404-2: sahifa bor edi, endi o‘chirilgan. [taklif — backend] `GET /landing/:code` o‘chirilgan
+ * (`isDeleted`) kod uchun 410 qaytarsin; hozir backend ikkalasiga ham 404 beradi — sahifa 404-1 ni ko‘rsatadi.
+ */
+export const LANDING_REMOVED = "removed";
+
+/**
+ * `GET /landing/:code`. 404 — bunday sotuvchi sahifasi yo‘q (null), 410 — o‘chirilgan (`LANDING_REMOVED`).
+ * Boshqa javoblar — BackendError.
+ */
+export async function getLanding(code: string, client: ClientHeaders = {}, config: ServerConfig = readConfig(), fetcher: Fetcher = fetch, revalidate?: number): Promise<LandingPage | null | typeof LANDING_REMOVED> {
   if (config.mock) return mockGetLanding(code);
   const response = await call(`/landing/${encodeURIComponent(code)}`, { headers: clientHeaders(client, {}) }, config, fetcher, revalidate);
   if (response.status === 404) return null;
+  if (response.status === 410) return LANDING_REMOVED;
   if (!response.ok) throw new BackendError(`GET /landing → ${response.status}`, response.status);
   const page = await readData<LandingPage | null>(response);
   if (!page || typeof page !== "object" || typeof page.code !== "string") throw new BackendError("GET /landing: sahifa ma’lumoti yo‘q", response.status);

@@ -27,11 +27,14 @@ export type Route =
   | { kind: "other" };
 
 /**
- * Sotuvchi sahifasi kodi bo‘la olmaydigan yo‘llar: huquqiy sahifalar (SF-07). «Ommaviy oferta» havolasi
- * rozilik matnida (SF-02) — backendga kod sifatida so‘rov ketmasin. `healthz` — konteyner tekshiruvi (SF-03 dan
- * middleware undan ham o‘tadi). SF-07 qolganlarini shu ro‘yxatga qo‘shadi.
+ * Sotuvchi sahifasi kodi bo‘la olmaydigan yo‘llar (backendga kod sifatida so‘rov ketmaydi): huquqiy sahifalar
+ * va texnik ishlar sahifasi (SF-07), `healthz` — konteyner tekshiruvi. Huquqiy sahifalar manzili —
+ * `legal-texts.ts` LEGAL_HREF. M1 da alohida «Yetkazish va to‘lov» sahifasi yo‘q: u sotuvchi sahifasining bo‘limi.
  */
-export const RESERVED_PATHS: ReadonlySet<string> = new Set(["oferta", "healthz"]);
+export const RESERVED_PATHS: ReadonlySet<string> = new Set(["oferta", "maxfiylik", "qaytarish", "texnik-ishlar", "healthz"]);
+
+/** SF-07: texnik ishlar sahifasi (texnik-1). Texnik ishlar paytida sotuvchi sahifasi yo‘llari shu sahifani ko‘rsatadi. */
+export const MAINTENANCE_PATH = "/texnik-ishlar";
 
 export function classifyPath(pathname: string): Route {
   if (pathname === `/${VARIANT_SEGMENT}` || pathname.startsWith(`/${VARIANT_SEGMENT}/`)) return { kind: "internal" };
@@ -53,6 +56,14 @@ export const VARIANT_HEADER = "x-elchi-variant";
  * har variant yo‘li bo‘yicha alohida (ISR).
  */
 export const LANDING_CACHE_CONTROL = "private, no-store, max-age=0";
+
+/**
+ * SF-07: huquqiy sahifalar statik, lekin Next sukuti (`s-maxage=31536000`) CDN da eski oferta matnini deploydan keyin
+ * ham bir yil saqlardi — formadagi rozilik versiyasi esa yangisi bo‘lardi. Brauzer har safar tekshiradi (ETag → 304),
+ * umumiy kesh 5 daqiqa [taklif]. Manzillar — `legal-texts.ts` LEGAL_HREF (middleware matnlarni yuklamasligi uchun shu yerda).
+ */
+export const LEGAL_PATHS: ReadonlySet<string> = new Set(["/oferta", "/maxfiylik", "/qaytarish"]);
+export const LEGAL_CACHE_CONTROL = "public, max-age=0, s-maxage=300";
 
 export const variantPath = (variant: Variant, code: string, sub?: SubPage) =>
   `/${VARIANT_SEGMENT}/${variant}/${code}${sub ? `/${sub}` : ""}`;

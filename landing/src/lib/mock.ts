@@ -55,8 +55,12 @@ export const MOCK_PAGES: Readonly<Record<string, LandingPage>> = {
 
 export class MockBackendFailure extends Error {}
 
-export function mockGetLanding(code: string): LandingPage | null {
+/** Faqat mock: o‘chirilgan sahifa kodi (SF-07 404-2; backend taklifi — 410). */
+export const MOCK_REMOVED_CODE = "mockOchirilgan";
+
+export function mockGetLanding(code: string): LandingPage | null | "removed" {
   if (code === MOCK_FAILING_CODE) throw new MockBackendFailure("mock: server xatosi");
+  if (code === MOCK_REMOVED_CODE) return "removed";
   return Object.hasOwn(MOCK_PAGES, code) ? MOCK_PAGES[code] : null;
 }
 
