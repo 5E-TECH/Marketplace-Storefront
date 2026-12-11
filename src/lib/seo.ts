@@ -14,8 +14,8 @@ export const siteUrl = (): string => {
 
 export const SITE_NAME = "Elchi Market";
 /** Bosh sahifa sarlavhasi: odamlar qidiradigan "onlayn do'kon" va "marketplace" so'zlari bilan. */
-export const SITE_TITLE = "Elchi Market — O‘zbekistondagi onlayn do‘kon va marketplace";
-export const SITE_DESCRIPTION = "O‘zbekistondagi do‘konlarning mahsulotlari bitta joyda: oziq-ovqat, elektronika, kiyim va uy-ro‘zg‘or. Onlayn buyurtma bering — uyingizgacha yetkazamiz, qabul qilganda to‘laysiz.";
+export const SITE_TITLE = "Elchi Market — O‘zbekiston bo‘ylab yetkazib beriladigan tovarlar";
+export const SITE_DESCRIPTION = "Elektronika, uy-ro‘zg‘or, bolalar uchun tovarlar va boshqalar. Onlayn buyurtma bering — operator qo‘ng‘iroq qilib tasdiqlaydi, Elchi Pochta yetkazadi, tovarni olganingizda to‘laysiz.";
 export const absoluteUrl = (path: string): string => new URL(path, `${siteUrl()}/`).toString();
 export const defaultOpenGraphImages = [{ url: absoluteUrl("/og-default.png"), width: 1200, height: 630, alt: SITE_NAME }];
 export const jsonLd = (value: unknown): string => JSON.stringify(value).replace(/</g, "\\u003c");
@@ -38,7 +38,7 @@ export const productListLd = (name: string, path: string, products: { id: string
 /** Sahifa `openGraph` bersa Next ildizdagisini to'liq almashtiradi — shu maydonlar har safar qo'shilsin. */
 export const baseOpenGraph = { siteName: SITE_NAME, locale: "uz_UZ", type: "website" } as const;
 
-/** Savatcha, kabinet, checkout kabi shaxsiy sahifalar qidiruvga tushmasin. */
+/** Savat kabi shaxsiy sahifalar qidiruvga tushmasin. */
 export const privateRobots: Metadata["robots"] = { index: false, follow: false, nocache: true, googleBot: { index: false, follow: false } };
 
 /** Meta description ~160 belgidan oshmasin, so'z o'rtasida kesilmasin. */

@@ -5,8 +5,8 @@ export default function robots(): MetadataRoute.Robots {
   // Staging yoki test serverda ALLOW_INDEXING=false — sayt butunlay yopiladi.
   if (process.env.ALLOW_INDEXING === "false") return { rules: { userAgent: "*", disallow: "/" } };
   return {
-    // Kirish va ro'yxatdan o'tish yopilmaydi: ular noindex, Google buni faqat sahifani o'qib bilib oladi.
-    rules: { userAgent: "*", allow: "/", disallow: ["/api/", "/api-test", "/storefront/", "/healthz", "/checkout", "/orders/", "/profile", "/cart", "/favorites"] },
+    // Olib tashlangan kabinet yo'llari (/profile, /orders…) endi 404 — qidiruv tizimi ularni o'qib, indeksdan chiqaradi (SF-04).
+    rules: { userAgent: "*", allow: "/", disallow: ["/api/", "/api-test", "/healthz", "/cart"] },
     sitemap: absoluteUrl("/sitemap.xml"),
     host: siteUrl(),
   };

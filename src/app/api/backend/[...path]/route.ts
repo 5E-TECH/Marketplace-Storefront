@@ -3,41 +3,14 @@ import { proxyBackend } from "@/lib/backend-proxy";
 
 type Context = { params: Promise<{ path: string[] }> };
 // Only expose operations used by this storefront. Backend remains responsible for authorization.
+// SF-04: sayt faqat BE-34 ommaviy endpointlarini chaqiradi — kirish, buyurtma, sevimli, do'kon yo'llari yopiq (404).
 const routes: [RegExp, string[]][] = [
-  [/^\/auth\/(?:login|register|forgot-password|reset-password|logout|refresh)$/, ["POST"]],
-  [/^\/auth\/me$/, ["GET"]],
-  [/^\/auth\/profile$/, ["PATCH"]],
   [/^\/categories$/, ["GET"]],
-  [/^\/regions$/, ["GET"]],
-  [/^\/regions\/[^/]+\/districts$/, ["GET"]],
   [/^\/storefront\/products(?:\/[^/]+)?$/, ["GET"]],
-  [/^\/storefront\/products\/[^/]+\/reviews$/, ["GET", "POST"]],
-  [/^\/storefront\/search$/, ["GET"]],
-  [/^\/storefront\/shops\/featured$/, ["GET"]],
-  [/^\/storefront\/shops\/[^/]+\/products$/, ["GET"]],
-  [/^\/storefront\/shops\/[^/]+$/, ["GET"]],
-  [/^\/cart$/, ["GET"]],
-  [/^\/cart\/items$/, ["POST"]],
-  [/^\/cart\/items\/[^/]+$/, ["PATCH", "DELETE"]],
-  [/^\/cart\/merge$/, ["POST"]],
-  [/^\/checkout$/, ["POST"]],
-  [/^\/checkout\/delivery-preview$/, ["POST"]],
-  [/^\/checkout\/[^/]+\/confirm$/, ["POST"]],
-  [/^\/payments$/, ["POST"]],
-  [/^\/orders$/, ["GET"]],
-  [/^\/orders\/[^/]+$/, ["GET"]],
-  [/^\/orders\/[^/]+\/tracking$/, ["GET"]],
-  [/^\/orders\/[^/]+\/refund$/, ["POST"]],
-  [/^\/orders\/[^/]+\/returns$/, ["POST"]],
-  [/^\/returns$/, ["GET"]],
-  [/^\/returns\/[^/]+$/, ["GET"]],
-  [/^\/notifications$/, ["GET"]],
-  [/^\/notifications\/read-all$/, ["PATCH"]],
-  [/^\/notifications\/[^/]+\/read$/, ["PATCH"]],
-  [/^\/favorites$/, ["GET"]],
-  [/^\/favorites\/[^/]+$/, ["POST", "DELETE"]],
-  [/^\/favorites\/[^/]+\/check$/, ["GET"]],
-  [/^\/guest\/merge$/, ["POST"]],
+  [/^\/storefront\/banners$/, ["GET"]],
+  [/^\/storefront\/cart$/, ["GET", "DELETE"]],
+  [/^\/storefront\/cart\/items$/, ["POST"]],
+  [/^\/storefront\/cart\/items\/[^/]+$/, ["PATCH", "DELETE"]],
 ];
 async function handle(request: NextRequest, context: Context) {
   const segments = (await context.params).path;

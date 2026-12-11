@@ -80,7 +80,7 @@ function SearchField({ initialQuery }: { initialQuery: string }) {
       {loading ? <p role="status">Qidirilmoqda...</p> : suggestions.length ? <div role="listbox" aria-label="Qidiruv takliflari">
         {suggestions.map((item, index) => <Link href={`/product/${item.id}`} id={`search-option-${item.id}`} role="option" aria-selected={index === active}
           className={index === active ? "is-active" : ""} onMouseEnter={() => setActive(index)} onClick={() => setFocused(false)} key={item.id}>
-          <span><b>{item.name}</b>{item.shopName && <small>{item.shopName}</small>}</span><strong>{formatPrice(item.price)} so‘m</strong>
+          <span><b>{item.name}</b></span><strong>{formatPrice(item.price)} so‘m</strong>
         </Link>)}
       </div> : <p>Taklif topilmadi</p>}
       <Link className="search-all" href={`/qidiruv?q=${encodeURIComponent(query.trim())}`} onClick={() => setFocused(false)}>Barcha natijalarni ko‘rish →</Link>

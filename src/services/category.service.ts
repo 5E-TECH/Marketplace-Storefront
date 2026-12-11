@@ -40,3 +40,12 @@ export function findCategoryBySlug(categories: CatalogCategory[], slug: string):
     if (child) return child;
   }
 }
+
+/** BE-34 mahsulotida kategoriya faqat `{id, name}` — sahifa havolasi (slug) daraxtdan topiladi. */
+export function findCategoryById(categories: CatalogCategory[], id: string | number): CatalogCategory | undefined {
+  for (const category of categories) {
+    if (String(category.id) === String(id)) return category;
+    const child = findCategoryById(category.children, id);
+    if (child) return child;
+  }
+}

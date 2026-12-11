@@ -1,6 +1,6 @@
 # Elchi Market
 
-Next.js App Router, React va TypeScript asosidagi o‘zbekcha marketplace frontend.
+Next.js App Router, React va TypeScript asosidagi o‘zbekcha sayt: katalog, mahsulot va mehmon savati (lid-sotuv modeli, backend BE-34).
 
 ## Ishga tushirish
 
@@ -25,24 +25,22 @@ npm run start:prod  # Production: 3002
 ## Tuzilishi
 
 - `src/app`: sahifalar va backendga yo‘naltiruvchi API route’lar.
-- `src/components`: katalog, mahsulot, savatcha, checkout va profil interfeysi.
-- `src/providers`: umumiy savatcha va sevimlilar holati. Savatcha miqdori UI’da darhol yangilanadi, tezkor o‘zgarishlar bitta backend so‘roviga birlashtiriladi.
-- `src/services`: mahsulot, savatcha, sevimlilar, auth va buyurtma adapterlari.
-- `src/lib`: HTTP client, token/guest session, DTO adapterlari va formatterlar.
+- `src/components`: katalog, mahsulot, savat va 404 interfeysi.
+- `src/providers`: umumiy savat holati. Miqdor UI’da darhol yangilanadi, tezkor o‘zgarishlar bitta backend so‘roviga birlashtiriladi.
+- `src/services`: mahsulot, kategoriya, banner, qidiruv va mehmon savati adapterlari.
+- `src/lib`: HTTP client, mehmon savati kaliti (`x-session-id`), DTO adapterlari va formatterlar.
 - `src/types`: frontend domain turlari va backend DTO’lari.
-- `tests`: narx, miqdor, buyurtma va HTTP xatolari bo‘yicha regression testlar.
+- `tests`: savat, katalog, proksi, SEO va HTTP xatolari bo‘yicha regression testlar.
 
-Katalog serverda yuklanadi va 30 soniyalik revalidation ishlatadi. Bu brauzerda dastlabki qo‘shimcha API so‘rovini olib tashlaydi va mahsulotlarni HTML ichida beradi. Katalog sahifalari qidiruv/filter parametrlarini saqlaydi. Shaxsiy savatcha va sevimlilar javoblari keshlanmaydi.
+Katalog serverda yuklanadi va 30 soniyalik revalidation ishlatadi. Bu brauzerda dastlabki qo‘shimcha API so‘rovini olib tashlaydi va mahsulotlarni HTML ichida beradi. Katalog sahifalari qidiruv/filter parametrlarini saqlaydi. Savat javoblari keshlanmaydi.
 
 Productionda ildiz domen Next.js SSR storefrontga, `admin.` subdomen esa alohida kabinet SPA’ga yo‘naltiriladi. Storefront sahifalari indekslanadi, admin kabinet esa `noindex` bilan yopiladi. Reverse-proxy namunasi va tekshiruvlar [DEPLOY.md](DEPLOY.md) ichida.
 
 ## Integratsiya holati
 
-Katalog, mahsulot detail, savatcha va sevimlilar backend API bilan ishlaydi. Endpointlar: [API_CONTRACT.md](API_CONTRACT.md).
+Katalog, mahsulot sahifasi va mehmon savati backend API (BE-34) bilan ishlaydi. Endpointlar: [API_CONTRACT.md](API_CONTRACT.md).
 
-Checkout mehmon sessiyasi bilan ishlaydi: yetkazish narxini backenddan oladi, buyurtmani idempotent tarzda yaratadi va COD sifatida tasdiqlaydi. Tasdiqlangan buyurtmaning qisqa nusxasi shu brauzerda xaridor tarixi uchun saqlanadi. v1 (MVP) faqat COD bilan ishlaydi; Payme/Click v2’da, merchant shartnomalari rasmiylashtirilgach `NEXT_PUBLIC_ONLINE_PAYMENTS=payme,click` bilan qayta build qilib yoqiladi. Online to‘lov faqat akkauntga kirgan xaridorga taklif qilinadi (backend `POST /payments` bearer talab qiladi).
-
-Xaridor telefon va parol bilan ro‘yxatdan o‘tishi yoki kirishi, parolini tiklashi, profilidagi ism va telefonni yangilashi hamda logout qilishi mumkin. Login paytida mehmon savati backenddagi akkaunt savatiga birlashtiriladi. Kirgan xaridorning buyurtmalar tarixi backenddan olinadi; hali sync bo‘lmagan shu brauzerdagi buyurtma nusxalari ham yo‘qolmaydi.
+Savat kirishsiz: sayt `x-session-id` kalitini o‘zi yaratib, shu qurilmada saqlaydi; hamma tovar bitta posilkada. Do‘kon, kirish, profil, sevimlilar, checkout, buyurtma tarixi, qaytarish va sharhlar SF-04 da olib tashlangan: `/dokon/*` katalogga `301` bilan o‘tadi, qolgan eski yo‘llar `404`. Mehmon buyurtmasi (ism, telefon, manzil) SF-05 da qo‘shiladi.
 
 Obuna formasi, ijtimoiy tarmoq havolalari, manzillar boshqaruvi va marketingdagi reyting/yetkazish da’volari to‘liq biznes integratsiyasini kutmoqda. Statik kategoriya ID’lari backend kategoriyalari bilan moslashtirilishi kerak.
 
