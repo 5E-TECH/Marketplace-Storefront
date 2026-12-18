@@ -557,7 +557,8 @@ img { max-width: 100%; }
   .catalog-empty + .catalog-grid .catalog-others h2 { margin-top: 0; }
   .catalog-others__grid { flex: 1; grid-template-columns: repeat(var(--rest), minmax(0, 1fr)); gap: 24px; margin-top: 12px; }
   .catalog-others__grid > .product-card:nth-child(n+4) { display: flex; }
-  .catalog-others__grid > .catalog-card--beyond { display: none; }
+  /* Yuqoridagi `:nth-child(n+4)` qoidasidan kuchli bo‘lsin: aks holda bo‘sh ustun 1–3 ta bo‘lganda 4-tovar ham chiqib, qator cho‘ziladi. */
+  .catalog-others__grid > .product-card.catalog-card--beyond { display: none; }
 
   .search-empty__shelf { margin-top: 24px; }
 }
@@ -698,6 +699,7 @@ img { max-width: 100%; }
   .home-new { padding-top: 14px; }
   .home-new h1 { font-size: 22px; line-height: 28px; }
   .home-new .product-grid { margin-top: 10px; }
+  .home-new__wide { grid-column: span 2; }
   .home-new__all { margin-top: 20px; }
   .home-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; margin-top: 32px; padding: 16px 20px; }
   .home-set { margin-top: 32px; }
@@ -738,6 +740,7 @@ img { max-width: 100%; }
   .home-new { padding-top: 16px; }
   .home-new h1 { font-size: 24px; line-height: 32px; }
   .home-new .product-grid { margin-top: 12px; }
+  .home-new__wide { grid-column: auto; }
   .home-new__all { width: 282px; max-width: 100%; margin: 24px auto 0; }
   .home-facts { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin-top: 40px; padding: 20px 24px; }
   .home-facts p { font-size: 15px; line-height: 22px; }
@@ -861,6 +864,7 @@ img { max-width: 100%; }
 .buy__out-title { margin-top: 8px; }
 .buy__out-text { margin-top: 4px; color: var(--matn-2); }
 .buy__notify { gap: 8px; margin-top: 12px; }
+.buy__other { margin-top: 12px; }
 .buy__out-note { margin-top: 6px; font-size: 14px; line-height: 20px; color: var(--matn-2); }
 
 .share { position: relative; flex: none; }

@@ -40,16 +40,51 @@ test('SF-05 «Shu posilkaga yana bitta»: savatda yo‘q, sotuvdagi, eng arzoni'
   assert.equal(pickCartUpsell([line(1, 159, 159000), line(2, 170, 1), line(3, 262, 1)], pool), null);
 });
 
+// QA 12-16 misoli: sukut tarif, «Qisman» rejim, 2 kg li tovar (bitta donada 30 000 / 50 000). Backend 2 dona = 4 kg
+// posilkani 34 000 / 54 000 deb hisoblaydi (3 kg dan ortiq har boshlangan kg +4 000) — operator kartasi va SMS da shu.
+const heavyItems = [line(1, 2, 170000, 2, 'Aqlli soat')];
+const heavyProducts = { 2: ok(product(2, { name: 'Aqlli soat', price: 170000 })) };
+const heavyParcel = { delivery: { center: 34000, address: 54000 }, weightGrams: 4000 };
+
+test('QA 12-16: og‘ir posilka — yetkazish va og‘irlik savat javobidagi backend hisobidan (2×2 kg → 34 000 / 54 000)', () => {
+  const { cartSummary, orderTotals } = loadTypeScript('src/lib/cart-view.ts');
+  const summary = cartSummary(heavyItems, heavyProducts, heavyParcel);
+  assert.deepEqual(summary.delivery, { center: 34000, address: 54000 });
+  assert.equal(summary.weightGrams, 4000);
+  assert.equal(summary.subtotal, 340000);
+  assert.deepEqual(orderTotals(summary, 'markaz'), { chosen: 34000, other: 54000, total: 374000 });
+  assert.deepEqual(orderTotals(summary, 'eshik'), { chosen: 54000, other: 34000, total: 394000 });
+
+  // Faqat og‘irlik kelsa — yetkazish taxmin, og‘irlik backenddan; faqat yetkazish kelsa — aksincha.
+  assert.deepEqual(cartSummary(heavyItems, heavyProducts, { delivery: null, weightGrams: 4000 }).delivery, { center: 30000, address: 50000 });
+  assert.equal(cartSummary(heavyItems, heavyProducts, { delivery: { center: 34000, address: 54000 }, weightGrams: null }).weightGrams, null);
+});
+
+test('QA 12-16: backend posilka hisobi bo‘lmasa (be908a7) — hozirgi taxmin; «Vaqtincha yo‘q» qator bo‘lsa ham taxmin', () => {
+  const { cartSummary, orderTotals } = loadTypeScript('src/lib/cart-view.ts');
+  const absent = cartSummary(heavyItems, heavyProducts);
+  assert.deepEqual(absent.delivery, { center: 30000, address: 50000 }, 'qatorlardagi eng kattasi');
+  assert.equal(absent.weightGrams, null, 'og‘irlik o‘ylab topilmaydi');
+  assert.deepEqual(orderTotals(absent, 'markaz'), { chosen: 30000, other: 50000, total: 370000 });
+  assert.deepEqual(cartSummary(heavyItems, heavyProducts, null).delivery, absent.delivery);
+
+  // Backend hisobi butun savatdan — sotuvdan chiqqan qator ham kirgan bo‘lishi mumkin.
+  const mixed = cartSummary([...heavyItems, line(2, 5, 129000)], { ...heavyProducts, 5: ok(product(5, { inStock: false, deliveryToCenter: 90000, deliveryToAddress: 120000 })) }, { delivery: { center: 46000, address: 66000 }, weightGrams: 6000 });
+  assert.deepEqual(mixed.delivery, { center: 30000, address: 50000 });
+  assert.equal(mixed.weightGrams, null);
+  assert.deepEqual(orderTotals({ delivery: null, subtotal: 159000 }, 'eshik'), { chosen: null, other: null, total: 159000 });
+});
+
 const { cartSummary } = loadTypeScript('src/lib/cart-view.ts');
 const viewMocks = (cart, products) => ({
   'next/navigation': { useRouter: () => ({ push() {}, back() {} }) },
   'next/image': { __esModule: true, default: ({ alt }) => React.createElement('img', { alt }) },
   'next/link': { __esModule: true, default: ({ href, children, className }) => React.createElement('a', { href, className }, children) },
   '@/providers/cart-provider': { useCart: () => cart, useCartActions: () => cart },
-  './use-line-products': { useCartSummary: (items) => ({ summary: cartSummary(items, products), pending: items.length > 0 && items.every((item) => !(String(item.productId) in products)) }) },
+  './use-line-products': { useCartSummary: (items, pool, parcel) => ({ summary: cartSummary(items, products, parcel), pending: items.length > 0 && items.every((item) => !(String(item.productId) in products)) }) },
   '../product-card': { MAX_QUANTITY: 1000, ProductCard: ({ product: item }) => React.createElement('article', { className: 'product-card' }, item.name) },
 });
-const baseCart = { items: [], quantity: 0, subtotal: 0, ready: true, loading: false, loadFailed: false, lineError: null, inlineErrors: () => () => {}, refresh: async () => {}, tryAdd: async () => ({ ok: true }), update: async () => {}, remove: async () => true };
+const baseCart = { items: [], quantity: 0, subtotal: 0, parcel: null, ready: true, loading: false, loadFailed: false, lineError: null, inlineErrors: () => () => {}, refresh: async () => {}, tryAdd: async () => ({ ok: true }), update: async () => {}, remove: async () => true };
 const renderView = (cart, products = {}, pool = []) => {
   const { CartView } = loadTypeScript('src/components/cart/cart-view.tsx', viewMocks({ ...baseCart, ...cart }, products));
   return renderToStaticMarkup(React.createElement(CartView, { pool }));
@@ -91,6 +126,24 @@ test('SF-05 savat holatlari: bo‘sh (savat-1), yuklanmadi (savat-6), yuklanmoqd
 
   html = renderView({ items: [line(1, 1, 262000), line(2, 2, 414000)], quantity: 2 }, { 1: ok(product(1, { price: 262000, weightGrams: 400 })), 2: ok(product(2, { price: 414000, weightGrams: 5500 })) });
   assert.match(html, /Posilka og‘irligi 5\.9 kg — yetkazish narxi og‘irlikka qarab/);
+});
+
+test('QA 12-16: savat sahifasi — backend posilka hisobi bilan 34 000 va «3 kg dan og‘ir posilka» qatori (savat-4), u bo‘lmasa — 30 000', () => {
+  let html = renderView({ items: heavyItems, quantity: 2, parcel: heavyParcel }, heavyProducts);
+  assert.match(html, /Tovarlar, 2 ta<\/span><b>340 000 so‘m/);
+  assert.match(html, /Yetkazish, markazgacha<\/span><b>34 000 so‘m/);
+  assert.match(html, /Jami 374 000 so‘m/);
+  assert.match(html, /Eshikkacha bo‘lsa — 394 000 so‘m/);
+  assert.match(html, /data-testid="cart-parcel".*Posilka og‘irligi 4 kg — yetkazish narxi og‘irlikka qarab/s);
+
+  html = renderView({ items: heavyItems, quantity: 2, parcel: null }, heavyProducts);
+  assert.match(html, /Yetkazish, markazgacha<\/span><b>30 000 so‘m/);
+  assert.match(html, /Jami 370 000 so‘m/);
+  assert.match(html, /Eshikkacha bo‘lsa — 390 000 so‘m/);
+  assert.doesNotMatch(html, /Posilka og‘irligi/, 'og‘irlik ma’lum emas — qator chiqmaydi');
+
+  html = renderView({ items: [line(1, 4, 159000)], quantity: 1, parcel: { delivery: { center: 30000, address: 50000 }, weightGrams: 400 } }, { 4: ok(product(4, { price: 159000 })) });
+  assert.doesNotMatch(html, /Posilka og‘irligi/, '3 kg gacha — qator yo‘q');
 });
 
 test('SF-05 savat qatori xatosi shu qator ostida (savat-8)', () => {

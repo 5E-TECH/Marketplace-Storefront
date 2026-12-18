@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition, type FormEvent } from "react";
 import { addressText, ADDRESS_MAX_LENGTH, NAME_MAX_LENGTH, type RegionGroup } from "@/lib/address";
 import { ApiError } from "@/lib/api";
-import type { CartSummary } from "@/lib/cart-view";
+import { orderTotals, type CartSummary } from "@/lib/cart-view";
 import type { DeliveryMode } from "@/lib/checkout-link";
 import { CHECKOUT_TEXTS, clipAddress, clipName, FIELD_ORDER, serverFieldErrors, unavailableName, validateCheckout, type CheckoutErrors, type CheckoutField, type CheckoutValues } from "@/lib/checkout-form";
 import { saveLastOrder } from "@/lib/last-order";
@@ -44,7 +44,7 @@ const focusField = (field: CheckoutField | undefined) => { if (field) document.g
 export function CheckoutView({ pool, regions, initialMode }: { pool: Product[]; regions: RegionGroup[] | null; initialMode: DeliveryMode }) {
   const router = useRouter();
   const cart = useCart();
-  const live = useCartSummary(cart.items, pool);
+  const live = useCartSummary(cart.items, pool, cart.parcel);
   const [values, setValues] = useState<CheckoutValues>(EMPTY);
   const [mode, setMode] = useState<DeliveryMode>(initialMode);
   const [confirm, setConfirm] = useState<ConfirmMode>("CALL");
@@ -65,9 +65,8 @@ export function CheckoutView({ pool, regions, initialMode }: { pool: Product[]; 
   const tree = regions ?? [];
   const districts = tree.find((region) => region.satoCode === values.region)?.districts ?? [];
   const { delivery, subtotal, quantity } = summary;
-  const chosen = delivery ? (mode === "eshik" ? delivery.address : delivery.center) : null;
-  const other = delivery ? (mode === "eshik" ? delivery.center : delivery.address) : null;
-  const total = subtotal + (chosen ?? 0);
+  // «rahmat» sahifasi ham shu sonlarni oladi (`saveLastOrder`).
+  const { chosen, other, total } = orderTotals(summary, mode);
   // rasm-10: savatda sotuvdan chiqqan tovar bor (savat sahifasida «Vaqtincha yo‘q») yoki backend 409 qaytardi.
   const blocked = failure?.kind === "unavailable"
     ? CHECKOUT_TEXTS.unavailable(failure.name)

@@ -7,7 +7,7 @@ type Context = { params: Promise<{ path: string[] }> };
 const routes: [RegExp, string[]][] = [
   [/^\/categories$/, ["GET"]],
   [/^\/storefront\/products(?:\/[^/]+)?$/, ["GET"]],
-  // [taklif] «Qaytganda xabar bering» — backend qo‘shguncha 404 qaytadi, oyna xatoni o‘zi tushuntiradi.
+  // [taklif] «Qaytganda xabar bering» — backendda hali yo‘q (404); saytda tugma o‘chiq (`NOTIFY_ON_RETURN_ENABLED`).
   [/^\/storefront\/products\/[^/]+\/notify$/, ["POST"]],
   [/^\/storefront\/banners$/, ["GET"]],
   [/^\/storefront\/cart$/, ["GET", "DELETE"]],

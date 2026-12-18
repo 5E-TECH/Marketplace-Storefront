@@ -26,7 +26,7 @@ type CartActionsContextValue = { items: CartItem[]; loading: boolean; ready: boo
 const CartActionsContext = createContext<CartActionsContextValue | null>(null);
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
-  const [cart, setCart] = useState<Cart>({ items: [], totalAmount: 0, totalQuantity: 0 });
+  const [cart, setCart] = useState<Cart>({ items: [], totalAmount: 0, totalQuantity: 0, parcel: null });
   const [loading, setLoading] = useState(true);
   // Savat birinchi marta yuklanguncha kartalar mahsulot savatda bor-yo'qligini bilmaydi: shu paytda qo'shish miqdorni ikkilantirardi.
   const [ready, setReady] = useState(false);

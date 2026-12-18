@@ -50,7 +50,7 @@ const purchaseMocks = (cart = {}) => ({
   '../icons': icons,
 });
 
-test('SF-05 xarid bloki: yetkazish tanlovi, «Jami», «Buyurtma berish»; BAD; qoldiq 0 da «Qaytganda xabar bering»', () => {
+test('SF-05 xarid bloki: yetkazish tanlovi, «Jami», «Buyurtma berish»; BAD; qoldiq 0 (mah-1)', () => {
   const { ProductPurchase } = loadTypeScript('src/components/product/product-purchase.tsx', purchaseMocks());
   const render = (product, props = {}) => renderToStaticMarkup(React.createElement(ProductPurchase, { product, url: 'https://elchi.test/product/2', upsell: [], others: [], otherHref: '/katalog/elektronika', ...props }));
 
@@ -68,9 +68,29 @@ test('SF-05 xarid bloki: yetkazish tanlovi, «Jami», «Buyurtma berish»; BAD; 
   html = render(item(5, { name: 'Termos', price: 129000, inStock: false }), { others: [item(89, { name: 'Asal' })] });
   assert.match(html, /Vaqtincha yo‘q/);
   assert.match(html, /Hozir buyurtma qabul qilinmaydi/);
-  assert.match(html, /Qaytganda xabar bering/);
   assert.match(html, /Boshqa bo‘limlardan/);
   assert.doesNotMatch(html, /Buyurtma berish|radiogroup|Ulashish/);
+});
+
+test('QA 12-16: «Qaytganda xabar bering» backendda yo‘q — tugma, SMS va’dasi va izoh chiqmaydi, blok to‘liq', () => {
+  const { NOTIFY_ON_RETURN_ENABLED } = loadTypeScript('src/services/notify.service.ts', { '@/lib/api': { apiRequest: async () => {} } });
+  assert.equal(NOTIFY_ON_RETURN_ENABLED, false, 'kalit sukut bo‘yicha o‘chiq');
+  const { ProductPurchase } = loadTypeScript('src/components/product/product-purchase.tsx', purchaseMocks());
+  const html = renderToStaticMarkup(React.createElement(ProductPurchase, { product: item(5, { name: 'Termos', price: 129000, inStock: false }), url: 'u', upsell: [], others: [item(89, { name: 'Asal' })], otherHref: '/katalog/uy' }));
+  assert.match(html, /chip-status--etibor">Vaqtincha yo‘q<\/span><span>129 000 so‘m/);
+  assert.match(html, /buy__out-title">Hozir buyurtma qabul qilinmaydi<\/p><p class="buy__out-text">Sotuvga qaytganda buyurtmani shu sahifadan berasiz — havolani saqlab qo‘ying\.<\/p>/);
+  assert.match(html, /href="\/katalog\/uy" class="btn btn--block buy__other"|class="btn btn--block buy__other" href="\/katalog\/uy"/, 'tugma o‘rnida shu bo‘limga havola');
+  assert.doesNotMatch(html, /Qaytganda xabar bering|raqamingizni qoldiring|bitta SMS|aria-haspopup="dialog"/);
+  assert.match(html, /Boshqa bo‘limlardan/);
+});
+
+test('QA 12-16: kalit yoqilsa «Qaytganda xabar bering» dizayndagidek qaytadi (mah-1)', () => {
+  const mocks = { ...purchaseMocks(), '@/services/notify.service': { NOTIFY_ON_RETURN_ENABLED: true } };
+  const { ProductPurchase } = loadTypeScript('src/components/product/product-purchase.tsx', mocks);
+  const html = renderToStaticMarkup(React.createElement(ProductPurchase, { product: item(5, { name: 'Termos', price: 129000, inStock: false }), url: 'u', upsell: [], others: [], otherHref: '/katalog/uy' }));
+  assert.match(html, /Sotuvga qaytganda SMS bilan xabar beramiz — raqamingizni qoldiring\./);
+  assert.match(html, /aria-haspopup="dialog"[^>]*>Qaytganda xabar bering<\/button><p class="buy__out-note">Faqat shu tovar haqida, bitta SMS\.<\/p>/);
+  assert.doesNotMatch(html, /buy__other/);
 });
 
 test('SF-05 pastki panel: shu sahifadan qo‘shilgan tovar «− 1 +» bilan, «Savatda N ta · Jami» butun buyurtma', () => {

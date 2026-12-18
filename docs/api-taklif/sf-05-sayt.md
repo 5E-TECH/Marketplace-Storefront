@@ -5,7 +5,8 @@ lekin ommaviy API da hali yo‘q narsalar yozilgan. Har bandda: nima kerak, takl
 sayt nima qiladi. Hech bir band buyurtmani to‘xtatmaydi: sayt hozirgi API bilan ishlaydi, maydon paydo bo‘lsa o‘zi
 ko‘rsatadi.
 
-Backend: `dev` 0fc5ccb (BE-34). Sinov: lokal backend, 2026-12-05.
+Backend: `dev` 0fc5ccb (BE-34). Sinov: lokal backend, 2026-12-05. Qayta tekshirildi: `dev` be908a7, 2026-12-18
+(QA 2026-12-16 izohi bo‘yicha 1-, 3- va 4-bandlar yangilandi).
 
 ## Hozir ishlatiladigan endpointlar
 
@@ -51,6 +52,32 @@ yoki yo‘qmi ko‘rinmaydi. Savatda butun posilkaning yetkazish narxi va og‘i
 - Yetkazish narxi sifatida mavjud qatorlardagi eng katta `deliveryToCenter` / `deliveryToAddress` olinadi.
 - Og‘irlik ko‘rsatilmaydi.
 
+**Farq (QA 2026-12-16, 2-mezon).** Posilka 3 kg dan og‘ir bo‘lsa saytdagi yetkazish va «Jami» operator kartasi va
+SMS dagidan kam chiqadi. Backend butun posilka og‘irligidan hisoblaydi: 3 kg dan ortiq har boshlangan kg uchun
++4 000 so‘m (`pricing.service.ts` `combinedFor`). Misol, sukut tarif, «Qisman» rejim, 2 kg li tovardan 2 dona:
+
+| | Markazgacha | Eshikkacha |
+|---|---|---|
+| Sayt (hozir, qatorlardagi eng kattasi) | 30 000 | 50 000 |
+| Operator kartasi (`price.totalAmount`) va SMS | 34 000 | 54 000 |
+
+Aralash rejimli savatda (3 kg gacha bo‘lgan «Qisman» va «Alohida» tovarlar) backend tayanch tovarni savat tartibida
+tanlaydi (`combinedFor` dagi barqaror saralash). Sayt esa eng kattasini oladi, shuning uchun sayt summasi ko‘p chiqishi
+ham mumkin. Savat javobidagi `delivery` bu ikkala farqni ham yo‘qotadi.
+
+**Backend qo‘shgach — sayt tayyor.** Kod o‘zgarmaydi:
+- `delivery: { center, address }` va `weightGrams` — savat javobining ildizida, yuqoridagi nomlar bilan. GET, POST,
+  PATCH, DELETE javoblarining hammasida bo‘lsin (`cart.service.ts` `toParcel`).
+- Savat, rasmiylashtirish va «rahmat» shu `delivery` ni oladi. «Jami» = tovarlar + tanlangan yetkazish
+  (`cart-view.ts` `cartSummary`, `orderTotals`). `weightGrams` 3 000 dan katta bo‘lsa savatda «Posilka og‘irligi 4 kg —
+  yetkazish narxi og‘irlikka qarab» qatori chiqadi (savat-4).
+- Savatda «Vaqtincha yo‘q» qator bo‘lsa, backend hisobi unga ham kirgan bo‘lishi mumkin. Shuning uchun sayt o‘sha
+  paytda taxminni ko‘rsatadi. «Buyurtma berish» bosilganda bu qator olib tashlanadi, DELETE javobi esa hisobni
+  yangilaydi. Rasmiylashtirish va «rahmat» doim backend hisobini oladi.
+- Maydon yo‘q yoki noto‘g‘ri bo‘lsa (manfiy, son emas) sayt hozirgidek taxmin qiladi.
+- Qator maydonlari (`price`, `available`, `weightGrams`) hali ishlatilmaydi: qator holati `GET /storefront/products/{id}`
+  dan olinadi.
+
 ## 2. Tovar og‘irligi `weightGrams`
 
 **Muammo.** Dizayn 3 kg dan og‘ir tovar kartasida «· 5.6 kg» ko‘rsatadi (sf-karkas, NRX-7). Savatda posilka og‘irligi
@@ -74,9 +101,16 @@ POST /storefront/products/{id}/notify
 - Tovar sotuvga qaytganda bitta SMS ketadi.
 - Throttle — buyurtma bilan bir xil.
 
-**Hozir.** Oyna tayyor. Endpoint yo‘qligi uchun 404 keladi va oyna xatoni tushuntiradi. Yo‘l
-`contract/pending-endpoints.json` da turibdi: `contract:check` buni ogohlantirish sifatida ko‘rsatadi. Backend
-qo‘shgach, yo‘lni shu ro‘yxatdan o‘chirish kerak.
+**Hozir.** Tugma yashirin (QA 2026-12-16): endpoint yo‘q, har yuborish xato bo‘lardi. Qoldiq 0 bo‘lgan tovar sahifasida
+«Vaqtincha yo‘q», narx va «Hozir buyurtma qabul qilinmaydi» qoladi. SMS va’dasi va tugma ostidagi izoh o‘rnida
+«Sotuvga qaytganda buyurtmani shu sahifadan berasiz — havolani saqlab qo‘ying.» va shu bo‘limga «Boshqa tovarlarni
+ko‘rish» chiqadi. Oyna kodi saqlangan, bitta kalit bilan o‘chirilgan: `NOTIFY_ON_RETURN_ENABLED`
+(`src/services/notify.service.ts`).
+
+Yoqish tartibi:
+1. Backend endpointni qo‘shadi va ega qaror qiladi.
+2. `npm run api:sync`, keyin yo‘lni `contract/pending-endpoints.json` dan o‘chirish (`contract:check` eslatadi).
+3. `NOTIFY_ON_RETURN_ENABLED = true`.
 
 ## 4. Rahmat sahifasi: SMS ni qayta yuborish, raqamni tuzatish, takroriy ariza (sq-2, sq-4, sq-10)
 
@@ -98,6 +132,27 @@ PATCH /storefront/orders/{leadId}/phone  { "orderToken": "…", "phone": "+998�
 
 **Hozir.** Bu tugmalar va belgi chiqmaydi. Rahmat sahifasi qo‘ng‘iroq yoki SMS holatini ko‘rsatadi. SMS so‘ralib
 backend `CALL` qaytarsa, sq-3 izohi chiqadi.
+
+### 4a. Buyurtma javobida server summasi
+
+**Muammo.** «Rahmat» sahifasidagi «Jami» ostida dizayn matni bor: «Jami savatda ko‘rganingizdek. Operator ham shu
+summani aytadi.» / «… SMS da ham shu summa yoziladi.». Sahifa summani savat hisobidan oladi. `POST /storefront/orders`
+javobi faqat `{ leadId, confirmMode }` (`site-order.service.ts` `create`, `SiteOrderCreatedDto`): backend hisoblagan
+summa qaytmaydi. Og‘ir posilkada savat hisobi operator kartasidagidan kam bo‘lgani uchun (1-band) bu matn hozir har doim
+ham to‘g‘ri emas.
+
+**Taklif.**
+
+```jsonc
+// POST /storefront/orders → 201
+{ "leadId": "86", "confirmMode": "CALL",
+  "deliveryFee": 34000,      // tanlangan yetkazish, operator kartasidagi price.deliveryFee bilan bir xil
+  "totalAmount": 374000 }    // operator kartasidagi price.totalAmount va SMS dagi summa
+```
+
+**Hozir.** Dizayn matni o‘zgarmagan. 1-band qo‘shilgach savat, rasmiylashtirish va «rahmat» summasi operator kartasi
+bilan bir xil bo‘ladi va matn to‘g‘ri bo‘ladi. Bu maydonlar qo‘shilsa, «rahmat» sahifasi server summasini ko‘rsatishi
+mumkin. Unda summa oraliqda narx o‘zgarsa ham to‘g‘ri bo‘ladi.
 
 ## 5. To‘plamlar, kategoriya rasmlari, tavsiyalar (BE-34 savol 1)
 

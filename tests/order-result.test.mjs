@@ -74,6 +74,19 @@ test('SF-05 «rahmat» SMS bilan (#sms) va SMS so‘ralib qo‘ng‘iroq bo‘lg
   assert.match(html, /Telefoningizni yoningizda tuting/);
 });
 
+test('QA 12-16: «rahmat» — rasmiylashtirish saqlagan summa savatdagi backend posilka hisobi bilan bir xil (2×2 kg → 374 000)', () => {
+  const { cartSummary, orderTotals } = loadTypeScript('src/lib/cart-view.ts');
+  const item = { id: '1', productId: '2', name: 'Aqlli soat', image: '/a.png', unitPrice: 170000, quantity: 2, lineTotal: 340000 };
+  const product = { id: '2', name: 'Aqlli soat', price: 170000, image: '', images: [], category: 'Uy', description: '', attributes: [], isBad: false, inStock: true, deliveryToCenter: 30000, deliveryToAddress: 50000 };
+  const summary = cartSummary([item], { 2: { status: 'ok', product } }, { delivery: { center: 34000, address: 54000 }, weightGrams: 4000 });
+  for (const [mode, delivery, total, text] of [['markaz', 34000, 374000, /Yetkazish, markazgacha<\/span><b>34 000 so‘m.*Jami 374 000 so‘m/s], ['eshik', 54000, 394000, /Yetkazish, eshikkacha<\/span><b>54 000 so‘m.*Jami 394 000 so‘m/s]]) {
+    const { chosen, total: sum } = orderTotals(summary, mode);
+    assert.equal(chosen, delivery);
+    assert.equal(sum, total);
+    assert.match(thanks({ ...order, items: [{ name: 'Aqlli soat', quantity: 2, total: 340000 }], mode, delivery: chosen, total: sum }), text);
+  }
+});
+
 const confirmMocks = (confirm = async () => ({ status: 'CONFIRMED' })) => ({
   'next/link': { __esModule: true, default: ({ href, children, className }) => React.createElement('a', { href, className }, children) },
   '@/services/site-order.service': { orderService: { confirm } },
