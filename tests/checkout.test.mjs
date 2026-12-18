@@ -45,7 +45,7 @@ const render = ({ cart = {}, products = {}, regionTree = regions, mode = 'markaz
     'next/image': { __esModule: true, default: ({ alt }) => React.createElement('img', { alt }) },
     'next/link': { __esModule: true, default: ({ href, children, className, target }) => React.createElement('a', { href, className, target }, children) },
     '@/providers/cart-provider': { useCart: () => value, useCartActions: () => value },
-    '../cart/use-line-products': { useCartSummary: (items) => ({ summary: cartSummary(items, products), pending: false }) },
+    '../cart/use-line-products': { useCartSummary: (items, pool, parcel) => ({ summary: cartSummary(items, products, parcel), pending: false }) },
     '@/services/site-order.service': { orderService: { create: async () => ({ leadId: '1', confirmMode: 'CALL' }) } },
   });
   return renderToStaticMarkup(React.createElement(CheckoutView, { pool: [], regions: regionTree, initialMode: mode }));
@@ -86,6 +86,25 @@ test('SF-05 «Eshikkacha» mahsulot sahifasidan: Jami eshikkacha, muqobili marka
   assert.match(html, /Yetkazish, eshikkacha<\/span><b>50 000 so‘m/);
   assert.match(html, /Jami 379 000 so‘m/);
   assert.match(html, /Markazgacha bo‘lsa — 359 000 so‘m/);
+});
+
+test('QA 12-16: og‘ir posilka — rasmiylashtirish savatdagi backend hisobini oladi (2×2 kg → 34 000 / 54 000)', () => {
+  const heavy = [line(1, 2, 170000, 2, 'Aqlli soat')];
+  const parcel = { delivery: { center: 34000, address: 54000 }, weightGrams: 4000 };
+  let html = render({ cart: { items: heavy, quantity: 2, parcel }, products });
+  assert.match(html, /Markazgacha<\/span><b>34 000 so‘m<\/b>/);
+  assert.match(html, /Eshikkacha<\/span><b>54 000 so‘m<\/b>/);
+  assert.match(html, /Tovarlar, 2 ta<\/span><b>340 000 so‘m/);
+  assert.match(html, /Yetkazish, markazgacha<\/span><b>34 000 so‘m/);
+  assert.match(html, /Jami 374 000 so‘m/);
+  assert.match(html, /Eshikkacha bo‘lsa — 394 000 so‘m/);
+  html = render({ cart: { items: heavy, quantity: 2, parcel }, products, mode: 'eshik' });
+  assert.match(html, /Jami 394 000 so‘m/);
+  assert.match(html, /Markazgacha bo‘lsa — 374 000 so‘m/);
+
+  // Backend hisobi bo‘lmasa (be908a7) — avvalgidek qatordagi narx.
+  html = render({ cart: { items: heavy, quantity: 2, parcel: null }, products });
+  assert.match(html, /Jami 370 000 so‘m/);
 });
 
 test('SF-05 rasmiylashtirish holatlari: sotuvdan chiqqan tovar (rasm-10), bo‘sh savat (rasm-11), ro‘yxat yuklanmadi (rasm-4)', () => {

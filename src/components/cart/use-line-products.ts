@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { cartSummary, type CartSummary, type LineProduct } from "@/lib/cart-view";
 import { productService } from "@/services/product.service";
-import type { CartItem, Product } from "@/types/commerce";
+import type { CartItem, CartParcel, Product } from "@/types/commerce";
 
 /**
  * Savat qatorlari mahsulotining hozirgi holati: sahifa ochilganda har tovar bir marta so‘raladi — narx o‘zgargani
@@ -34,9 +34,10 @@ export function useLineProducts(productIds: string[]): Record<string, LineProduc
 /**
  * Savat va rasmiylashtirish hisobi bitta: qator mahsuloti kelguncha sahifa serverda olgan ro‘yxatdagi ma’lumot
  * (≤ 30 soniya eski) — skelet miltillamaydi; tarmoq xatosida ro‘yxatdagisi qoladi, 404 va yangi narx — ustun.
- * `pending` — birinchi ochilishda hech bir qator ma’lumoti yo‘q («Jami» sakramasin).
+ * `pending` — birinchi ochilishda hech bir qator ma’lumoti yo‘q («Jami» sakramasin). `parcel` — savat javobidagi
+ * backend posilka hisobi (yetkazish va og‘irlik), bo‘lsa taxmin o‘rniga shu olinadi.
  */
-export function useCartSummary(items: CartItem[], pool: Product[]): { summary: CartSummary; pending: boolean } {
+export function useCartSummary(items: CartItem[], pool: Product[], parcel: CartParcel | null = null): { summary: CartSummary; pending: boolean } {
   const fresh = useLineProducts(items.map((item) => String(item.productId)));
   const seed = useMemo(() => Object.fromEntries(pool.map((product): [string, LineProduct] => [String(product.id), { status: "ok", product }])), [pool]);
   const products = useMemo(() => {
@@ -44,7 +45,7 @@ export function useCartSummary(items: CartItem[], pool: Product[]): { summary: C
     for (const [id, state] of Object.entries(fresh)) if (state.status !== "error" || !merged[id]) merged[id] = state;
     return merged;
   }, [fresh, seed]);
-  const summary = useMemo(() => cartSummary(items, products), [items, products]);
+  const summary = useMemo(() => cartSummary(items, products, parcel), [items, parcel, products]);
   const pending = items.length > 0 && items.every((item) => !(String(item.productId) in products));
   return { summary, pending };
 }

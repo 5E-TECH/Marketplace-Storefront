@@ -40,7 +40,14 @@ export type CartItem = {
   lineTotal: number;
 };
 
-export type Cart = { items: CartItem[]; totalAmount: number; totalQuantity: number };
+/**
+ * Butun posilka hisobi savat javobida [taklif — docs/api-taklif/sf-05-sayt.md 1-band]: `delivery` — backend
+ * `combinedDelivery` (markazgacha va eshikkacha), `weightGrams` — posilkaning jami og‘irligi. Operator kartasi va SMS
+ * dagi summa shu hisobdan. Backend bermagan maydon — `null`.
+ */
+export type CartParcel = { delivery: { center: number; address: number } | null; weightGrams: number | null };
+/** `parcel` — backend savat javobida posilka hisobi bo‘lmasa `null` (be908a7 da hali yo‘q). */
+export type Cart = { items: CartItem[]; totalAmount: number; totalQuantity: number; parcel: CartParcel | null };
 export type AddCartInput = { product: Product; quantity: number };
 export type ProductSort = "createdAt:asc" | "createdAt:desc" | "price:asc" | "price:desc" | "name:asc" | "name:desc";
 export type ProductQuery = { search?: string; categoryId?: ID; minPrice?: number; maxPrice?: number; inStock?: boolean; sort?: ProductSort; page?: number; limit?: number };

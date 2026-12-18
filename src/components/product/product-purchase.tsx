@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState } from "react";
 import { useAsyncAction } from "@/hooks/use-async-action";
@@ -10,6 +11,7 @@ import { formatPrice, formatWeight } from "@/lib/format";
 import { getSafeImageSrc } from "@/lib/product-storage";
 import { PAY_ON_RECEIPT } from "@/lib/site";
 import { useCart } from "@/providers/cart-provider";
+import { NOTIFY_ON_RETURN_ENABLED } from "@/services/notify.service";
 import type { Product } from "@/types/commerce";
 import { BellIcon, CheckIcon, PlusIcon } from "../icons";
 import { AddError, type AddFailure } from "./add-error";
@@ -26,7 +28,8 @@ type Props = { product: Product; url: string; upsell: Product[]; others: Product
 /**
  * Xarid bloki (S2-mahsulot, sf-sayt-mahsulot holatlari): nom, narx, «Markazgacha / Eshikkacha» tanlovi, «Jami»,
  * «Buyurtma berish» (tovar savatga qo‘shiladi va rasmiylashtirishga o‘tiladi), «Yana qo‘shasizmi?» va pastki panel.
- * Qoldiq 0 da — «Vaqtincha yo‘q», «Qaytganda xabar bering» va «Boshqa bo‘limlardan» (mah-1).
+ * Qoldiq 0 da — «Vaqtincha yo‘q», «Qaytganda xabar bering» (o‘chiq bo‘lsa — «Boshqa tovarlarni ko‘rish») va
+ * «Boshqa bo‘limlardan» (mah-1).
  */
 export function ProductPurchase({ product, url, upsell, others, otherHref }: Props) {
   if (product.inStock !== false) return <>
@@ -36,7 +39,7 @@ export function ProductPurchase({ product, url, upsell, others, otherHref }: Pro
   return <>
     <div className="buy buy--out">
       <Title product={product}/>
-      <OutOfStock product={product}/>
+      <OutOfStock product={product} otherHref={otherHref}/>
     </div>
     {others.length > 0 && <section className="pdp-others" aria-labelledby="boshqa-bolimlar">
       <h2 id="boshqa-bolimlar">Boshqa bo‘limlardan</h2>
@@ -56,15 +59,27 @@ function Title({ product, url }: { product: Product; url?: string }) {
   </>;
 }
 
-function OutOfStock({ product }: { product: Product }) {
+/**
+ * Qoldiq 0 (mah-1). «Qaytganda xabar bering» o‘chiq bo‘lsa (`NOTIFY_ON_RETURN_ENABLED`) SMS va’dasi ham, tugma ostidagi
+ * izoh ham chiqmaydi: o‘rnida — sahifa tovar qaytganda yana ishlashi (sf-landing-toxtatilgan matni) va shu bo‘limga
+ * «Boshqa tovarlarni ko‘rish» (mah-7 dagi havola), tugma joyi bo‘sh qolmasin.
+ */
+function OutOfStock({ product, otherHref }: { product: Product; otherHref: string }) {
   const [open, setOpen] = useState(false);
   return <>
     <div className="buy__out-price"><span className="chip-status chip-status--etibor">Vaqtincha yo‘q</span><span>{som(product.price)}</span></div>
     <p className="buy__out-title">Hozir buyurtma qabul qilinmaydi</p>
-    <p className="buy__out-text">Sotuvga qaytganda SMS bilan xabar beramiz — raqamingizni qoldiring.</p>
-    <button className="btn btn--block buy__notify" type="button" aria-haspopup="dialog" onClick={() => setOpen(true)}><BellIcon size={18}/>Qaytganda xabar bering</button>
-    <p className="buy__out-note">Faqat shu tovar haqida, bitta SMS.</p>
-    {open && <NotifyDialog product={product} onClose={() => setOpen(false)}/>}
+    {NOTIFY_ON_RETURN_ENABLED
+      ? <>
+        <p className="buy__out-text">Sotuvga qaytganda SMS bilan xabar beramiz — raqamingizni qoldiring.</p>
+        <button className="btn btn--block buy__notify" type="button" aria-haspopup="dialog" onClick={() => setOpen(true)}><BellIcon size={18}/>Qaytganda xabar bering</button>
+        <p className="buy__out-note">Faqat shu tovar haqida, bitta SMS.</p>
+        {open && <NotifyDialog product={product} onClose={() => setOpen(false)}/>}
+      </>
+      : <>
+        <p className="buy__out-text">Sotuvga qaytganda buyurtmani shu sahifadan berasiz — havolani saqlab qo‘ying.</p>
+        <Link className="btn btn--block buy__other" href={otherHref}>Boshqa tovarlarni ko‘rish</Link>
+      </>}
   </>;
 }
 

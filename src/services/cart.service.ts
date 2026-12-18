@@ -1,4 +1,4 @@
-import type { AddCartInput, Cart, CartItem } from "@/types/commerce";
+import type { AddCartInput, Cart, CartItem, CartParcel } from "@/types/commerce";
 import { apiRequest } from "@/lib/api";
 import { validateStorefrontCartDto } from "@/generated/api-validators";
 import type { StorefrontCartDto } from "@/types/storefront-api";
@@ -10,6 +10,22 @@ import type { StorefrontCartDto } from "@/types/storefront-api";
 const CART_PATH = "/storefront/cart";
 const MAX_QUANTITY = 1000;
 
+const amount = (value: unknown): number | null => typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : null;
+
+/**
+ * Posilka hisobi [taklif — docs/api-taklif/sf-05-sayt.md 1-band]: `delivery: { center, address }` va `weightGrams`
+ * be908a7 savat javobida hali yo‘q — backend qo‘shsa sayt shu qiymatlarni o‘zi oladi. Noto‘g‘ri qiymat — yo‘q deb.
+ */
+const toParcel = (dto: StorefrontCartDto): CartParcel | null => {
+  const raw = dto as { delivery?: unknown; weightGrams?: unknown };
+  const delivery = raw.delivery !== null && typeof raw.delivery === "object" ? raw.delivery as { center?: unknown; address?: unknown } : null;
+  const center = amount(delivery?.center);
+  const address = amount(delivery?.address);
+  const weight = amount(raw.weightGrams);
+  const parcel: CartParcel = { delivery: center !== null && address !== null ? { center, address } : null, weightGrams: weight ? weight : null };
+  return parcel.delivery || parcel.weightGrams !== null ? parcel : null;
+};
+
 const toCart = (dto: StorefrontCartDto): Cart => {
   const items = dto.items.map((line): CartItem => ({
     id: line.id,
@@ -20,7 +36,7 @@ const toCart = (dto: StorefrontCartDto): Cart => {
     quantity: line.quantity,
     lineTotal: line.lineTotal,
   }));
-  return { items, totalAmount: dto.totalAmount, totalQuantity: dto.totalQuantity };
+  return { items, totalAmount: dto.totalAmount, totalQuantity: dto.totalQuantity, parcel: toParcel(dto) };
 };
 
 const quantityError = (quantity: number): Error | null => Number.isSafeInteger(quantity) && quantity >= 1 && quantity <= MAX_QUANTITY

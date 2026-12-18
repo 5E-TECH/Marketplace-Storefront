@@ -38,7 +38,7 @@ export function CartView({ pool }: { pool: Product[] }) {
   const { inlineErrors } = cart;
   // Savat sahifasida miqdor va o‘chirish xatosi popup emas, qator ostida (savat-8).
   useEffect(() => inlineErrors(), [inlineErrors]);
-  const { summary, pending: detailsPending } = useCartSummary(cart.items, pool);
+  const { summary, pending: detailsPending } = useCartSummary(cart.items, pool, cart.parcel);
   const [undo, setUndo] = useState<Undo | null>(null);
   const [upsellUsed, setUpsellUsed] = useState(false);
   // Shu yerda olib tashlangan tovar «Yana bitta qo‘shasizmi?» ga qaytib chiqmaydi.

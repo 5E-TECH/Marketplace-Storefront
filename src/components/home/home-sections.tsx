@@ -7,6 +7,8 @@ import { ProductCard } from "../product-card";
 import { TrustIconView } from "../trust";
 
 const TILES = 5;
+/** Planshetda to‘r 3 ustun: oxirgi qatorda 2 ta qolsa ikkinchisi ikki ustun (S2-bosh.planshet, katalogdagidek). */
+const TABLET_COLUMNS = 3;
 
 /** Rasmli kategoriyalar (S2-bosh): kategoriya rasmi API da yo‘q [taklif, BE-34 savol 1] — `iconUrl` yoki nom bo‘yicha belgi. */
 export function CategoryTiles({ categories }: { categories: CatalogCategory[] }) {
@@ -29,7 +31,8 @@ export function NewArrivals({ products, failed }: { products: Product[]; failed:
   return <section className="home-new" aria-labelledby="home-new-title">
     <h1 id="home-new-title">Yangi kelganlar</h1>
     {products.length > 0
-      ? <div className="product-grid">{products.map((product, index) => <ProductCard product={product} key={product.id} priority={index < 4}/>)}</div>
+      ? <div className="product-grid">{products.map((product, index) => <ProductCard product={product} key={product.id} priority={index < 4}
+          className={index === products.length - 1 && products.length % TABLET_COLUMNS === 2 ? "home-new__wide" : undefined}/>)}</div>
       : <p className="home-new__empty">{failed ? "Tovarlarni hozir yuklab bo‘lmadi. Birozdan keyin sahifani yangilang." : "Hozircha sotuvda tovar yo‘q."}</p>}
     <Link className="btn btn--secondary home-new__all" href="/katalog">Hammasini ko‘rish</Link>
   </section>;

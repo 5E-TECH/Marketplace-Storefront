@@ -1,4 +1,5 @@
-import type { CartItem, Product } from "@/types/commerce";
+import type { DeliveryMode } from "@/lib/checkout-link";
+import type { CartItem, CartParcel, Product } from "@/types/commerce";
 
 /**
  * Savat qatori mahsulotining hozirgi holati (`GET /storefront/products/:id`): `ok` — sotuvda (qoldiq 0 bo‘lishi mumkin),
@@ -25,11 +26,12 @@ export type CartSummary = {
   quantity: number;
   subtotal: number;
   /**
-   * Bitta posilka yetkazishi [taklif, BE-34 savol 2]: backend `combinedDelivery` — eng katta «bepul emas» tovarning
-   * ko‘rinadigan narxi; ommaviy API da yo‘q, shuning uchun qatorlar mahsulotidan eng kattasi. Hech biri ma’lum bo‘lmasa `null`.
+   * Bitta posilka yetkazishi. Savat javobida backend hisobi (`parcel.delivery` — `combinedDelivery`, operator kartasi va
+   * SMS dagi bilan bir xil) bo‘lsa — o‘sha. Yo‘q bo‘lsa (be908a7) taxmin: qatorlar mahsulotidan eng kattasi — og‘ir
+   * posilkada backenddan kam chiqishi mumkin [taklif, BE-34 savol 2]. Hech biri ma’lum bo‘lmasa `null`.
    */
   delivery: { center: number; address: number } | null;
-  /** Posilka og‘irligi — hamma tovarda `weightGrams` bo‘lsa [taklif]; bo‘lmasa `null`. */
+  /** Posilka og‘irligi: backend `parcel.weightGrams`, yo‘q bo‘lsa — hamma tovarda `weightGrams` bo‘lsa yig‘indisi; bo‘lmasa `null`. */
   weightGrams: number | null;
   priceChanged: boolean;
 };
@@ -37,7 +39,13 @@ export type CartSummary = {
 const max = (values: number[]) => values.length ? Math.max(...values) : null;
 const known = (value: number | undefined): value is number => value !== undefined && Number.isFinite(value) && value >= 0;
 
-export function cartSummary(items: CartItem[], products: Record<string, LineProduct>): CartSummary {
+/**
+ * Savat, rasmiylashtirish va «rahmat» uchun bitta hisob. `parcel` — savat javobidagi backend posilka hisobi. U butun
+ * savatdan hisoblanadi: «Vaqtincha yo‘q» qator bo‘lsa unga kirgan bo‘lishi mumkin, shuning uchun o‘sha paytda taxmin
+ * olinadi. Bunday qator buyurtmadan oldin olib tashlanadi va yangi javob hisobni yangilaydi. Miqdor o‘zgarganda server
+ * javobi kelguncha (≈0.5 s) oldingi hisob turadi.
+ */
+export function cartSummary(items: CartItem[], products: Record<string, LineProduct>, parcel: CartParcel | null = null): CartSummary {
   const lines = items.map((item): CartLine => {
     const state = products[String(item.productId)];
     const product = state?.status === "ok" ? state.product : undefined;
@@ -46,19 +54,32 @@ export function cartSummary(items: CartItem[], products: Record<string, LineProd
     return { item, product, out, price, changed: !out && price !== item.unitPrice };
   });
   const available = lines.filter((line) => !line.out);
+  const out = lines.filter((line) => line.out);
+  const server = parcel && available.length && !out.length ? parcel : null;
   const center = max(available.map((line) => line.product?.deliveryToCenter).filter(known));
   const address = max(available.map((line) => line.product?.deliveryToAddress).filter(known));
   const weights = available.map((line) => line.product?.weightGrams === undefined ? null : line.product.weightGrams * line.item.quantity);
   return {
     lines,
     available,
-    out: lines.filter((line) => line.out),
+    out,
     quantity: available.reduce((sum, line) => sum + line.item.quantity, 0),
     subtotal: available.reduce((sum, line) => sum + line.price * line.item.quantity, 0),
-    delivery: center !== null && address !== null ? { center, address } : null,
-    weightGrams: available.length && weights.every((value) => value !== null) ? weights.reduce<number>((sum, value) => sum + (value ?? 0), 0) : null,
+    delivery: server?.delivery ?? (center !== null && address !== null ? { center, address } : null),
+    weightGrams: server?.weightGrams ?? (available.length && weights.every((value) => value !== null) ? weights.reduce<number>((sum, value) => sum + (value ?? 0), 0) : null),
     priceChanged: available.some((line) => line.changed),
   };
+}
+
+/**
+ * Tanlangan yetkazish bo‘yicha «Jami» (rasmiylashtirish va «rahmat» bir xil sonni oladi): `chosen` — tanlangani,
+ * `other` — ikkinchisi (izoh qatori uchun); yetkazish noma’lum bo‘lsa ikkalasi `null`, «Jami» — faqat tovarlar.
+ */
+export function orderTotals(summary: Pick<CartSummary, "delivery" | "subtotal">, mode: DeliveryMode): { chosen: number | null; other: number | null; total: number } {
+  const { delivery, subtotal } = summary;
+  const chosen = delivery ? (mode === "eshik" ? delivery.address : delivery.center) : null;
+  const other = delivery ? (mode === "eshik" ? delivery.center : delivery.address) : null;
+  return { chosen, other, total: subtotal + (chosen ?? 0) };
 }
 
 /**

@@ -94,7 +94,26 @@ test('SF-04 TC3: mehmon savati /storefront/cart ga ketadi, javob kontrakt bo‘y
     ['/storefront/cart', 'DELETE', undefined],
   ]);
   assert.ok(api.calls.every(([, options]) => options.validate(cartDto([])) && !options.validate({ items: [{ id: '1', variantId: 'v' }] })), 'har javob StorefrontCartDto bilan tekshiriladi');
-  assert.deepEqual(cart, { items: [{ id: '901', productId: '42', name: 'Simsiz quloqchinlar', image: '/media/p/42.jpg', unitPrice: 262000, quantity: 2, lineTotal: 524000 }], totalAmount: 524000, totalQuantity: 2 });
+  assert.deepEqual(cart, { items: [{ id: '901', productId: '42', name: 'Simsiz quloqchinlar', image: '/media/p/42.jpg', unitPrice: 262000, quantity: 2, lineTotal: 524000 }], totalAmount: 524000, totalQuantity: 2, parcel: null });
+});
+
+test('QA 12-16: savat javobidagi posilka hisobi (`delivery`, `weightGrams`) — taklif nomlari bilan o‘qiladi, kontrakt uni rad etmaydi', async () => {
+  const heavy = cartDto([cartLine({ productId: '2', productName: 'Aqlli soat', quantity: 2, unitPrice: 170000, lineTotal: 340000 })]);
+  let response = { ...heavy, delivery: { center: 34000, address: 54000 }, weightGrams: 4000 };
+  const api = recordingApi(() => response);
+  const { cartService } = loadTypeScript('src/services/cart.service.ts', { '@/lib/api': api });
+  for (const call of [() => cartService.get(), () => cartService.add({ product, quantity: 1 }), () => cartService.update('901', 2), () => cartService.remove('901'), () => cartService.clear()]) {
+    assert.deepEqual((await call()).parcel, { delivery: { center: 34000, address: 54000 }, weightGrams: 4000 }, 'GET, POST, PATCH, DELETE');
+  }
+
+  response = heavy;
+  assert.equal((await cartService.get()).parcel, null, 'be908a7: maydonlar yo‘q');
+  response = { ...heavy, weightGrams: 4000 };
+  assert.deepEqual((await cartService.get()).parcel, { delivery: null, weightGrams: 4000 });
+  for (const bad of [{ delivery: { center: '34000', address: 54000 } }, { delivery: { center: -1, address: 54000 } }, { delivery: null, weightGrams: 0 }, { delivery: 34000, weightGrams: Number.NaN }]) {
+    response = { ...heavy, ...bad };
+    assert.equal((await cartService.get()).parcel, null, JSON.stringify(bad));
+  }
 });
 
 test('savat qatorida rasm bo‘lmasa zaxira rasm; kontraktga mos bo‘lmagan javob rad etiladi', async () => {
