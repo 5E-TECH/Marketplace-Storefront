@@ -6,7 +6,8 @@ sayt nima qiladi. Hech bir band buyurtmani to‘xtatmaydi: sayt hozirgi API bila
 ko‘rsatadi.
 
 Backend: `dev` 0fc5ccb (BE-34). Sinov: lokal backend, 2026-12-05. Qayta tekshirildi: `dev` be908a7, 2026-12-18
-(QA 2026-12-16 izohi bo‘yicha 1-, 3- va 4-bandlar yangilandi).
+(QA 2026-12-16 izohi bo‘yicha 1-, 3- va 4-bandlar yangilandi) va `dev` b0e9ab7, 2026-12-20 (1-bandning posilka qismini
+backend BE-131 bilan qo‘shdi — sayt shu javobni o‘qiydi).
 
 ## Hozir ishlatiladigan endpointlar
 
@@ -26,57 +27,67 @@ Brauzer backendga faqat `/api/backend/*` proksi orqali boradi. Proksi ro‘yxati
 
 ## 1. Savat qatorida joriy narx, qoldiq va posilka yetkazishi (BE-34 savol 2)
 
+### 1a. Posilka yetkazishi, og‘irligi va «Jami» — BE-131 da bor (b0e9ab7)
+
+Backend savatni qaytaradigan hamma yo‘lga (`GET /storefront/cart`, `POST/PATCH/DELETE …/items`, `DELETE
+/storefront/cart`) butun posilka hisobini qo‘shdi (`StorefrontCartDto`, `libs/common/src/dto/storefront.dto.ts`). Hisob —
+buyurtma, operator kartasi va SMS chaqiradigan o‘sha katalog hisobi (`catalog.order.snapshot-many` →
+`PricingService.combinedDelivery`):
+
+```jsonc
+// GET /storefront/cart  (?whereDeliver=CENTER|ADDRESS, sukut CENTER)
+{
+  "items": [ … ], "totalAmount": 340000, "totalQuantity": 2,
+  "weightGrams": 4000,                       // bo‘sh savatda 0, katalog javob bermasa null
+  "delivery": {                              // bo‘sh savatda yoki katalog hisoblay olmasa null
+    "whereDeliver": "CENTER", "fee": 34000, "mode": "PARTIAL",
+    "options": { "CENTER": 34000, "ADDRESS": 54000 }   // ikkinchi tur berilmasa null
+  },
+  "grandTotal": 374000                       // totalAmount + delivery.fee; delivery null bo‘lsa null
+}
+```
+
+Taklifdagi `delivery: { center, address }` o‘rniga backend `delivery.options.CENTER/ADDRESS` ni berdi. Sayt shuni o‘qiydi
+(`cart.service.ts` `toParcel`):
+- Savat, rasmiylashtirish va «rahmat»dagi yetkazish — `options.CENTER` / `options.ADDRESS`. `whereDeliver`
+  yuborilmaydi (sukut `CENTER`): ikkala tur `options` da bor.
+- «Jami» — markazgacha bo‘lsa va tovarlar summasi savat javobidagi `totalAmount` bilan bir xil bo‘lsa aynan `grandTotal`;
+  aks holda (eshikkacha tanlangan, narx yangilangan, miqdor hali serverga yetmagan) — joriy tovarlar + backend
+  yetkazishi (`cart-view.ts` `orderTotals`). Buyurtma ham joriy tasdiqlangan narx bilan yoziladi.
+- `weightGrams` 3 000 dan katta bo‘lsa savatda «Posilka og‘irligi 4 kg — yetkazish narxi og‘irlikka qarab» qatori
+  chiqadi (savat-4).
+- Savatda «Vaqtincha yo‘q» qator bo‘lsa, backend hisobi unga ham kirgan. O‘sha paytda sayt taxmin ko‘rsatadi
+  (mavjud qatorlardagi eng katta `deliveryToCenter` / `deliveryToAddress`). «Buyurtma berish» bosilganda bu qator olib
+  tashlanadi, DELETE javobi hisobni yangilaydi. `delivery` yoki `options` null bo‘lsa ham (katalog javob bermadi) taxmin.
+
+QA 2026-12-16 misoli (sukut tarif, «Qisman», 2 kg li tovardan 2 dona) endi hamma joyda bir xil:
+
+| | Markazgacha | Eshikkacha |
+|---|---|---|
+| Savat, rasmiylashtirish, «rahmat» (`options`, `grandTotal`) | 34 000 | 54 000 |
+| Operator kartasi (`price.deliveryFee`, `POST /operator/leads/{id}/quote`) va SMS | 34 000 | 54 000 |
+
+Aralash rejimli savatdagi farq (backend tayanch tovarni tarif bo‘yicha tanlaydi, sayt eng kattasini olardi) ham
+yo‘qoldi: sayt endi backend sonini oladi.
+
+### 1b. Qator holati — hali yo‘q
+
 **Muammo.** `GET /storefront/cart` qatorida `unitPrice` savatga qo‘shilgan paytdagi narx. Qatorda tovar hozir sotuvdami
-yoki yo‘qmi ko‘rinmaydi. Savatda butun posilkaning yetkazish narxi va og‘irligi ham yo‘q. Backend buyurtmani
-`PricingService.combinedDelivery` bilan hisoblaydi, lekin bu hisob ommaviy API da yo‘q.
+yoki yo‘qmi ko‘rinmaydi.
 
 **Taklif.**
 
 ```jsonc
-// GET /storefront/cart
-{
-  "items": [
-    { "productId": "4", "quantity": 1, "unitPrice": 159000,
-      "price": 159000,          // hozirgi narx
-      "available": true,        // sotuvda va qoldiq yetadi
-      "weightGrams": 600 }
-  ],
-  "delivery": { "center": 30000, "address": 50000 },   // combinedDelivery, butun posilka
-  "weightGrams": 1200
-}
+// GET /storefront/cart → items[]
+{ "productId": "4", "quantity": 1, "unitPrice": 159000,
+  "price": 159000,          // hozirgi narx
+  "available": true,        // sotuvda va qoldiq yetadi
+  "weightGrams": 600 }
 ```
 
 **Hozir.** Sayt har qator uchun `GET /storefront/products/{id}` so‘raydi.
 - 404 yoki `inStock: false` bo‘lsa qator «Vaqtincha yo‘q» bo‘ladi va buyurtmaga kirmaydi.
 - Narx o‘zgargan bo‘lsa «Narx yangilandi» chiqadi.
-- Yetkazish narxi sifatida mavjud qatorlardagi eng katta `deliveryToCenter` / `deliveryToAddress` olinadi.
-- Og‘irlik ko‘rsatilmaydi.
-
-**Farq (QA 2026-12-16, 2-mezon).** Posilka 3 kg dan og‘ir bo‘lsa saytdagi yetkazish va «Jami» operator kartasi va
-SMS dagidan kam chiqadi. Backend butun posilka og‘irligidan hisoblaydi: 3 kg dan ortiq har boshlangan kg uchun
-+4 000 so‘m (`pricing.service.ts` `combinedFor`). Misol, sukut tarif, «Qisman» rejim, 2 kg li tovardan 2 dona:
-
-| | Markazgacha | Eshikkacha |
-|---|---|---|
-| Sayt (hozir, qatorlardagi eng kattasi) | 30 000 | 50 000 |
-| Operator kartasi (`price.totalAmount`) va SMS | 34 000 | 54 000 |
-
-Aralash rejimli savatda (3 kg gacha bo‘lgan «Qisman» va «Alohida» tovarlar) backend tayanch tovarni savat tartibida
-tanlaydi (`combinedFor` dagi barqaror saralash). Sayt esa eng kattasini oladi, shuning uchun sayt summasi ko‘p chiqishi
-ham mumkin. Savat javobidagi `delivery` bu ikkala farqni ham yo‘qotadi.
-
-**Backend qo‘shgach — sayt tayyor.** Kod o‘zgarmaydi:
-- `delivery: { center, address }` va `weightGrams` — savat javobining ildizida, yuqoridagi nomlar bilan. GET, POST,
-  PATCH, DELETE javoblarining hammasida bo‘lsin (`cart.service.ts` `toParcel`).
-- Savat, rasmiylashtirish va «rahmat» shu `delivery` ni oladi. «Jami» = tovarlar + tanlangan yetkazish
-  (`cart-view.ts` `cartSummary`, `orderTotals`). `weightGrams` 3 000 dan katta bo‘lsa savatda «Posilka og‘irligi 4 kg —
-  yetkazish narxi og‘irlikka qarab» qatori chiqadi (savat-4).
-- Savatda «Vaqtincha yo‘q» qator bo‘lsa, backend hisobi unga ham kirgan bo‘lishi mumkin. Shuning uchun sayt o‘sha
-  paytda taxminni ko‘rsatadi. «Buyurtma berish» bosilganda bu qator olib tashlanadi, DELETE javobi esa hisobni
-  yangilaydi. Rasmiylashtirish va «rahmat» doim backend hisobini oladi.
-- Maydon yo‘q yoki noto‘g‘ri bo‘lsa (manfiy, son emas) sayt hozirgidek taxmin qiladi.
-- Qator maydonlari (`price`, `available`, `weightGrams`) hali ishlatilmaydi: qator holati `GET /storefront/products/{id}`
-  dan olinadi.
 
 ## 2. Tovar og‘irligi `weightGrams`
 
@@ -138,8 +149,7 @@ backend `CALL` qaytarsa, sq-3 izohi chiqadi.
 **Muammo.** «Rahmat» sahifasidagi «Jami» ostida dizayn matni bor: «Jami savatda ko‘rganingizdek. Operator ham shu
 summani aytadi.» / «… SMS da ham shu summa yoziladi.». Sahifa summani savat hisobidan oladi. `POST /storefront/orders`
 javobi faqat `{ leadId, confirmMode }` (`site-order.service.ts` `create`, `SiteOrderCreatedDto`): backend hisoblagan
-summa qaytmaydi. Og‘ir posilkada savat hisobi operator kartasidagidan kam bo‘lgani uchun (1-band) bu matn hozir har doim
-ham to‘g‘ri emas.
+summa qaytmaydi (b0e9ab7 da ham).
 
 **Taklif.**
 
@@ -150,9 +160,9 @@ ham to‘g‘ri emas.
   "totalAmount": 374000 }    // operator kartasidagi price.totalAmount va SMS dagi summa
 ```
 
-**Hozir.** Dizayn matni o‘zgarmagan. 1-band qo‘shilgach savat, rasmiylashtirish va «rahmat» summasi operator kartasi
-bilan bir xil bo‘ladi va matn to‘g‘ri bo‘ladi. Bu maydonlar qo‘shilsa, «rahmat» sahifasi server summasini ko‘rsatishi
-mumkin. Unda summa oraliqda narx o‘zgarsa ham to‘g‘ri bo‘ladi.
+**Hozir.** Dizayn matni o‘zgarmagan. BE-131 (1a-band) dan keyin savat, rasmiylashtirish va «rahmat» summasi operator
+kartasi va SMS bilan bir xil — matn to‘g‘ri. Bu maydonlar qo‘shilsa, «rahmat» sahifasi server summasini ko‘rsatishi
+mumkin. Unda summa oraliqda (savat ochilgandan keyin) narx o‘zgarsa ham to‘g‘ri bo‘ladi.
 
 ## 5. To‘plamlar, kategoriya rasmlari, tavsiyalar (BE-34 savol 1)
 

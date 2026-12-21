@@ -78,7 +78,7 @@ test('QA 12-16: «rahmat» — rasmiylashtirish saqlagan summa savatdagi backend
   const { cartSummary, orderTotals } = loadTypeScript('src/lib/cart-view.ts');
   const item = { id: '1', productId: '2', name: 'Aqlli soat', image: '/a.png', unitPrice: 170000, quantity: 2, lineTotal: 340000 };
   const product = { id: '2', name: 'Aqlli soat', price: 170000, image: '', images: [], category: 'Uy', description: '', attributes: [], isBad: false, inStock: true, deliveryToCenter: 30000, deliveryToAddress: 50000 };
-  const summary = cartSummary([item], { 2: { status: 'ok', product } }, { delivery: { center: 34000, address: 54000 }, weightGrams: 4000 });
+  const summary = cartSummary([item], { 2: { status: 'ok', product } }, { delivery: { center: 34000, address: 54000 }, weightGrams: 4000, grandTotal: { whereDeliver: 'CENTER', goods: 340000, amount: 374000 } });
   for (const [mode, delivery, total, text] of [['markaz', 34000, 374000, /Yetkazish, markazgacha<\/span><b>34 000 so‘m.*Jami 374 000 so‘m/s], ['eshik', 54000, 394000, /Yetkazish, eshikkacha<\/span><b>54 000 so‘m.*Jami 394 000 so‘m/s]]) {
     const { chosen, total: sum } = orderTotals(summary, mode);
     assert.equal(chosen, delivery);

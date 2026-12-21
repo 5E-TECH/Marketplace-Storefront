@@ -41,12 +41,17 @@ export type CartItem = {
 };
 
 /**
- * Butun posilka hisobi savat javobida [taklif — docs/api-taklif/sf-05-sayt.md 1-band]: `delivery` — backend
- * `combinedDelivery` (markazgacha va eshikkacha), `weightGrams` — posilkaning jami og‘irligi. Operator kartasi va SMS
- * dagi summa shu hisobdan. Backend bermagan maydon — `null`.
+ * Butun posilka hisobi — savat javobidan (BE-131 `StorefrontCartDto`): `delivery` — `delivery.options` (markazgacha va
+ * eshikkacha, katalog `combinedDelivery`), `weightGrams` — posilkaning jami og‘irligi, `grandTotal` — backend «Jami»
+ * (`goods` — o‘sha paytdagi tovarlar summasi + `whereDeliver` turidagi yetkazish). Operator kartasi va SMS dagi summa
+ * shu hisobdan. Backend bermagan qiymat — `null`.
  */
-export type CartParcel = { delivery: { center: number; address: number } | null; weightGrams: number | null };
-/** `parcel` — backend savat javobida posilka hisobi bo‘lmasa `null` (be908a7 da hali yo‘q). */
+export type CartParcel = {
+  delivery: { center: number; address: number } | null;
+  weightGrams: number | null;
+  grandTotal: { whereDeliver: "CENTER" | "ADDRESS"; goods: number; amount: number } | null;
+};
+/** `parcel` — backend savat javobida posilka hisobi bo‘lmasa (bo‘sh savat, katalog javob bermadi) `null`. */
 export type Cart = { items: CartItem[]; totalAmount: number; totalQuantity: number; parcel: CartParcel | null };
 export type AddCartInput = { product: Product; quantity: number };
 export type ProductSort = "createdAt:asc" | "createdAt:desc" | "price:asc" | "price:desc" | "name:asc" | "name:desc";

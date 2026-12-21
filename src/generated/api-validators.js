@@ -1650,8 +1650,9 @@ return errors === 0;
 }
 
 export const validateStorefrontCartDto = validate17;
-const schema20 = {"type":"object","properties":{"items":{"type":"array","items":{"$ref":"#/components/schemas/StorefrontCartLineDto"}},"totalAmount":{"type":"number"},"totalQuantity":{"type":"number"}},"required":["items","totalAmount","totalQuantity"]};
+const schema20 = {"type":"object","properties":{"items":{"type":"array","items":{"$ref":"#/components/schemas/StorefrontCartLineDto"}},"totalAmount":{"type":"number","description":"Tovarlar, so‘m (yetkazishsiz)"},"totalQuantity":{"type":"number"},"weightGrams":{"anyOf":[{"type":"number","description":"BE-131: posilkaning jami og‘irligi, gramm (BUY-4); bo‘sh savatda 0, katalog javob bermasa null"},{"type":"null"}]},"delivery":{"anyOf":[{"description":"BE-131: butun posilka yetkazishi. Bo‘sh savatda yoki katalog hisoblay olmasa (mahsulot topilmadi, javob yo‘q) null","allOf":[{"$ref":"#/components/schemas/StorefrontCartDeliveryDto"}]},{"type":"null"}]},"grandTotal":{"anyOf":[{"type":"number","description":"BE-131 (SF-05 «Jami»): tovarlar + yetkazish (`totalAmount` + `delivery.fee`), so‘m; `delivery` null bo‘lsa null"},{"type":"null"}]}},"required":["items","totalAmount","totalQuantity","weightGrams","delivery","grandTotal"]};
 const schema21 = {"type":"object","properties":{"id":{"type":"string"},"productId":{"type":"string"},"productName":{"type":"string"},"imageUrl":{"anyOf":[{"type":"string"},{"type":"null"}]},"quantity":{"type":"number"},"unitPrice":{"type":"number","description":"Savatga qo‘shilgandagi tasdiqlangan narx"},"lineTotal":{"type":"number"}},"required":["id","productId","productName","imageUrl","quantity","unitPrice","lineTotal"]};
+const schema22 = {"type":"object","properties":{"whereDeliver":{"type":"string","enum":["ADDRESS","CENTER"],"description":"Hisoblangan yetkazish turi (so‘rovdagi `whereDeliver`)"},"fee":{"type":"number","description":"Mijozga ko‘rinadigan yetkazish, butun posilka uchun, so‘m; 0 — bepul. Operator kartasidagi `deliveryFee` va SMS dagi yetkazish bilan bir xil (3 kg dan og‘ir posilkada tarif farqi qo‘shiladi)"},"mode":{"type":"string","enum":["SEPARATE","PARTIAL","FREE"],"description":"Yetkazish rejimi: SEPARATE — alohida, PARTIAL — qisman, FREE — bepul (posilkadagi hamma tovar bepul bo‘lsa)"},"options":{"anyOf":[{"type":"object","properties":{"CENTER":{"type":"number"},"ADDRESS":{"type":"number"}},"additionalProperties":false,"description":"Shu posilka uchun ikkala yetkazish turi, so‘m (tanlov tugmalari uchun; tanlangani `fee` ga teng). Katalog tanlanmagan turni bermasa null"},{"type":"null"}]}},"required":["whereDeliver","fee","mode","options"]};
 
 function validate17(data, {instancePath="", parentData, parentDataProperty, rootData=data}={}){
 let vErrors = null;
@@ -1659,7 +1660,7 @@ let errors = 0;
 if(errors === 0){
 if(data && typeof data == "object" && !Array.isArray(data)){
 let missing0;
-if((((data.items === undefined) && (missing0 = "items")) || ((data.totalAmount === undefined) && (missing0 = "totalAmount"))) || ((data.totalQuantity === undefined) && (missing0 = "totalQuantity"))){
+if(((((((data.items === undefined) && (missing0 = "items")) || ((data.totalAmount === undefined) && (missing0 = "totalAmount"))) || ((data.totalQuantity === undefined) && (missing0 = "totalQuantity"))) || ((data.weightGrams === undefined) && (missing0 = "weightGrams"))) || ((data.delivery === undefined) && (missing0 = "delivery"))) || ((data.grandTotal === undefined) && (missing0 = "grandTotal"))){
 validate17.errors = [{instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: missing0},message:"must have required property '"+missing0+"'"}];
 return false;
 }
@@ -1869,6 +1870,407 @@ var valid0 = _errs26 === errors;
 else {
 var valid0 = true;
 }
+if(valid0){
+if(data.weightGrams !== undefined){
+let data11 = data.weightGrams;
+const _errs28 = errors;
+const _errs29 = errors;
+let valid5 = false;
+const _errs30 = errors;
+if(!(typeof data11 == "number")){
+const err3 = {instancePath:instancePath+"/weightGrams",schemaPath:"#/properties/weightGrams/anyOf/0/type",keyword:"type",params:{type: "number"},message:"must be number"};
+if(vErrors === null){
+vErrors = [err3];
+}
+else {
+vErrors.push(err3);
+}
+errors++;
+}
+var _valid1 = _errs30 === errors;
+valid5 = valid5 || _valid1;
+if(!valid5){
+const _errs32 = errors;
+if(data11 !== null){
+const err4 = {instancePath:instancePath+"/weightGrams",schemaPath:"#/properties/weightGrams/anyOf/1/type",keyword:"type",params:{type: "null"},message:"must be null"};
+if(vErrors === null){
+vErrors = [err4];
+}
+else {
+vErrors.push(err4);
+}
+errors++;
+}
+var _valid1 = _errs32 === errors;
+valid5 = valid5 || _valid1;
+}
+if(!valid5){
+const err5 = {instancePath:instancePath+"/weightGrams",schemaPath:"#/properties/weightGrams/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+if(vErrors === null){
+vErrors = [err5];
+}
+else {
+vErrors.push(err5);
+}
+errors++;
+validate17.errors = vErrors;
+return false;
+}
+else {
+errors = _errs29;
+if(vErrors !== null){
+if(_errs29){
+vErrors.length = _errs29;
+}
+else {
+vErrors = null;
+}
+}
+}
+var valid0 = _errs28 === errors;
+}
+else {
+var valid0 = true;
+}
+if(valid0){
+if(data.delivery !== undefined){
+let data12 = data.delivery;
+const _errs34 = errors;
+const _errs35 = errors;
+let valid6 = false;
+const _errs36 = errors;
+const _errs38 = errors;
+if(errors === _errs38){
+if(data12 && typeof data12 == "object" && !Array.isArray(data12)){
+let missing2;
+if(((((data12.whereDeliver === undefined) && (missing2 = "whereDeliver")) || ((data12.fee === undefined) && (missing2 = "fee"))) || ((data12.mode === undefined) && (missing2 = "mode"))) || ((data12.options === undefined) && (missing2 = "options"))){
+const err6 = {instancePath:instancePath+"/delivery",schemaPath:"#/components/schemas/StorefrontCartDeliveryDto/required",keyword:"required",params:{missingProperty: missing2},message:"must have required property '"+missing2+"'"};
+if(vErrors === null){
+vErrors = [err6];
+}
+else {
+vErrors.push(err6);
+}
+errors++;
+}
+else {
+if(data12.whereDeliver !== undefined){
+let data13 = data12.whereDeliver;
+const _errs40 = errors;
+if(typeof data13 !== "string"){
+const err7 = {instancePath:instancePath+"/delivery/whereDeliver",schemaPath:"#/components/schemas/StorefrontCartDeliveryDto/properties/whereDeliver/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err7];
+}
+else {
+vErrors.push(err7);
+}
+errors++;
+}
+if(!((data13 === "ADDRESS") || (data13 === "CENTER"))){
+const err8 = {instancePath:instancePath+"/delivery/whereDeliver",schemaPath:"#/components/schemas/StorefrontCartDeliveryDto/properties/whereDeliver/enum",keyword:"enum",params:{allowedValues: schema22.properties.whereDeliver.enum},message:"must be equal to one of the allowed values"};
+if(vErrors === null){
+vErrors = [err8];
+}
+else {
+vErrors.push(err8);
+}
+errors++;
+}
+var valid9 = _errs40 === errors;
+}
+else {
+var valid9 = true;
+}
+if(valid9){
+if(data12.fee !== undefined){
+const _errs42 = errors;
+if(!(typeof data12.fee == "number")){
+const err9 = {instancePath:instancePath+"/delivery/fee",schemaPath:"#/components/schemas/StorefrontCartDeliveryDto/properties/fee/type",keyword:"type",params:{type: "number"},message:"must be number"};
+if(vErrors === null){
+vErrors = [err9];
+}
+else {
+vErrors.push(err9);
+}
+errors++;
+}
+var valid9 = _errs42 === errors;
+}
+else {
+var valid9 = true;
+}
+if(valid9){
+if(data12.mode !== undefined){
+let data15 = data12.mode;
+const _errs44 = errors;
+if(typeof data15 !== "string"){
+const err10 = {instancePath:instancePath+"/delivery/mode",schemaPath:"#/components/schemas/StorefrontCartDeliveryDto/properties/mode/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err10];
+}
+else {
+vErrors.push(err10);
+}
+errors++;
+}
+if(!(((data15 === "SEPARATE") || (data15 === "PARTIAL")) || (data15 === "FREE"))){
+const err11 = {instancePath:instancePath+"/delivery/mode",schemaPath:"#/components/schemas/StorefrontCartDeliveryDto/properties/mode/enum",keyword:"enum",params:{allowedValues: schema22.properties.mode.enum},message:"must be equal to one of the allowed values"};
+if(vErrors === null){
+vErrors = [err11];
+}
+else {
+vErrors.push(err11);
+}
+errors++;
+}
+var valid9 = _errs44 === errors;
+}
+else {
+var valid9 = true;
+}
+if(valid9){
+if(data12.options !== undefined){
+let data16 = data12.options;
+const _errs46 = errors;
+const _errs47 = errors;
+let valid10 = false;
+const _errs48 = errors;
+if(errors === _errs48){
+if(data16 && typeof data16 == "object" && !Array.isArray(data16)){
+const _errs50 = errors;
+for(const key0 in data16){
+if(!((key0 === "CENTER") || (key0 === "ADDRESS"))){
+const err12 = {instancePath:instancePath+"/delivery/options",schemaPath:"#/components/schemas/StorefrontCartDeliveryDto/properties/options/anyOf/0/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err12];
+}
+else {
+vErrors.push(err12);
+}
+errors++;
+break;
+}
+}
+if(_errs50 === errors){
+if(data16.CENTER !== undefined){
+const _errs51 = errors;
+if(!(typeof data16.CENTER == "number")){
+const err13 = {instancePath:instancePath+"/delivery/options/CENTER",schemaPath:"#/components/schemas/StorefrontCartDeliveryDto/properties/options/anyOf/0/properties/CENTER/type",keyword:"type",params:{type: "number"},message:"must be number"};
+if(vErrors === null){
+vErrors = [err13];
+}
+else {
+vErrors.push(err13);
+}
+errors++;
+}
+var valid11 = _errs51 === errors;
+}
+else {
+var valid11 = true;
+}
+if(valid11){
+if(data16.ADDRESS !== undefined){
+const _errs53 = errors;
+if(!(typeof data16.ADDRESS == "number")){
+const err14 = {instancePath:instancePath+"/delivery/options/ADDRESS",schemaPath:"#/components/schemas/StorefrontCartDeliveryDto/properties/options/anyOf/0/properties/ADDRESS/type",keyword:"type",params:{type: "number"},message:"must be number"};
+if(vErrors === null){
+vErrors = [err14];
+}
+else {
+vErrors.push(err14);
+}
+errors++;
+}
+var valid11 = _errs53 === errors;
+}
+else {
+var valid11 = true;
+}
+}
+}
+}
+else {
+const err15 = {instancePath:instancePath+"/delivery/options",schemaPath:"#/components/schemas/StorefrontCartDeliveryDto/properties/options/anyOf/0/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err15];
+}
+else {
+vErrors.push(err15);
+}
+errors++;
+}
+}
+var _valid3 = _errs48 === errors;
+valid10 = valid10 || _valid3;
+if(!valid10){
+const _errs55 = errors;
+if(data16 !== null){
+const err16 = {instancePath:instancePath+"/delivery/options",schemaPath:"#/components/schemas/StorefrontCartDeliveryDto/properties/options/anyOf/1/type",keyword:"type",params:{type: "null"},message:"must be null"};
+if(vErrors === null){
+vErrors = [err16];
+}
+else {
+vErrors.push(err16);
+}
+errors++;
+}
+var _valid3 = _errs55 === errors;
+valid10 = valid10 || _valid3;
+}
+if(!valid10){
+const err17 = {instancePath:instancePath+"/delivery/options",schemaPath:"#/components/schemas/StorefrontCartDeliveryDto/properties/options/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+if(vErrors === null){
+vErrors = [err17];
+}
+else {
+vErrors.push(err17);
+}
+errors++;
+}
+else {
+errors = _errs47;
+if(vErrors !== null){
+if(_errs47){
+vErrors.length = _errs47;
+}
+else {
+vErrors = null;
+}
+}
+}
+var valid9 = _errs46 === errors;
+}
+else {
+var valid9 = true;
+}
+}
+}
+}
+}
+}
+else {
+const err18 = {instancePath:instancePath+"/delivery",schemaPath:"#/components/schemas/StorefrontCartDeliveryDto/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err18];
+}
+else {
+vErrors.push(err18);
+}
+errors++;
+}
+}
+var _valid2 = _errs36 === errors;
+valid6 = valid6 || _valid2;
+if(!valid6){
+const _errs57 = errors;
+if(data12 !== null){
+const err19 = {instancePath:instancePath+"/delivery",schemaPath:"#/properties/delivery/anyOf/1/type",keyword:"type",params:{type: "null"},message:"must be null"};
+if(vErrors === null){
+vErrors = [err19];
+}
+else {
+vErrors.push(err19);
+}
+errors++;
+}
+var _valid2 = _errs57 === errors;
+valid6 = valid6 || _valid2;
+}
+if(!valid6){
+const err20 = {instancePath:instancePath+"/delivery",schemaPath:"#/properties/delivery/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+if(vErrors === null){
+vErrors = [err20];
+}
+else {
+vErrors.push(err20);
+}
+errors++;
+validate17.errors = vErrors;
+return false;
+}
+else {
+errors = _errs35;
+if(vErrors !== null){
+if(_errs35){
+vErrors.length = _errs35;
+}
+else {
+vErrors = null;
+}
+}
+}
+var valid0 = _errs34 === errors;
+}
+else {
+var valid0 = true;
+}
+if(valid0){
+if(data.grandTotal !== undefined){
+let data19 = data.grandTotal;
+const _errs59 = errors;
+const _errs60 = errors;
+let valid12 = false;
+const _errs61 = errors;
+if(!(typeof data19 == "number")){
+const err21 = {instancePath:instancePath+"/grandTotal",schemaPath:"#/properties/grandTotal/anyOf/0/type",keyword:"type",params:{type: "number"},message:"must be number"};
+if(vErrors === null){
+vErrors = [err21];
+}
+else {
+vErrors.push(err21);
+}
+errors++;
+}
+var _valid4 = _errs61 === errors;
+valid12 = valid12 || _valid4;
+if(!valid12){
+const _errs63 = errors;
+if(data19 !== null){
+const err22 = {instancePath:instancePath+"/grandTotal",schemaPath:"#/properties/grandTotal/anyOf/1/type",keyword:"type",params:{type: "null"},message:"must be null"};
+if(vErrors === null){
+vErrors = [err22];
+}
+else {
+vErrors.push(err22);
+}
+errors++;
+}
+var _valid4 = _errs63 === errors;
+valid12 = valid12 || _valid4;
+}
+if(!valid12){
+const err23 = {instancePath:instancePath+"/grandTotal",schemaPath:"#/properties/grandTotal/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+if(vErrors === null){
+vErrors = [err23];
+}
+else {
+vErrors.push(err23);
+}
+errors++;
+validate17.errors = vErrors;
+return false;
+}
+else {
+errors = _errs60;
+if(vErrors !== null){
+if(_errs60){
+vErrors.length = _errs60;
+}
+else {
+vErrors = null;
+}
+}
+}
+var valid0 = _errs59 === errors;
+}
+else {
+var valid0 = true;
+}
+}
+}
+}
 }
 }
 }
@@ -1883,7 +2285,7 @@ return errors === 0;
 }
 
 export const validateStorefrontBannerDto = validate18;
-const schema22 = {"type":"object","properties":{"id":{"type":"string"},"title":{"type":"string"},"imageUrl":{"type":"string"},"linkUrl":{"anyOf":[{"type":"string"},{"type":"null"}]},"sortOrder":{"type":"number"}},"required":["id","title","imageUrl","linkUrl","sortOrder"]};
+const schema23 = {"type":"object","properties":{"id":{"type":"string"},"title":{"type":"string"},"imageUrl":{"type":"string"},"linkUrl":{"anyOf":[{"type":"string"},{"type":"null"}]},"sortOrder":{"type":"number"}},"required":["id","title","imageUrl","linkUrl","sortOrder"]};
 
 function validate18(data, {instancePath="", parentData, parentDataProperty, rootData=data}={}){
 let vErrors = null;
@@ -2021,7 +2423,7 @@ return errors === 0;
 }
 
 export const validateSiteOrderCreatedDto = validate19;
-const schema23 = {"type":"object","properties":{"leadId":{"type":"string"},"confirmMode":{"type":"string","enum":["CALL","SMS"],"description":"Haqiqiy usul: SMS so‘ralgan bo‘lsa ham qora ro‘yxat yoki dublikatda — CALL"}},"required":["leadId","confirmMode"]};
+const schema24 = {"type":"object","properties":{"leadId":{"type":"string"},"confirmMode":{"type":"string","enum":["CALL","SMS"],"description":"Haqiqiy usul: SMS so‘ralgan bo‘lsa ham qora ro‘yxat yoki dublikatda — CALL"}},"required":["leadId","confirmMode"]};
 
 function validate19(data, {instancePath="", parentData, parentDataProperty, rootData=data}={}){
 let vErrors = null;
@@ -2054,7 +2456,7 @@ validate19.errors = [{instancePath:instancePath+"/confirmMode",schemaPath:"#/pro
 return false;
 }
 if(!((data1 === "CALL") || (data1 === "SMS"))){
-validate19.errors = [{instancePath:instancePath+"/confirmMode",schemaPath:"#/properties/confirmMode/enum",keyword:"enum",params:{allowedValues: schema23.properties.confirmMode.enum},message:"must be equal to one of the allowed values"}];
+validate19.errors = [{instancePath:instancePath+"/confirmMode",schemaPath:"#/properties/confirmMode/enum",keyword:"enum",params:{allowedValues: schema24.properties.confirmMode.enum},message:"must be equal to one of the allowed values"}];
 return false;
 }
 var valid0 = _errs3 === errors;
@@ -2075,7 +2477,7 @@ return errors === 0;
 }
 
 export const validateSiteOrderConfirmedDto = validate20;
-const schema24 = {"type":"object","properties":{"status":{"type":"string"}},"required":["status"]};
+const schema25 = {"type":"object","properties":{"status":{"type":"string"}},"required":["status"]};
 
 function validate20(data, {instancePath="", parentData, parentDataProperty, rootData=data}={}){
 let vErrors = null;
@@ -2106,8 +2508,8 @@ return errors === 0;
 }
 
 export const validateLeadRegionGroupDto = validate21;
-const schema25 = {"type":"object","properties":{"satoCode":{"type":"string"},"name":{"type":"string"},"districts":{"type":"array","items":{"$ref":"#/components/schemas/LeadDistrictOptionDto"}}},"required":["satoCode","name","districts"]};
-const schema26 = {"type":"object","properties":{"satoCode":{"type":"string"},"name":{"type":"string"}},"required":["satoCode","name"]};
+const schema26 = {"type":"object","properties":{"satoCode":{"type":"string"},"name":{"type":"string"},"districts":{"type":"array","items":{"$ref":"#/components/schemas/LeadDistrictOptionDto"}}},"required":["satoCode","name","districts"]};
+const schema27 = {"type":"object","properties":{"satoCode":{"type":"string"},"name":{"type":"string"}},"required":["satoCode","name"]};
 
 function validate21(data, {instancePath="", parentData, parentDataProperty, rootData=data}={}){
 let vErrors = null;

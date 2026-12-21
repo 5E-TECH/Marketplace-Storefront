@@ -14,7 +14,8 @@ const productDto = (overrides = {}) => ({
   videoUrl: null, category: { id: '1', name: 'Elektronika' }, attributes: [{ name: 'Rang', value: 'Qora' }, { name: ' ', value: 'bo‘sh' }],
   isBad: false, price: 262000, deliveryToCenter: 30000, deliveryToAddress: 40000, inStock: true, ...overrides,
 });
-const cartDto = (items = []) => ({ items, totalAmount: items.reduce((sum, item) => sum + item.lineTotal, 0), totalQuantity: items.reduce((sum, item) => sum + item.quantity, 0) });
+// BE-131 savat javobi: bo‘sh savatda `weightGrams: 0`, `delivery` va `grandTotal` null; to‘la savatda sukut — katalog hisoblamagan holat (null).
+const cartDto = (items = [], parcel = {}) => ({ items, totalAmount: items.reduce((sum, item) => sum + item.lineTotal, 0), totalQuantity: items.reduce((sum, item) => sum + item.quantity, 0), weightGrams: items.length ? null : 0, delivery: null, grandTotal: null, ...parcel });
 const cartLine = (overrides = {}) => ({ id: '901', productId: '42', productName: 'Simsiz quloqchinlar', imageUrl: '/media/p/42.jpg', quantity: 2, unitPrice: 262000, lineTotal: 524000, ...overrides });
 const product = { id: '42', name: 'Simsiz quloqchinlar', price: 262000, images: [] };
 
@@ -97,23 +98,46 @@ test('SF-04 TC3: mehmon savati /storefront/cart ga ketadi, javob kontrakt bo‘y
   assert.deepEqual(cart, { items: [{ id: '901', productId: '42', name: 'Simsiz quloqchinlar', image: '/media/p/42.jpg', unitPrice: 262000, quantity: 2, lineTotal: 524000 }], totalAmount: 524000, totalQuantity: 2, parcel: null });
 });
 
-test('QA 12-16: savat javobidagi posilka hisobi (`delivery`, `weightGrams`) — taklif nomlari bilan o‘qiladi, kontrakt uni rad etmaydi', async () => {
-  const heavy = cartDto([cartLine({ productId: '2', productName: 'Aqlli soat', quantity: 2, unitPrice: 170000, lineTotal: 340000 })]);
-  let response = { ...heavy, delivery: { center: 34000, address: 54000 }, weightGrams: 4000 };
+test('QA 12-16: savat javobidagi posilka hisobi (BE-131 `delivery.options`, `weightGrams`, `grandTotal`) — GET, POST, PATCH, DELETE', async () => {
+  const lines = [cartLine({ productId: '2', productName: 'Aqlli soat', quantity: 2, unitPrice: 170000, lineTotal: 340000 })];
+  // Backend b0e9ab7 javobi (sukut `whereDeliver=CENTER`): 2×2 kg, «Qisman» — 34 000 / 54 000, «Jami» 374 000.
+  const heavy = cartDto(lines, { weightGrams: 4000, delivery: { whereDeliver: 'CENTER', fee: 34000, mode: 'PARTIAL', options: { CENTER: 34000, ADDRESS: 54000 } }, grandTotal: 374000 });
+  const parcel = { delivery: { center: 34000, address: 54000 }, weightGrams: 4000, grandTotal: { whereDeliver: 'CENTER', goods: 340000, amount: 374000 } };
+  let response = heavy;
   const api = recordingApi(() => response);
   const { cartService } = loadTypeScript('src/services/cart.service.ts', { '@/lib/api': api });
   for (const call of [() => cartService.get(), () => cartService.add({ product, quantity: 1 }), () => cartService.update('901', 2), () => cartService.remove('901'), () => cartService.clear()]) {
-    assert.deepEqual((await call()).parcel, { delivery: { center: 34000, address: 54000 }, weightGrams: 4000 }, 'GET, POST, PATCH, DELETE');
+    assert.deepEqual((await call()).parcel, parcel, 'GET, POST, PATCH, DELETE');
   }
+  assert.ok(api.calls.every(([, options]) => options.validate(heavy) && !('params' in options)), 'kontraktga mos; `whereDeliver` yuborilmaydi (sukut CENTER)');
 
-  response = heavy;
-  assert.equal((await cartService.get()).parcel, null, 'be908a7: maydonlar yo‘q');
-  response = { ...heavy, weightGrams: 4000 };
-  assert.deepEqual((await cartService.get()).parcel, { delivery: null, weightGrams: 4000 });
-  for (const bad of [{ delivery: { center: '34000', address: 54000 } }, { delivery: { center: -1, address: 54000 } }, { delivery: null, weightGrams: 0 }, { delivery: 34000, weightGrams: Number.NaN }]) {
-    response = { ...heavy, ...bad };
+  // `?whereDeliver=ADDRESS` javobi ham xuddi shu ikki turni beradi; «Jami» endi eshikkacha uchun.
+  response = cartDto(lines, { weightGrams: 4000, delivery: { whereDeliver: 'ADDRESS', fee: 54000, mode: 'PARTIAL', options: { CENTER: 34000, ADDRESS: 54000 } }, grandTotal: 394000 });
+  assert.deepEqual((await cartService.get()).parcel.grandTotal, { whereDeliver: 'ADDRESS', goods: 340000, amount: 394000 });
+
+  response = cartDto(lines);
+  assert.equal((await cartService.get()).parcel, null, 'katalog hisoblamadi: delivery, weightGrams va grandTotal null');
+  response = cartDto([]);
+  assert.equal((await cartService.get()).parcel, null, 'bo‘sh savat: weightGrams 0');
+  response = cartDto(lines, { weightGrams: 4000 });
+  assert.deepEqual((await cartService.get()).parcel, { delivery: null, weightGrams: 4000, grandTotal: null });
+  // Katalog ikkinchi turni bermasa (`options: null`) — bitta tur bilan aralashtirilmaydi, savat taxmin qiladi.
+  response = cartDto(lines, { weightGrams: 4000, delivery: { whereDeliver: 'CENTER', fee: 34000, mode: 'PARTIAL', options: null }, grandTotal: 374000 });
+  assert.deepEqual((await cartService.get()).parcel, { delivery: null, weightGrams: 4000, grandTotal: null });
+  for (const bad of [{ options: { CENTER: -1, ADDRESS: 54000 } }, { options: { CENTER: 34000 } }]) {
+    response = cartDto(lines, { delivery: { whereDeliver: 'CENTER', fee: 34000, mode: 'PARTIAL', ...bad }, grandTotal: 374000 });
     assert.equal((await cartService.get()).parcel, null, JSON.stringify(bad));
   }
+});
+
+test('QA 12-16: kontrakt b0e9ab7 — savat javobi BE-131 maydonlarisiz yoki eski taklif shaklida (`delivery.center`) rad etiladi', () => {
+  const { validateStorefrontCartDto } = loadTypeScript('src/generated/api-validators.js');
+  const lines = [cartLine()];
+  assert.equal(validateStorefrontCartDto(cartDto(lines, { weightGrams: 800, delivery: { whereDeliver: 'CENTER', fee: 30000, mode: 'PARTIAL', options: { CENTER: 30000, ADDRESS: 50000 } }, grandTotal: 554000 })), true);
+  const { weightGrams, delivery, grandTotal, ...legacy } = cartDto(lines);
+  assert.equal(validateStorefrontCartDto(legacy), false, `${weightGrams} ${delivery} ${grandTotal}`);
+  assert.equal(validateStorefrontCartDto(cartDto(lines, { delivery: { center: 30000, address: 50000 } })), false);
+  assert.equal(validateStorefrontCartDto(cartDto(lines, { delivery: { whereDeliver: 'HOME', fee: 30000, mode: 'PARTIAL', options: null } })), false, 'whereDeliver enum');
 });
 
 test('savat qatorida rasm bo‘lmasa zaxira rasm; kontraktga mos bo‘lmagan javob rad etiladi', async () => {

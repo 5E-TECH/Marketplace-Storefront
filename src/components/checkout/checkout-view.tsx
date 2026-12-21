@@ -67,6 +67,7 @@ export function CheckoutView({ pool, regions, initialMode }: { pool: Product[]; 
   const { delivery, subtotal, quantity } = summary;
   // «rahmat» sahifasi ham shu sonlarni oladi (`saveLastOrder`).
   const { chosen, other, total } = orderTotals(summary, mode);
+  const otherTotal = orderTotals(summary, mode === "eshik" ? "markaz" : "eshik").total;
   // rasm-10: savatda sotuvdan chiqqan tovar bor (savat sahifasida «Vaqtincha yo‘q») yoki backend 409 qaytardi.
   const blocked = failure?.kind === "unavailable"
     ? CHECKOUT_TEXTS.unavailable(failure.name)
@@ -264,7 +265,7 @@ export function CheckoutView({ pool, regions, initialMode }: { pool: Product[]; 
             <b>{chosen === null ? "og‘irlikka qarab" : deliveryPrice(chosen)}</b>
           </p>
           <p className="cart-totals__total" aria-live="polite">Jami {som(total)}</p>
-          {other !== null && <p className="cart-totals__alt">{mode === "eshik" ? "Markazgacha" : "Eshikkacha"} bo‘lsa — {som(subtotal + other)}</p>}
+          {other !== null && <p className="cart-totals__alt">{mode === "eshik" ? "Markazgacha" : "Eshikkacha"} bo‘lsa — {som(otherTotal)}</p>}
           <p className="cart-totals__pay"><CheckIcon size={20} width={2.2}/>{PAY_ON_RECEIPT}</p>
           {failure?.kind === "server" && <div className="alert-box checkout__alert" role="alert"><AlertIcon/><span>{CHECKOUT_TEXTS.serverError}</span></div>}
           {blocked
