@@ -22,7 +22,7 @@ test('SF-05 savat hisobi: «Vaqtincha yo‘q» buyurtmaga kirmaydi, narx — jor
   assert.equal(summary.subtotal, 199000, '149 000 (yangi narx) + 50 000');
   assert.deepEqual(summary.delivery, { center: 40000, address: 50000 }, 'yo‘q tovar yetkazishi hisobga olinmaydi');
   assert.equal(summary.priceChanged, true);
-  assert.equal(summary.weightGrams, null, 'og‘irlik BE-34 da yo‘q [taklif]');
+  assert.equal(summary.weightGrams, null, 'backend hisobi yo‘q, mahsulotda og‘irlik yo‘q');
 
   const unknown = cartSummary([line(1, 4, 159000)], { 4: { status: 'error' } });
   assert.equal(unknown.subtotal, 159000, 'tarmoq xatosida savatdagi narx');
@@ -42,25 +42,45 @@ test('SF-05 «Shu posilkaga yana bitta»: savatda yo‘q, sotuvdagi, eng arzoni'
 
 // QA 12-16 misoli: sukut tarif, «Qisman» rejim, 2 kg li tovar (bitta donada 30 000 / 50 000). Backend 2 dona = 4 kg
 // posilkani 34 000 / 54 000 deb hisoblaydi (3 kg dan ortiq har boshlangan kg +4 000) — operator kartasi va SMS da shu.
+// BE-131 savat javobi (`delivery.options`, `weightGrams`, `grandTotal`, sukut `whereDeliver=CENTER`) shu ko‘rinishga keladi.
 const heavyItems = [line(1, 2, 170000, 2, 'Aqlli soat')];
 const heavyProducts = { 2: ok(product(2, { name: 'Aqlli soat', price: 170000 })) };
-const heavyParcel = { delivery: { center: 34000, address: 54000 }, weightGrams: 4000 };
+const heavyParcel = { delivery: { center: 34000, address: 54000 }, weightGrams: 4000, grandTotal: { whereDeliver: 'CENTER', goods: 340000, amount: 374000 } };
 
-test('QA 12-16: og‘ir posilka — yetkazish va og‘irlik savat javobidagi backend hisobidan (2×2 kg → 34 000 / 54 000)', () => {
+test('QA 12-16: og‘ir posilka — yetkazish, og‘irlik va «Jami» savat javobidagi backend hisobidan (2×2 kg → 34 000 / 54 000)', () => {
   const { cartSummary, orderTotals } = loadTypeScript('src/lib/cart-view.ts');
   const summary = cartSummary(heavyItems, heavyProducts, heavyParcel);
   assert.deepEqual(summary.delivery, { center: 34000, address: 54000 });
   assert.equal(summary.weightGrams, 4000);
   assert.equal(summary.subtotal, 340000);
+  assert.deepEqual(summary.grandTotal, heavyParcel.grandTotal);
   assert.deepEqual(orderTotals(summary, 'markaz'), { chosen: 34000, other: 54000, total: 374000 });
   assert.deepEqual(orderTotals(summary, 'eshik'), { chosen: 54000, other: 34000, total: 394000 });
 
+  // Backend «Jami» (`grandTotal`) aynan olinadi — markazgacha va tovarlar summasi bir xil bo‘lsa.
+  const exact = cartSummary(heavyItems, heavyProducts, { ...heavyParcel, grandTotal: { ...heavyParcel.grandTotal, amount: 374001 } });
+  assert.equal(orderTotals(exact, 'markaz').total, 374001);
+  assert.equal(orderTotals(exact, 'eshik').total, 394000, '`grandTotal` markazgacha uchun — eshikkacha `options.ADDRESS` bilan');
+
   // Faqat og‘irlik kelsa — yetkazish taxmin, og‘irlik backenddan; faqat yetkazish kelsa — aksincha.
-  assert.deepEqual(cartSummary(heavyItems, heavyProducts, { delivery: null, weightGrams: 4000 }).delivery, { center: 30000, address: 50000 });
-  assert.equal(cartSummary(heavyItems, heavyProducts, { delivery: { center: 34000, address: 54000 }, weightGrams: null }).weightGrams, null);
+  const weightOnly = cartSummary(heavyItems, heavyProducts, { delivery: null, weightGrams: 4000, grandTotal: null });
+  assert.deepEqual(weightOnly.delivery, { center: 30000, address: 50000 });
+  assert.equal(weightOnly.grandTotal, null);
+  assert.equal(cartSummary(heavyItems, heavyProducts, { ...heavyParcel, weightGrams: null }).weightGrams, null);
 });
 
-test('QA 12-16: backend posilka hisobi bo‘lmasa (be908a7) — hozirgi taxmin; «Vaqtincha yo‘q» qator bo‘lsa ham taxmin', () => {
+test('QA 12-16: narx yangilansa (savat-3) yoki miqdor hali serverga yetmasa — joriy tovarlar + backend yetkazishi, eski `grandTotal` emas', () => {
+  const { cartSummary, orderTotals } = loadTypeScript('src/lib/cart-view.ts');
+  // Savatga 170 000 da qo‘shilgan, hozir 180 000: buyurtma joriy narx bilan yoziladi (operator ham shuni aytadi).
+  const changed = cartSummary(heavyItems, { 2: ok(product(2, { name: 'Aqlli soat', price: 180000 })) }, heavyParcel);
+  assert.equal(changed.priceChanged, true);
+  assert.deepEqual(orderTotals(changed, 'markaz'), { chosen: 34000, other: 54000, total: 394000 });
+  // «+» bosildi, PATCH javobi hali kelmagan: 3 dona, yetkazish — oldingi javobdan.
+  const pending = cartSummary([line(1, 2, 170000, 3, 'Aqlli soat')], heavyProducts, heavyParcel);
+  assert.equal(orderTotals(pending, 'markaz').total, 510000 + 34000);
+});
+
+test('QA 12-16: backend posilka hisobi bo‘lmasa (katalog javob bermadi) — taxmin; «Vaqtincha yo‘q» qator bo‘lsa ham taxmin', () => {
   const { cartSummary, orderTotals } = loadTypeScript('src/lib/cart-view.ts');
   const absent = cartSummary(heavyItems, heavyProducts);
   assert.deepEqual(absent.delivery, { center: 30000, address: 50000 }, 'qatorlardagi eng kattasi');
@@ -69,10 +89,12 @@ test('QA 12-16: backend posilka hisobi bo‘lmasa (be908a7) — hozirgi taxmin; 
   assert.deepEqual(cartSummary(heavyItems, heavyProducts, null).delivery, absent.delivery);
 
   // Backend hisobi butun savatdan — sotuvdan chiqqan qator ham kirgan bo‘lishi mumkin.
-  const mixed = cartSummary([...heavyItems, line(2, 5, 129000)], { ...heavyProducts, 5: ok(product(5, { inStock: false, deliveryToCenter: 90000, deliveryToAddress: 120000 })) }, { delivery: { center: 46000, address: 66000 }, weightGrams: 6000 });
+  const mixed = cartSummary([...heavyItems, line(2, 5, 129000)], { ...heavyProducts, 5: ok(product(5, { inStock: false, deliveryToCenter: 90000, deliveryToAddress: 120000 })) }, { delivery: { center: 46000, address: 66000 }, weightGrams: 6000, grandTotal: { whereDeliver: 'CENTER', goods: 469000, amount: 515000 } });
   assert.deepEqual(mixed.delivery, { center: 30000, address: 50000 });
   assert.equal(mixed.weightGrams, null);
-  assert.deepEqual(orderTotals({ delivery: null, subtotal: 159000 }, 'eshik'), { chosen: null, other: null, total: 159000 });
+  assert.equal(mixed.grandTotal, null, 'taxmin paytida backend «Jami» si ham olinmaydi');
+  assert.equal(orderTotals(mixed, 'markaz').total, 370000);
+  assert.deepEqual(orderTotals({ delivery: null, subtotal: 159000, grandTotal: null }, 'eshik'), { chosen: null, other: null, total: 159000 });
 });
 
 const { cartSummary } = loadTypeScript('src/lib/cart-view.ts');
@@ -142,7 +164,7 @@ test('QA 12-16: savat sahifasi — backend posilka hisobi bilan 34 000 va «3 kg
   assert.match(html, /Eshikkacha bo‘lsa — 390 000 so‘m/);
   assert.doesNotMatch(html, /Posilka og‘irligi/, 'og‘irlik ma’lum emas — qator chiqmaydi');
 
-  html = renderView({ items: [line(1, 4, 159000)], quantity: 1, parcel: { delivery: { center: 30000, address: 50000 }, weightGrams: 400 } }, { 4: ok(product(4, { price: 159000 })) });
+  html = renderView({ items: [line(1, 4, 159000)], quantity: 1, parcel: { delivery: { center: 30000, address: 50000 }, weightGrams: 400, grandTotal: { whereDeliver: 'CENTER', goods: 159000, amount: 189000 } } }, { 4: ok(product(4, { price: 159000 })) });
   assert.doesNotMatch(html, /Posilka og‘irligi/, '3 kg gacha — qator yo‘q');
 });
 

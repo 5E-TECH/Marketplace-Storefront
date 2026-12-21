@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import type { MouseEvent } from "react";
 import { useAsyncAction } from "@/hooks/use-async-action";
 import { checkoutHref } from "@/lib/checkout-link";
-import type { CartSummary } from "@/lib/cart-view";
+import { orderTotals, type CartSummary } from "@/lib/cart-view";
 import { formatPrice } from "@/lib/format";
 import { PAY_ON_RECEIPT } from "@/lib/site";
 import { useCartActions } from "@/providers/cart-provider";
@@ -24,6 +24,9 @@ export function CartTotals({ summary }: { summary: CartSummary }) {
   const cart = useCartActions();
   const { pending, run } = useAsyncAction();
   const { delivery, subtotal, quantity } = summary;
+  // «Jami» — markazgacha; «Eshikkacha bo‘lsa» — o‘sha hisobning eshikkacha turi (rasmiylashtirish va «rahmat» bilan bitta).
+  const center = orderTotals(summary, "markaz");
+  const door = orderTotals(summary, "eshik");
   const empty = summary.available.length === 0;
   const href = checkoutHref();
 
@@ -45,8 +48,8 @@ export function CartTotals({ summary }: { summary: CartSummary }) {
         <span>{delivery ? "Yetkazish, markazgacha" : "Yetkazish"}</span>
         <b>{delivery ? deliveryPrice(delivery.center) : "og‘irlikka qarab"}</b>
       </p>
-      <p className="cart-totals__total" aria-live="polite">Jami {som(subtotal + (delivery?.center ?? 0))}</p>
-      {delivery && !empty && <p className="cart-totals__alt">Eshikkacha bo‘lsa — {som(subtotal + delivery.address)}</p>}
+      <p className="cart-totals__total" aria-live="polite">Jami {som(center.total)}</p>
+      {delivery && !empty && <p className="cart-totals__alt">Eshikkacha bo‘lsa — {som(door.total)}</p>}
       <p className="cart-totals__pay"><CheckIcon size={20} width={2.2}/>{PAY_ON_RECEIPT}</p>
       {empty
         ? <button className="btn btn--primary btn--block cart-totals__order" type="button" disabled>Buyurtma berish</button>

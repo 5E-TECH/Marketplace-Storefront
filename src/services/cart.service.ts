@@ -13,16 +13,20 @@ const MAX_QUANTITY = 1000;
 const amount = (value: unknown): number | null => typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : null;
 
 /**
- * Posilka hisobi [taklif — docs/api-taklif/sf-05-sayt.md 1-band]: `delivery: { center, address }` va `weightGrams`
- * be908a7 savat javobida hali yo‘q — backend qo‘shsa sayt shu qiymatlarni o‘zi oladi. Noto‘g‘ri qiymat — yo‘q deb.
+ * Posilka hisobi (BE-131): savat javobidagi `delivery` (butun posilka, buyurtma, operator kartasi va SMS bilan bitta
+ * katalog hisobi), `weightGrams` va `grandTotal`. Ikkala yetkazish turi `delivery.options` dan (`CENTER`, `ADDRESS`);
+ * `whereDeliver` yuborilmaydi — sukut `CENTER`, shuning uchun `fee` va `grandTotal` markazgacha uchun. `options` yo‘q
+ * bo‘lsa (katalog ikkinchi turni bermadi) backend yetkazishi olinmaydi: bitta tur bilan ikkinchisini aralashtirmaslik
+ * uchun savat avvalgidek taxmin qiladi (`cartSummary`). `weightGrams` 0 — bo‘sh savat. Noto‘g‘ri son — yo‘q deb.
  */
 const toParcel = (dto: StorefrontCartDto): CartParcel | null => {
-  const raw = dto as { delivery?: unknown; weightGrams?: unknown };
-  const delivery = raw.delivery !== null && typeof raw.delivery === "object" ? raw.delivery as { center?: unknown; address?: unknown } : null;
-  const center = amount(delivery?.center);
-  const address = amount(delivery?.address);
-  const weight = amount(raw.weightGrams);
-  const parcel: CartParcel = { delivery: center !== null && address !== null ? { center, address } : null, weightGrams: weight ? weight : null };
+  const center = amount(dto.delivery?.options?.CENTER);
+  const address = amount(dto.delivery?.options?.ADDRESS);
+  const delivery = center !== null && address !== null ? { center, address } : null;
+  const weight = amount(dto.weightGrams);
+  const total = amount(dto.grandTotal);
+  const grandTotal = delivery && dto.delivery && total !== null ? { whereDeliver: dto.delivery.whereDeliver, goods: dto.totalAmount, amount: total } : null;
+  const parcel: CartParcel = { delivery, weightGrams: weight ? weight : null, grandTotal };
   return parcel.delivery || parcel.weightGrams !== null ? parcel : null;
 };
 

@@ -29,8 +29,9 @@ const EMPTY_PICKS = 4;
 type Undo = { line: Line; error?: AddFailure };
 
 /**
- * Savat (sf-sayt-savat + holatlar savat-1 … savat-8). Mehmon savati brauzerda `GET storefront/cart` bilan yuklanadi;
- * qator mahsulotining joriy narxi, qoldig‘i va yetkazishi `GET storefront/products/:id` dan [taklif: savat javobida].
+ * Savat (sf-sayt-savat + holatlar savat-1 … savat-8). Mehmon savati brauzerda `GET storefront/cart` bilan yuklanadi —
+ * butun posilka yetkazishi, og‘irligi va «Jami» shu javobdan (BE-131); qator mahsulotining joriy narxi va qoldig‘i
+ * `GET storefront/products/:id` dan.
  * `pool` — serverda olingan yangi tovarlar: «Yana bitta qo‘shasizmi?» va bo‘sh savat tavsiyalari.
  */
 export function CartView({ pool }: { pool: Product[] }) {

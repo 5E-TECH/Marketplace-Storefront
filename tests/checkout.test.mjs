@@ -88,9 +88,9 @@ test('SF-05 «Eshikkacha» mahsulot sahifasidan: Jami eshikkacha, muqobili marka
   assert.match(html, /Markazgacha bo‘lsa — 359 000 so‘m/);
 });
 
-test('QA 12-16: og‘ir posilka — rasmiylashtirish savatdagi backend hisobini oladi (2×2 kg → 34 000 / 54 000)', () => {
+test('QA 12-16: og‘ir posilka — rasmiylashtirish savat javobidagi backend hisobini oladi (BE-131, 2×2 kg → 34 000 / 54 000)', () => {
   const heavy = [line(1, 2, 170000, 2, 'Aqlli soat')];
-  const parcel = { delivery: { center: 34000, address: 54000 }, weightGrams: 4000 };
+  const parcel = { delivery: { center: 34000, address: 54000 }, weightGrams: 4000, grandTotal: { whereDeliver: 'CENTER', goods: 340000, amount: 374000 } };
   let html = render({ cart: { items: heavy, quantity: 2, parcel }, products });
   assert.match(html, /Markazgacha<\/span><b>34 000 so‘m<\/b>/);
   assert.match(html, /Eshikkacha<\/span><b>54 000 so‘m<\/b>/);
@@ -102,7 +102,7 @@ test('QA 12-16: og‘ir posilka — rasmiylashtirish savatdagi backend hisobini 
   assert.match(html, /Jami 394 000 so‘m/);
   assert.match(html, /Markazgacha bo‘lsa — 374 000 so‘m/);
 
-  // Backend hisobi bo‘lmasa (be908a7) — avvalgidek qatordagi narx.
+  // Backend hisobi bo‘lmasa (katalog javob bermadi) — avvalgidek qatordagi narx.
   html = render({ cart: { items: heavy, quantity: 2, parcel: null }, products });
   assert.match(html, /Jami 370 000 so‘m/);
 });

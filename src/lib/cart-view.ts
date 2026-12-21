@@ -26,13 +26,15 @@ export type CartSummary = {
   quantity: number;
   subtotal: number;
   /**
-   * Bitta posilka yetkazishi. Savat javobida backend hisobi (`parcel.delivery` — `combinedDelivery`, operator kartasi va
-   * SMS dagi bilan bir xil) bo‘lsa — o‘sha. Yo‘q bo‘lsa (be908a7) taxmin: qatorlar mahsulotidan eng kattasi — og‘ir
-   * posilkada backenddan kam chiqishi mumkin [taklif, BE-34 savol 2]. Hech biri ma’lum bo‘lmasa `null`.
+   * Bitta posilka yetkazishi. Savat javobida backend hisobi (BE-131 `delivery.options` — buyurtma, operator kartasi va
+   * SMS dagi bilan bir xil) bo‘lsa — o‘sha. Yo‘q bo‘lsa (katalog javob bermadi yoki «Vaqtincha yo‘q» qator bor) taxmin:
+   * qatorlar mahsulotidan eng kattasi — og‘ir posilkada backenddan kam chiqishi mumkin. Hech biri ma’lum bo‘lmasa `null`.
    */
   delivery: { center: number; address: number } | null;
   /** Posilka og‘irligi: backend `parcel.weightGrams`, yo‘q bo‘lsa — hamma tovarda `weightGrams` bo‘lsa yig‘indisi; bo‘lmasa `null`. */
   weightGrams: number | null;
+  /** Backend «Jami» (`grandTotal`) — faqat `delivery` backenddan olinganda; `orderTotals` uni shu tur va shu summada oladi. */
+  grandTotal: CartParcel["grandTotal"];
   priceChanged: boolean;
 };
 
@@ -67,19 +69,25 @@ export function cartSummary(items: CartItem[], products: Record<string, LineProd
     subtotal: available.reduce((sum, line) => sum + line.price * line.item.quantity, 0),
     delivery: server?.delivery ?? (center !== null && address !== null ? { center, address } : null),
     weightGrams: server?.weightGrams ?? (available.length && weights.every((value) => value !== null) ? weights.reduce<number>((sum, value) => sum + (value ?? 0), 0) : null),
+    grandTotal: server?.delivery ? server.grandTotal : null,
     priceChanged: available.some((line) => line.changed),
   };
 }
 
+const WHERE: Record<DeliveryMode, "CENTER" | "ADDRESS"> = { markaz: "CENTER", eshik: "ADDRESS" };
+
 /**
- * Tanlangan yetkazish bo‘yicha «Jami» (rasmiylashtirish va «rahmat» bir xil sonni oladi): `chosen` — tanlangani,
+ * Tanlangan yetkazish bo‘yicha «Jami» (savat, rasmiylashtirish va «rahmat» bir xil sonni oladi): `chosen` — tanlangani,
  * `other` — ikkinchisi (izoh qatori uchun); yetkazish noma’lum bo‘lsa ikkalasi `null`, «Jami» — faqat tovarlar.
+ * Backend `grandTotal` shu tur uchun va tovarlar summasi o‘zgarmagan bo‘lsa — aynan u. Narx yangilangan (savat-3) yoki
+ * miqdor hali serverga yetmagan bo‘lsa — joriy tovarlar + backend yetkazishi (buyurtma ham joriy narx bilan yoziladi).
  */
-export function orderTotals(summary: Pick<CartSummary, "delivery" | "subtotal">, mode: DeliveryMode): { chosen: number | null; other: number | null; total: number } {
-  const { delivery, subtotal } = summary;
+export function orderTotals(summary: Pick<CartSummary, "delivery" | "subtotal" | "grandTotal">, mode: DeliveryMode): { chosen: number | null; other: number | null; total: number } {
+  const { delivery, subtotal, grandTotal } = summary;
   const chosen = delivery ? (mode === "eshik" ? delivery.address : delivery.center) : null;
   const other = delivery ? (mode === "eshik" ? delivery.center : delivery.address) : null;
-  return { chosen, other, total: subtotal + (chosen ?? 0) };
+  const server = grandTotal && grandTotal.whereDeliver === WHERE[mode] && grandTotal.goods === subtotal ? grandTotal.amount : null;
+  return { chosen, other, total: server ?? subtotal + (chosen ?? 0) };
 }
 
 /**
