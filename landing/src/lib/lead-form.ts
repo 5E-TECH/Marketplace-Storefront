@@ -4,6 +4,7 @@ import { ADDRESS_MAX_LENGTH } from "./address";
 import { phoneDigits, toE164 } from "./phone";
 import { LEGAL_VERSION } from "./legal-texts";
 import { FORM } from "./texts";
+import { readDeviceId } from "./device";
 import { CLICK_FIELD_MAX_LENGTH, trackingFromQuery } from "./tracking";
 import { isVariant, type Variant } from "./variant";
 
@@ -147,8 +148,12 @@ export function validate(values: FormValues, js = false): Partial<Record<FieldKe
   return errors;
 }
 
-/** `regionSoato` — server ro‘yxatdan topgan viloyat (tuman bo‘yicha), mijoz yuborgani emas. */
-export function buildLead(parsed: ParsedForm & { code: string }, regionSoato: string): CreateLead {
+/**
+ * `regionSoato` — server ro‘yxatdan topgan viloyat (tuman bo‘yicha), mijoz yuborgani emas.
+ * `deviceId` — qurilma belgisi cookie’si (SF-08, middleware yozadi); yo‘q yoki formatga mos emas — yuborilmaydi,
+ * backend 400 bermasin (lid belgisiz ham yoziladi, faqat qurilma qoidasi qo‘llanmaydi).
+ */
+export function buildLead(parsed: ParsedForm & { code: string }, regionSoato: string, deviceId?: string | null): CreateLead {
   const lead: CreateLead = {
     code: parsed.code,
     name: parsed.values.name,
@@ -163,6 +168,8 @@ export function buildLead(parsed: ParsedForm & { code: string }, regionSoato: st
   if (parsed.variant) lead.variant = parsed.variant;
   if (parsed.clickId) lead.clickId = parsed.clickId;
   if (parsed.honeypot) lead.website = parsed.honeypot;
+  const device = readDeviceId(deviceId);
+  if (device) lead.deviceId = device;
   return lead;
 }
 

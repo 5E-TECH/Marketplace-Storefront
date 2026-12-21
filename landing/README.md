@@ -87,6 +87,17 @@ Ism «Xato Sinov» — server xatosi, raqam `90 111 11 11` — dublikat.
   - texnik ishlar holati yoki superadmin sozlamasi (hozir — muhit o‘zgaruvchisi);
   - xaridor oferta/maxfiylik hujjat turi va `consentVersion` ni versiya bo‘yicha tekshirish.
 
+## Qurilma belgisi (SF-08, LID-5)
+
+| Qism | Fayl | Manba |
+|---|---|---|
+| Birinchi kirishda tasodifiy belgi (16 bayt, base64url — 22 belgi), `elchi_did` cookie: 1 yil [taklif], HttpOnly, SameSite=Lax, HTTPS da Secure. Faqat sotuvchi sahifasi yo‘llarida (`/<kod>`, `/buyurtma`, `/rahmat`) va faqat cookie yo‘q yoki buzuq bo‘lsa | `src/lib/device.ts`, `src/middleware.ts` | BE-53 `LEAD_DEVICE_ID_PATTERN` |
+| Lid so‘rovida `deviceId`: Server Action cookie’dan oladi — JS siz yuborishda ham. Yo‘q yoki formatga mos emas — maydon yuborilmaydi (backend 400 bermasin) | `src/app/actions.ts`, `src/lib/lead-form.ts` | BE-53 `CreateLeadDto.deviceId` |
+
+- Huquqiy sahifalarda cookie yozilmaydi: ular CDN da keshlanadi (bitta belgi ko‘p brauzerga tarqalmasin).
+- Sahifa va uning statik keshi o‘zgarmaydi, mijozga JS qo‘shilmaydi (SF-03 byudjeti).
+- Do‘kon saytida ham shu belgi (`../src/lib/device-id.ts`): domenlar boshqa bo‘lsa cookie alohida, qoida bir xil.
+
 ## Hali yo‘q (keyingi kartalar)
 
 - Manzil maydonlari (viloyat, tuman, ko‘cha/uy) — SF-06. **Haqiqiy backend manzilsiz lidni 400 bilan rad etadi** — SF-02 SF-06 bilan birga ishga tushadi.

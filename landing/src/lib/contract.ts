@@ -75,6 +75,8 @@ export type CreateLead = {
   clickId?: string;
   website?: string;
   variant?: Variant;
+  /** SF-08 (BE-53, LID-5): qurilma belgisi, `^[A-Za-z0-9_-]{8,64}$`; boshqa qiymatga backend 400 beradi. */
+  deviceId?: string;
 } & Partial<Record<TrackingField, string>>;
 
 /** `GET /regions/tree` (`LeadRegionGroupDto`, BE-38): viloyat va uning tumanlari, kalit — SOATO. Elchi bormaydigan tuman ro‘yxatda yo‘q. */

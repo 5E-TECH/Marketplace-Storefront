@@ -1,4 +1,5 @@
 import type { CreateLandingClick, CreateLead, LandingClickCreated, LandingPage, RegionGroup } from "./contract";
+import { DEVICE_ID_PATTERN } from "./device";
 
 /**
  * Mock: backendsiz ishlash uchun (lokal va CI; BE-11 `dev` da, production backendda hali yo‘q). Qiymatlar BE-25 shartnomasidagi
@@ -78,8 +79,11 @@ export const MOCK_DUPLICATE_PHONE = "+998901111111";
  * Mock lid: ochiq sahifa — yangi lid (raqamli ID, BE-25 `LeadCreatedDto` misoli kabi), ochiq bo‘lmagani — 409
  * `LANDING_NOT_OPEN`, noma’lum kod — 404.
  */
-export function mockCreateLead(body: CreateLead): { kind: "created"; leadId: string; duplicate: boolean } | { kind: "notFound" } | { kind: "notOpen" } {
+export function mockCreateLead(body: CreateLead): { kind: "created"; leadId: string; duplicate: boolean } | { kind: "invalid"; fields: string[]; messages: string[] } | { kind: "notFound" } | { kind: "notOpen" } {
   if (body.name.trim() === MOCK_FAILING_NAME) throw new MockBackendFailure("mock: server xatosi");
+  // Backend kabi (`LeadDeviceIdField`, BE-53): bo‘sh — yuborilmagan, formatga mos emas — 400 maydon nomi bilan.
+  const deviceId = body.deviceId?.trim();
+  if (deviceId && !DEVICE_ID_PATTERN.test(deviceId)) return { kind: "invalid", fields: ["deviceId"], messages: ["deviceId 8–64 belgidan iborat bo‘lishi kerak: lotin harfi, raqam, - yoki _"] };
   const page = Object.hasOwn(MOCK_PAGES, body.code) ? MOCK_PAGES[body.code] : null;
   if (!page) return { kind: "notFound" };
   if (page.state !== "OPEN") return { kind: "notOpen" };

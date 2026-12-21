@@ -42,6 +42,10 @@ Har javob — `StorefrontCartDto`: `{ items[{ id, productId, productName, imageU
 
 Eski `/api/cart`, `/api/cart/items`, `/api/cart/items/:id` route’lari moslik uchun saqlangan va shu endpointlarga yo‘naltiriladi.
 
+## Qurilma belgisi (SF-08)
+
+`POST /storefront/orders` tanasidagi `deviceId` (BE-53, `^[A-Za-z0-9_-]{8,64}$`) brauzerdan kelmaydi: proksi uni HttpOnly `elchi_did` cookie’sidan qo‘shadi (`src/lib/backend-proxy.ts`), brauzer yuborgan qiymat olib tashlanadi. Cookie yo‘q yoki formatga mos emas — maydon yuborilmaydi (backend noto‘g‘ri formatga `400` beradi). Cookie’ni `src/middleware.ts` yozadi.
+
 ## Olib tashlangan yo‘llar
 
 - `/dokon/*` → `301` `/katalog` (`next.config.ts`).

@@ -151,7 +151,7 @@ const arizaCookie = (response) => response.headers.getSetCookie().find((value) =
 /** Manzil (SF-06): mock ro‘yxatidagi tuman va ko‘cha/uy. */
 const ADDRESS = { districtSoato: '1726266', addressLine: 'Navoiy ko‘chasi, 12-uy' };
 
-async function submitWithoutJs(pathname, variant, fields) {
+async function submitWithoutJs(pathname, variant, fields, extraCookie = '') {
   const html = await (await get(pathname, `elchi_variant=${variant}`)).text();
   const form = /<form id="lead-form"[\s\S]*?<\/form>/.exec(html)?.[0];
   assert.ok(form, 'sahifada lead-form yo‘q');
@@ -160,7 +160,8 @@ async function submitWithoutJs(pathname, variant, fields) {
     data.append(name.replaceAll('&amp;', '&'), value.replaceAll('&quot;', '"').replaceAll('&amp;', '&'));
   }
   for (const [name, value] of Object.entries(fields)) data.append(name, value);
-  return fetch(`${base}${pathname.split('?')[0]}`, { method: 'POST', redirect: 'manual', body: data, headers: { cookie: `elchi_variant=${variant}`, origin: base, referer: `${base}${pathname}` } });
+  const cookie = [`elchi_variant=${variant}`, extraCookie].filter(Boolean).join('; ');
+  return fetch(`${base}${pathname.split('?')[0]}`, { method: 'POST', redirect: 'manual', body: data, headers: { cookie, origin: base, referer: `${base}${pathname}` } });
 }
 
 check('S1: forma sahifaning o‘zida, yetkazish tanlovi, jami ikkala holati; S3: forma keyingi qadamda', async () => {
@@ -313,6 +314,36 @@ check('SF-03 TC2: har variant statik keshdan; query string keshni buzmaydi; S1 k
   assert.equal(shownVariant(await forged.text()), 's1');
   const health = await fetch(`${base}/healthz`, { headers: { 'x-elchi-variant': 's1' } });
   assert.deepEqual(await health.json(), { status: 'ok', service: 'landing' });
+});
+
+// ─── SF-08: qurilma belgisi ─────────────────────────────────────────────────────
+const deviceCookie = (response) => response.headers.getSetCookie().find((value) => value.startsWith('elchi_did='));
+
+check('SF-08 TC1/TC2: yangi brauzer → elchi_did (1 yil, HttpOnly, SameSite=Lax); qayta kirish → o‘sha belgi, Set-Cookie yo‘q, statik kesh', async () => {
+  const first = await get(`/${CODE}`);
+  const cookie = deviceCookie(first);
+  assert.ok(cookie, 'elchi_did cookie yozilmadi');
+  assert.match(cookie, /^elchi_did=[A-Za-z0-9_-]{22}; /);
+  assert.match(cookie, /Max-Age=31536000/);
+  assert.match(cookie, /Path=\//);
+  assert.match(cookie, /HttpOnly/i);
+  assert.match(cookie, /SameSite=lax/i);
+  assert.equal(first.headers.get('cache-control'), 'private, no-store, max-age=0');
+  const device = cookie.split(';')[0];
+  const again = await get(`/${CODE}`, `elchi_variant=s1; ${device}`);
+  assert.equal(again.status, 200);
+  assert.deepEqual(again.headers.getSetCookie(), []);
+  assert.match(again.headers.get('x-nextjs-cache') ?? '', /^(HIT|STALE)$/, 'sahifa statik keshdan');
+  // Ikki yangi brauzer — ikki xil belgi.
+  assert.notEqual(deviceCookie(await get(`/${CODE}`)).split(';')[0], device);
+});
+
+check('SF-08 JS siz: belgi bilan ham, buzuq belgi bilan ham forma yuboriladi → 303 «Rahmat» (buzuq qiymat backendga ketmaydi)', async () => {
+  for (const cookie of ['elchi_did=Qm9vZ2xlLWJlbGdpXzEy', 'elchi_did=buzuq.belgi']) {
+    const response = await submitWithoutJs(`/${CODE}`, 's1', { ism: 'Aziza', telefon: '90 123 45 67', rozilik: '1', ...ADDRESS }, cookie);
+    assert.equal(response.status, 303, cookie);
+    assert.equal(response.headers.get('location'), `/${CODE}/rahmat`, cookie);
+  }
 });
 
 // ─── SF-07: huquqiy va tizim sahifalari ──────────────────────────────────────────
