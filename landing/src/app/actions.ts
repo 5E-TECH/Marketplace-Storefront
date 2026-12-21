@@ -4,6 +4,7 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { regionOfDistrict } from "@/lib/address";
 import { BackendError, createLead, getRegionTree, type LeadResult } from "@/lib/backend";
+import { DEVICE_COOKIE } from "@/lib/device";
 import { encodeLeadCookie, LEAD_COOKIE, LEAD_COOKIE_MAX_AGE } from "@/lib/lead-cookie";
 import { buildLead, errorsFromBackend, readForm, validate, type FormState } from "@/lib/lead-form";
 import { landingUrl } from "@/lib/routing";
@@ -34,9 +35,11 @@ export async function submitLead(previous: FormState, form: FormData): Promise<F
   }
   if (!regionSoato || (parsed.values.regionSoato && parsed.values.regionSoato !== regionSoato)) return state("error");
 
+  // SF-08: qurilma belgisi — HttpOnly cookie’dan (middleware sahifa ochilganda yozgan; JS siz ham keladi).
+  const store = await cookies();
   let result: LeadResult;
   try {
-    result = await createLead(buildLead({ ...parsed, code: parsed.code }, regionSoato), {
+    result = await createLead(buildLead({ ...parsed, code: parsed.code }, regionSoato, store.get(DEVICE_COOKIE)?.value), {
       forwardedFor: incoming.get("x-forwarded-for"),
       userAgent: incoming.get("user-agent"),
     });
@@ -53,7 +56,6 @@ export async function submitLead(previous: FormState, form: FormData): Promise<F
   // Sahifa yo‘q yoki ariza qabul qilmaydi (sotuvchi sahifasi to‘xtatilgan) — sahifaning o‘zi holatni ko‘rsatadi (TC8).
   if (result.kind !== "created") redirect(landingUrl(parsed.code));
 
-  const store = await cookies();
   store.set(LEAD_COOKIE, encodeLeadCookie({
     code: parsed.code,
     leadId: result.leadId,

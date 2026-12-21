@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { env } from "@/config/env";
 import { ApiError, apiResponse } from "@/lib/api";
+import { deviceIdFromCookieHeader, withDeviceId } from "@/lib/device-id";
 
 /**
  * - `x-requested-with` — CSRF: backend cookie'li POST/PATCH/DELETE ni shusiz rad etadi; proksi uni o'zi qo'shmaydi.
@@ -12,6 +13,12 @@ import { ApiError, apiResponse } from "@/lib/api";
 const FORWARDED_HEADERS = ["authorization", "cookie", "accept-language", "x-session-id", "idempotency-key", "content-type", "x-requested-with", "x-forwarded-for", "x-forwarded-proto", "user-agent"] as const;
 
 const PROXY_PREFIX = "/api/backend";
+
+/**
+ * SF-08: mehmon buyurtmasiga (BE-34 `POST /storefront/orders`) qurilma belgisi qo‘shiladi — HttpOnly `elchi_did`
+ * cookie’sidan (`src/middleware.ts` yozadi). Brauzer skripti belgini ko‘rmaydi va yubormaydi.
+ */
+const DEVICE_ID_PATHS: ReadonlySet<string> = new Set(["/storefront/orders"]);
 
 /**
  * Backend cookie'si (masalan `Domain=api.elchimarket.uz; Path=/api/v1/auth`)
@@ -43,7 +50,8 @@ export async function proxyBackend(request: NextRequest, path: string): Promise<
     if (value) headers.set(name, value);
   });
   try {
-    const body = request.method === "GET" || request.method === "HEAD" ? undefined : await request.text();
+    let body = request.method === "GET" || request.method === "HEAD" ? undefined : await request.text();
+    if (body && request.method === "POST" && DEVICE_ID_PATHS.has(path)) body = withDeviceId(body, deviceIdFromCookieHeader(request.headers.get("cookie")));
     const upstream = await apiResponse(path, { method: request.method, headers, body: body || undefined, params: Object.fromEntries(request.nextUrl.searchParams), server: true });
     const responseHeaders = new Headers({ "Content-Type": upstream.headers.get("content-type") ?? "application/json", "Cache-Control": "private, no-store" });
     const prefix = upstreamPathPrefix();

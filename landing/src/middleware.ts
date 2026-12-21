@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { createDeviceId, cryptoRandomBytes, DEVICE_COOKIE, deviceCookieOptions, readDeviceId, type RandomBytes } from "@/lib/device";
 import { readMaintenance } from "@/lib/maintenance";
 import { classifyPath, LANDING_CACHE_CONTROL, LEGAL_CACHE_CONTROL, LEGAL_PATHS, MAINTENANCE_PATH, NOT_FOUND_PATH, VARIANT_HEADER } from "@/lib/routing";
 import { cryptoRandomByte, resolveVariant, VARIANT_COOKIE, variantCookieOptions, type RandomByte } from "@/lib/variant";
@@ -10,7 +11,7 @@ const internalUrl = (request: NextRequest, pathname: string) => {
   return url;
 };
 
-export function handle(request: NextRequest, random: RandomByte = cryptoRandomByte, env: Record<string, string | undefined> = process.env): NextResponse {
+export function handle(request: NextRequest, random: RandomByte = cryptoRandomByte, env: Record<string, string | undefined> = process.env, randomBytes: RandomBytes = cryptoRandomBytes): NextResponse {
   const route = classifyPath(request.nextUrl.pathname);
 
   // Variant sarlavhasini faqat shu middleware qo‘yadi: mijoz yuborgani har doim olib tashlanadi.
@@ -37,7 +38,12 @@ export function handle(request: NextRequest, random: RandomByte = cryptoRandomBy
   headers.set(VARIANT_HEADER, variant);
   const response = NextResponse.next({ request: { headers } });
   response.headers.set("Cache-Control", LANDING_CACHE_CONTROL);
-  if (assigned) response.cookies.set(VARIANT_COOKIE, variant, variantCookieOptions(request.nextUrl.protocol === "https:" || request.headers.get("x-forwarded-proto") === "https"));
+  const secure = request.nextUrl.protocol === "https:" || request.headers.get("x-forwarded-proto") === "https";
+  if (assigned) response.cookies.set(VARIANT_COOKIE, variant, variantCookieOptions(secure));
+  // SF-08: qurilma belgisi faqat yo‘q yoki buzuq bo‘lsa yoziladi — qayta kirishda o‘sha belgi, Set-Cookie yo‘q (TC2).
+  // Faqat sotuvchi sahifasi yo‘llarida: javob umumiy keshga tushmaydi (LANDING_CACHE_CONTROL). Huquqiy sahifalar
+  // CDN da keshlanadi — Set-Cookie bilan bitta belgi ko‘p brauzerga tarqalardi. Forma shu sahifadan yuboriladi.
+  if (!readDeviceId(request.cookies.get(DEVICE_COOKIE)?.value)) response.cookies.set(DEVICE_COOKIE, createDeviceId(randomBytes), deviceCookieOptions(secure));
   return response;
 }
 

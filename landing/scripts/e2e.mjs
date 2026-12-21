@@ -30,6 +30,13 @@ async function scenario(variant) {
   await page.goto(`${server.base}/${CODE}?sub1=abc&utm_source=fb`);
   assert.equal(await page.locator('.lp').getAttribute('data-variant'), variant);
   assert.deepEqual(await leadEvents(page), { meta: [], tiktok: [] }, 'mahsulot sahifasida Lead yo‘q');
+  // SF-08: birinchi kirishda qurilma belgisi — HttpOnly (sahifa skriptlari ko‘rmaydi), 1 yil.
+  const device = (await context.cookies()).find((cookie) => cookie.name === 'elchi_did');
+  assert.match(device?.value ?? '', /^[A-Za-z0-9_-]{22}$/, 'elchi_did cookie yo‘q');
+  assert.equal(device.httpOnly, true);
+  assert.equal(device.sameSite, 'Lax');
+  assert.ok(device.expires * 1000 - Date.now() > 364 * 24 * 3600 * 1000, 'muddat 1 yil');
+  assert.doesNotMatch(await page.evaluate(() => document.cookie), /elchi_did/);
 
   if (variant === 's3') {
     await page.locator('#s3-order button[type=submit]').click();
@@ -56,6 +63,7 @@ async function scenario(variant) {
   await page.getByText('Rahmat, Aziza!').waitFor();
   await page.waitForFunction(() => (window.fbq?.queue ?? []).some((call) => call[1] === 'PageView'));
   assert.deepEqual(await leadEvents(page), { meta: [], tiktok: [] }, 'qayta yuklanganda Lead yuborilmaydi');
+  assert.equal((await context.cookies()).find((cookie) => cookie.name === 'elchi_did')?.value, device.value, 'SF-08 TC2: o‘sha belgi');
   await context.close();
   return events.meta[0];
 }
