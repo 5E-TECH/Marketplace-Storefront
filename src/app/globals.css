@@ -1588,6 +1588,190 @@ body:has(.cart-undo) { padding-bottom: 84px; }
   .kv--card dt { font-size: 15px; line-height: inherit; }
 }
 
+/* ── Mijoz kabineti: kirish, «Buyurtmalarim», buyurtma, profil ────────────────
+ * Kabinet taxtalari hali chizilmagan: «rahmat», savat va huquqiy sahifalar uslubi, faqat yuqoridagi tokenlar.
+ * Sarlavhadagi «Buyurtmalarim» — sf-karkas (2-bosqich): kompyuterda matn, planshetda belgi, telefonda menyu ichida. */
+.site-header__orders { display: none; }
+@media (min-width: 768px) {
+  .site-header__orders { display: flex; align-items: center; justify-content: center; flex: none; width: 44px; height: 44px; font-weight: 500; text-decoration: none; }
+  .site-header__orders span { display: none; }
+  .site-header__orders .icon { width: 22px; height: 22px; }
+  .site-header__orders[aria-current="page"] { box-shadow: inset 0 -2px 0 var(--matn); }
+}
+@media (min-width: 1024px) {
+  .site-header__orders { width: auto; padding: 0 4px; }
+  .site-header__orders .icon { display: none; }
+  .site-header__orders span { display: inline; }
+}
+
+.cabinet-page { font-size: 15px; line-height: 22px; }
+.cabinet { padding-top: 16px; padding-bottom: 28px; }
+.cabinet-crumbs { flex-wrap: wrap; min-height: 28px; margin-bottom: 4px; }
+.cabinet-crumbs .crumbs__current { display: inline; min-width: 0; overflow-wrap: anywhere; }
+.cabinet-head { display: flex; flex-direction: column; gap: 12px; }
+.cabinet-head__row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.cabinet-head__title { min-width: 0; }
+.cabinet-head h1 { font-size: 24px; line-height: 30px; font-weight: 700; overflow-wrap: anywhere; }
+.cabinet-head__phone { margin-top: 4px; color: var(--matn-2); }
+.cabinet-head__phone b { font-weight: 500; color: var(--matn); }
+.cabinet-head__logout { flex: none; }
+.cabinet-head__logout .btn { min-height: 44px; margin-right: -12px; padding: 0 12px; text-decoration: underline; text-underline-offset: 3px; }
+.cabinet-nav { display: flex; gap: 8px; }
+.cabinet-nav .chip[aria-current="page"] { border: 1.5px solid var(--matn); background: var(--tanlov); font-weight: 700; }
+.cabinet-section { margin-top: 24px; }
+.cabinet-section > h2 { font-size: 18px; line-height: 24px; font-weight: 700; }
+.cabinet .state-panel { min-height: 0; margin-top: 16px; }
+.cabinet-state { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+.cabinet-pages { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 24px; }
+.cabinet-pages .btn { min-height: 44px; padding: 0 14px; }
+.cabinet-pages__info { color: var(--matn-2); white-space: nowrap; }
+
+/* «Buyurtmalarim» kartalari: savat qatori kabi chiziq bilan ajratilgan, holat chipi o‘ngda. */
+.order-list { margin-top: 8px; border-bottom: 1px solid var(--chiziq); }
+.order-card { display: flex; flex-direction: column; gap: 4px; padding: 16px 0; border-top: 1px solid var(--chiziq); }
+.order-card__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.order-card__title { min-width: 0; font-size: 17px; line-height: 24px; font-weight: 700; overflow-wrap: anywhere; }
+.order-card__title a { text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 3px; }
+.order-card__title a:hover { text-decoration-color: currentColor; }
+.order-card__top .chip-status { flex: none; }
+.order-card__date, .order-card__track { color: var(--matn-2); }
+.order-card__track b { font-weight: 500; color: var(--matn); }
+.order-card__items { overflow-wrap: anywhere; }
+.order-card__sum { font-weight: 700; }
+.order-card__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 8px; }
+.order-card__more { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; font-weight: 500; }
+.order-card__repeat { min-height: 44px; padding: 0 16px; }
+.chip-status--neytral { background: var(--zamin); color: var(--matn); }
+
+/* Holatlar chizig‘i: bajarilgan — 4 px to‘q, hozirgi — 6 px va «· hozir», keyingi — 4 px kulrang. */
+.order-steps { margin-top: 12px; }
+/* Telefonda — ustma-ust (5 ustunda so‘zlar bo‘linib ketadi), 768 px dan — bir qatorda. */
+.order-steps__list { display: flex; flex-direction: column; gap: 8px; }
+.order-steps__step { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 14px; line-height: 20px; color: var(--matn-2); }
+.order-steps__step::before { content: ""; flex: none; width: 24px; height: 4px; border-radius: 2px; background: var(--chiziq); }
+.order-steps__step.is-done { font-weight: 500; color: var(--matn); }
+.order-steps__step.is-done::before { background: var(--matn); }
+.order-steps__step.is-current { font-weight: 700; color: var(--matn); }
+.order-steps__step.is-current::before { height: 6px; border-radius: 3px; background: var(--matn); }
+.order-steps__now { font-weight: 500; }
+.order-steps__end { margin-top: 10px; }
+
+/* Buyurtma tafsiloti. */
+.order-detail { display: flex; flex-direction: column; gap: 16px; margin-top: 16px; }
+.order-detail__main, .order-detail__side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.order-detail__box { padding: 16px; border: 1px solid var(--chiziq); border-radius: var(--radius); }
+.order-detail__box h2 { font-size: 18px; line-height: 24px; font-weight: 700; }
+.order-detail__box > * + * { margin-top: 8px; }
+.order-detail__status { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.order-detail__status .chip-status { align-self: center; }
+.order-detail__muted { color: var(--matn-2); }
+.order-detail__text { padding: 12px; border-radius: var(--radius); background: var(--zamin); }
+.order-detail__box > .order-steps { margin-top: 12px; }
+.order-detail__actions { display: flex; flex-direction: column; gap: 12px; }
+.order-items li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--chiziq); }
+.order-items li:last-child { border-bottom: 1px solid var(--chiziq); }
+.order-items__name { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.order-items__name span { font-size: 14px; line-height: 20px; color: var(--matn-2); }
+.order-items b { flex: none; font-weight: 500; white-space: nowrap; }
+.order-parcels { display: flex; flex-direction: column; gap: 8px; }
+.order-parcels li { display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; }
+.order-parcels b { font-weight: 700; }
+.order-parcels a { display: inline-flex; align-items: center; min-height: 44px; margin: -6px 0; font-weight: 500; }
+.order-parcels__note { color: var(--matn-2); }
+
+/* Kirish: bitta ustun, savat sarlavhasi o‘lchamlari. */
+.login { max-width: 480px; padding-top: 20px; padding-bottom: 32px; }
+.login h1 { font-size: 24px; line-height: 30px; font-weight: 700; }
+.login__lead { margin-top: 8px; color: var(--matn-2); overflow-wrap: anywhere; }
+.login__reason { margin-bottom: 16px; padding: 12px; border: 1.5px solid var(--etibor); border-radius: var(--radius); background: var(--etibor-fon); font-weight: 500; }
+.login__form { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+.login__submit { min-height: 52px; font-size: 17px; line-height: 24px; }
+.login__submit[aria-busy="true"] { opacity: .7; }
+.login__code input { font-size: 20px; line-height: 28px; font-weight: 700; letter-spacing: .3em; font-variant-numeric: tabular-nums; }
+.login__code input::placeholder { color: var(--chiziq); }
+.login__back { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin: -4px 0 8px -4px; padding: 0 4px; border: 0; background: none; font-weight: 500; }
+.login__notice { display: flex; gap: 8px; margin-top: 12px; padding: 12px; border-radius: var(--radius); background: var(--joyida-fon); color: var(--joyida); font-weight: 500; }
+.login__notice .icon { flex: none; margin-top: 1px; }
+.login__secondary { margin-top: 12px; }
+.login__secondary span { font-weight: 500; color: var(--matn-2); }
+.login__help { margin-top: 16px; border-top: 1px solid var(--chiziq); }
+.login__help summary { display: flex; align-items: center; gap: 8px; min-height: 48px; font-weight: 500; cursor: pointer; list-style: none; }
+.login__help summary::-webkit-details-marker { display: none; }
+.login__help ul { display: flex; flex-direction: column; gap: 6px; padding-left: 20px; list-style: disc; color: var(--matn-2); }
+.login__blocked { margin-top: 0; }
+.login__blocked h1 { font-size: 18px; line-height: 24px; }
+
+/* «Qayta buyurtma» oynasi. */
+.modal--repeat { width: min(480px, 100%); }
+.repeat__items li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--chiziq); }
+.repeat__items li:last-child { border-bottom: 1px solid var(--chiziq); }
+.repeat__items span { min-width: 0; overflow-wrap: anywhere; }
+.repeat__items b { flex: none; font-weight: 500; white-space: nowrap; }
+.repeat__note { display: flex; gap: 8px; margin-top: 12px; padding: 12px; border-radius: var(--radius); background: var(--zamin); }
+.repeat__note .icon { flex: none; margin-top: 1px; }
+.repeat__contact { display: flex; flex-direction: column; gap: 12px; min-width: 0; margin: 12px 0 0; padding: 0; border: 0; }
+.repeat__contact legend { margin-bottom: 4px; padding: 0; font-weight: 700; }
+.repeat__modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.repeat__consent { margin-top: 12px; }
+.repeat__alert { margin-top: 12px; }
+.repeat__cart-note { margin-top: 12px; font-size: 14px; line-height: 20px; color: var(--matn-2); }
+.repeat__result { margin-top: 0; }
+.repeat__result-title { font-size: 20px; line-height: 26px; font-weight: 700; color: var(--joyida); }
+.repeat__view { margin-top: 4px; }
+
+/* Profil va obunalar. */
+.profile { display: flex; flex-direction: column; gap: 16px; margin-top: 16px; }
+.profile__list div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--chiziq); }
+.profile__list dt { color: var(--matn-2); }
+.profile__list dd { min-width: 0; font-weight: 500; text-align: right; overflow-wrap: anywhere; }
+.profile__addresses li { display: flex; flex-direction: column; padding: 10px 0; border-top: 1px solid var(--chiziq); overflow-wrap: anywhere; }
+.consent__switch { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 8px 0; }
+label.consent__switch { cursor: pointer; }
+.consent__text { display: flex; flex-direction: column; min-width: 0; }
+.consent__text b { font-weight: 700; }
+.consent__text span { font-size: 14px; line-height: 20px; color: var(--matn-2); }
+.consent__switch input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
+.consent__switch input:checked + .switch { background: var(--matn); }
+.consent__switch input:checked + .switch i { transform: translateX(18px); }
+.consent__switch input:focus-visible + .switch { outline: 2px solid var(--matn); outline-offset: 2px; }
+.consent__switch input:disabled + .switch { opacity: .55; }
+.consent__state { font-weight: 500; }
+.consent__state--note { padding: 12px; border-radius: var(--radius); background: var(--zamin); font-weight: 400; }
+.consent__error { display: flex; gap: 8px; color: var(--xato); }
+.consent__error .icon { flex: none; margin-top: 1px; }
+
+/* Yuklanish. */
+.cabinet-loading { margin-top: 16px; }
+.cabinet-loading__card { display: flex; flex-direction: column; gap: 8px; padding: 16px 0; border-top: 1px solid var(--chiziq); }
+.cabinet-loading__card i { display: block; width: 60%; height: 18px; border-radius: 6px; background: var(--zamin); }
+.cabinet-loading__card i + i { width: 85%; }
+.cabinet-loading__card i:last-child { width: 40%; }
+.cabinet-loading .spinner { animation: spin 1s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .cabinet-loading .spinner { animation: none; } }
+
+@media (min-width: 768px) {
+  .cabinet-page { font-size: 16px; line-height: 24px; }
+  .cabinet { padding-top: 24px; padding-bottom: 36px; }
+  .cabinet-head h1 { font-size: 28px; line-height: 36px; }
+  .order-steps__list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+  .order-steps__step { flex-direction: column; align-items: stretch; gap: 6px; }
+  .order-steps__step::before { width: auto; }
+  .order-steps__step.is-current::before { margin: -1px 0; }
+  .order-detail__box { padding: 20px; }
+  .login { padding-top: 32px; padding-bottom: 48px; }
+  .login h1 { font-size: 28px; line-height: 36px; }
+  .profile { max-width: 640px; }
+}
+@media (min-width: 1024px) {
+  .cabinet { padding-top: 32px; padding-bottom: 44px; }
+  .cabinet-section > h2 { font-size: 20px; line-height: 28px; }
+  .order-list, .cabinet-section > .order-detail__muted, .cabinet-pages { max-width: 880px; }
+  .order-detail { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 32px 56px; align-items: start; }
+  .order-detail__side { position: sticky; top: 24px; }
+  .order-detail__box { padding: 24px; }
+  .order-detail__box h2 { font-size: 20px; line-height: 28px; }
+}
+
 /* Chop etish: faqat hujjat matni. */
 @media print {
   .cookie-banner, .site-header, .legal__crumbs, .legal__actions, .toc-side, .toc-fold, .site-footer, .cart-bar, .legal__anchors, .legal-cookie { display: none !important; }

@@ -24,6 +24,9 @@ export const formatDateTime = (value: string): string => {
   return `${pad(local.getUTCDate())}.${pad(local.getUTCMonth() + 1)}.${local.getUTCFullYear()}, ${pad(local.getUTCHours())}:${pad(local.getUTCMinutes())}`;
 };
 
+/** Faqat sana, Toshkent bo‘yicha: vaqt belgisi (buyurtma vaqti) kun almashish chegarasida ham to‘g‘ri kunni beradi. */
+export const formatLocalDate = (value: string): string => formatDateTime(value).split(",")[0];
+
 const months = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"];
 
 export const formatLongDate = (value: string): string => {

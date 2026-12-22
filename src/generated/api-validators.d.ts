@@ -9,3 +9,7 @@ export declare const validateStorefrontBannerDto: (value: unknown) => value is c
 export declare const validateSiteOrderCreatedDto: (value: unknown) => value is components["schemas"]["SiteOrderCreatedDto"];
 export declare const validateSiteOrderConfirmedDto: (value: unknown) => value is components["schemas"]["SiteOrderConfirmedDto"];
 export declare const validateLeadRegionGroupDto: (value: unknown) => value is components["schemas"]["LeadRegionGroupDto"];
+export declare const validateOtpSendResultDto: (value: unknown) => value is components["schemas"]["OtpSendResultDto"];
+export declare const validateCustomerOrdersPageDto: (value: unknown) => value is components["schemas"]["CustomerOrdersPageDto"];
+export declare const validateCustomerOrderDto: (value: unknown) => value is components["schemas"]["CustomerOrderDto"];
+export declare const validateCustomerOrderRepeatedDto: (value: unknown) => value is components["schemas"]["CustomerOrderRepeatedDto"];

@@ -42,6 +42,8 @@ Katalog, mahsulot sahifasi va mehmon savati backend API (BE-34) bilan ishlaydi. 
 
 Savat kirishsiz: sayt `x-session-id` kalitini o‘zi yaratib, shu qurilmada saqlaydi; hamma tovar bitta posilkada. Do‘kon, kirish, profil, sevimlilar, checkout, buyurtma tarixi, qaytarish va sharhlar SF-04 da olib tashlangan: `/dokon/*` katalogga `301` bilan o‘tadi, qolgan eski yo‘llar `404`. Mehmon buyurtmasi (ism, telefon, manzil) SF-05 da qo‘shiladi.
 
+Mijoz kabineti (SF-13, BE-107): `/kirish` (telefon va SMS kod), `/buyurtmalarim` (shu telefondagi arizalar va buyurtmalar), `/buyurtmalarim/{id}` (holat, narx, trek, «Qayta buyurtma»), `/profil` (telefon, reklama SMS roziligi). Token brauzer skriptiga berilmaydi: kodni tekshiradigan route handler uni HttpOnly `elchi_mijoz` cookie’ga yozadi (≤ 1 soat), proksi va server sahifalari `Authorization: Bearer` qo‘yadi. Backendda hali yo‘q yo‘llar: [docs/api-taklif/sf-13-mijoz-kabineti.md](docs/api-taklif/sf-13-mijoz-kabineti.md).
+
 Qurilma belgisi (SF-08, LID-5): sahifa birinchi ochilganda middleware `elchi_did` HttpOnly cookie’sini yozadi (1 yil, SameSite=Lax, HTTPS da Secure; faqat cookie yo‘q yoki buzuq bo‘lsa). Mehmon buyurtmasi proksisi (`/api/backend/storefront/orders`) uni `deviceId` qilib qo‘shadi — backend bir qurilmadan ko‘p arizani tekshiruvga yuboradi (BE-53). Cookie yozilgan birinchi javob `Cache-Control: private` — umumiy keshga tushmaydi.
 
 Obuna formasi, ijtimoiy tarmoq havolalari, manzillar boshqaruvi va marketingdagi reyting/yetkazish da’volari to‘liq biznes integratsiyasini kutmoqda. Statik kategoriya ID’lari backend kategoriyalari bilan moslashtirilishi kerak.

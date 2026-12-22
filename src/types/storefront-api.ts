@@ -10,3 +10,12 @@ export type StorefrontBannerDto = components["schemas"]["StorefrontBannerDto"];
 export type SiteOrderDto = components["schemas"]["SiteOrderDto"];
 export type SiteOrderCreatedDto = components["schemas"]["SiteOrderCreatedDto"];
 export type LeadRegionGroupDto = components["schemas"]["LeadRegionGroupDto"];
+
+// SF-13: mijoz kabineti (BE-107).
+export type OtpSendResultDto = components["schemas"]["OtpSendResultDto"];
+export type CustomerOrdersPageDto = components["schemas"]["CustomerOrdersPageDto"];
+export type CustomerOrderDto = components["schemas"]["CustomerOrderDto"];
+export type CustomerOrderStatus = CustomerOrderDto["status"];
+export type CustomerOrderRepeatedDto = components["schemas"]["CustomerOrderRepeatedDto"];
+export type RepeatCustomerOrderDto = components["schemas"]["RepeatCustomerOrderDto"];
+export type CustomerRepeatContactDto = components["schemas"]["CustomerRepeatContactDto"];

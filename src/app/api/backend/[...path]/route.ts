@@ -16,6 +16,12 @@ const routes: [RegExp, string[]][] = [
   // SF-05: savatdan mehmon buyurtmasi va SMS havola orqali tasdiqlash.
   [/^\/storefront\/orders$/, ["POST"]],
   [/^\/storefront\/orders\/confirm$/, ["POST"]],
+  // SF-13: mijoz kabineti (BE-107) — kirish kodi va «Qayta buyurtma»; token proksida HttpOnly cookie’dan qo‘yiladi.
+  // Kodni tekshirish — alohida route (`customer/auth/verify`): token brauzerga berilmaydi. Ro‘yxat va buyurtma — SSR.
+  [/^\/customer\/auth\/otp$/, ["POST"]],
+  [/^\/customer\/orders\/[^/]+\/repeat$/, ["POST"]],
+  // [taklif] Reklama SMS roziligini kabinetdan o‘zgartirish — backendda hali yo‘q (404), sahifa buni tushuntiradi.
+  [/^\/customer\/marketing-consent$/, ["PUT"]],
 ];
 async function handle(request: NextRequest, context: Context) {
   const segments = (await context.params).path;
@@ -26,4 +32,4 @@ async function handle(request: NextRequest, context: Context) {
   if (!match[1].includes(request.method)) return NextResponse.json({ message: "Usul qo‘llab-quvvatlanmaydi" }, { status: 405, headers: { Allow: match[1].join(", ") } });
   return proxyBackend(request, path);
 }
-export { handle as GET, handle as POST, handle as PATCH, handle as DELETE };
+export { handle as GET, handle as POST, handle as PUT, handle as PATCH, handle as DELETE };

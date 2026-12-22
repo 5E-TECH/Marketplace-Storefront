@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { env } from "@/config/env";
 import { ApiError, apiResponse } from "@/lib/api";
+import { clearCustomerCookie, customerTokenFromCookieHeader, isSecureRequest, withoutCustomerCookie } from "@/lib/customer-session";
 import { deviceIdFromCookieHeader, withDeviceId } from "@/lib/device-id";
 
 /**
@@ -19,6 +20,17 @@ const PROXY_PREFIX = "/api/backend";
  * cookie’sidan (`src/middleware.ts` yozadi). Brauzer skripti belgini ko‘rmaydi va yubormaydi.
  */
 const DEVICE_ID_PATHS: ReadonlySet<string> = new Set(["/storefront/orders"]);
+/** SF-13: «Qayta buyurtma» ham sayt buyurtmasi (BE-34 qoidalari) — qurilma belgisi shu yerga ham qo‘shiladi. */
+const DEVICE_ID_PATTERNS = [/^\/customer\/orders\/[^/]+\/repeat$/];
+const needsDeviceId = (path: string) => DEVICE_ID_PATHS.has(path) || DEVICE_ID_PATTERNS.some((pattern) => pattern.test(path));
+
+/**
+ * SF-13 (BE-107): mijoz kabineti yo‘llari — token faqat `Authorization: Bearer` da. Proksi uni HttpOnly `elchi_mijoz`
+ * cookie’sidan qo‘yadi; brauzer yuborgan `Authorization` va cookie’lar bu yo‘llarda backendga ketmaydi. Kirish kodi
+ * yo‘llari (`/customer/auth/*`) tokensiz. Backend 401 bersa cookie o‘chiriladi — sahifa kirishga qaytaradi.
+ */
+const CUSTOMER_PATH = /^\/customer\/(?!auth\/)/;
+export const isCustomerPath = (path: string) => CUSTOMER_PATH.test(path);
 
 /**
  * Backend cookie'si (masalan `Domain=api.elchimarket.uz; Path=/api/v1/auth`)
@@ -49,13 +61,25 @@ export async function proxyBackend(request: NextRequest, path: string): Promise<
     const value = request.headers.get(name);
     if (value) headers.set(name, value);
   });
+  const cookieHeader = request.headers.get("cookie");
+  const customer = isCustomerPath(path);
+  // Mijoz tokeni backendga cookie ichida ketmaydi: kabinet yo‘lida — faqat sarlavhada, boshqa yo‘llarda — umuman.
+  const forwardedCookie = withoutCustomerCookie(cookieHeader);
+  if (customer) {
+    headers.delete("authorization");
+    headers.delete("cookie");
+    const token = customerTokenFromCookieHeader(cookieHeader);
+    if (token) headers.set("authorization", `Bearer ${token}`);
+  } else if (forwardedCookie) headers.set("cookie", forwardedCookie);
+  else headers.delete("cookie");
   try {
     let body = request.method === "GET" || request.method === "HEAD" ? undefined : await request.text();
-    if (body && request.method === "POST" && DEVICE_ID_PATHS.has(path)) body = withDeviceId(body, deviceIdFromCookieHeader(request.headers.get("cookie")));
+    if (body && request.method === "POST" && needsDeviceId(path)) body = withDeviceId(body, deviceIdFromCookieHeader(cookieHeader));
     const upstream = await apiResponse(path, { method: request.method, headers, body: body || undefined, params: Object.fromEntries(request.nextUrl.searchParams), server: true });
     const responseHeaders = new Headers({ "Content-Type": upstream.headers.get("content-type") ?? "application/json", "Cache-Control": "private, no-store" });
     const prefix = upstreamPathPrefix();
     upstream.headers.getSetCookie().forEach((cookie) => responseHeaders.append("Set-Cookie", rewriteSetCookie(cookie, prefix)));
+    if (customer && upstream.status === 401) responseHeaders.append("Set-Cookie", clearCustomerCookie(isSecureRequest(request.url, request.headers.get("x-forwarded-proto"))));
     return new Response(upstream.body, { status: upstream.status, headers: responseHeaders });
   } catch (error) {
     const status = error instanceof ApiError && error.kind === "configuration" ? 503 : error instanceof ApiError && error.kind === "timeout" ? 504 : 502;

@@ -30,7 +30,7 @@ type Props = { categories: CatalogCategory[]; open: boolean; onToggle: () => voi
  * - kompyuter: ochiladigan panel 760 — ro‘yxat 280 (qator 48) va tanlangan bo‘lim rasmi bilan «Ko‘rish»;
  * - planshet: o‘ngdan 400 px panel, parda #101828 56 %; telefon: to‘liq ekranli varaq. Ikkalasida guruhlar
  *   Katalog / Xaridorlarga / Hujjatlar va Aloqa (telefon EQ-05 bo‘lsa). Esc va «Menyuni yopish» yopadi, fokus ichida.
- *   «Yetkazish va to‘lov» asosiy saytda sahifasi yo‘q, «Buyurtmalarim» — 2-bosqich (SAYT-3): chiqmaydi.
+ *   «Yetkazish va to‘lov» asosiy saytda sahifasi yo‘q; «Buyurtmalarim» (2-bosqich) — «Xaridorlarga» oxirida.
  */
 export function CatalogMenu({ categories, open, onToggle, onClose, cartCount, currentPath }: Props) {
   const desktop = useDesktop();
@@ -141,6 +141,7 @@ function CatalogSheet({ categories, currentPath, onClose, cartCount, trigger }: 
       <nav aria-label="Xaridorlarga">
         {row("/cart", "Savat", cartCount > 0 ? <b className="count-badge">{cartCount > 99 ? "99+" : cartCount}</b> : null)}
         {row("/qaytarish", "Qaytarish tartibi")}
+        {row("/buyurtmalarim", "Buyurtmalarim")}
       </nav>
       <h3>Hujjatlar</h3>
       <nav aria-label="Hujjatlar">{LEGAL_LINKS.filter((link) => link.href !== "/qaytarish").map((link) => row(link.href, link.label))}</nav>

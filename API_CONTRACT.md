@@ -46,10 +46,24 @@ Eski `/api/cart`, `/api/cart/items`, `/api/cart/items/:id` route’lari moslik u
 
 `POST /storefront/orders` tanasidagi `deviceId` (BE-53, `^[A-Za-z0-9_-]{8,64}$`) brauzerdan kelmaydi: proksi uni HttpOnly `elchi_did` cookie’sidan qo‘shadi (`src/lib/backend-proxy.ts`), brauzer yuborgan qiymat olib tashlanadi. Cookie yo‘q yoki formatga mos emas — maydon yuborilmaydi (backend noto‘g‘ri formatga `400` beradi). Cookie’ni `src/middleware.ts` yozadi.
 
+## Mijoz kabineti (SF-13, BE-107)
+
+| Endpoint | Qayerda | Yo‘l |
+|---|---|---|
+| `POST /customer/auth/otp` | `/kirish`: kod olish, qayta yuborish | proksi |
+| `POST /customer/auth/verify` | `/kirish`: kodni tekshirish | `src/app/api/backend/customer/auth/verify/route.ts` |
+| `GET /customer/orders?page&limit` | `/buyurtmalarim` | SSR |
+| `GET /customer/orders/{id}` | `/buyurtmalarim/{id}` | SSR |
+| `POST /customer/orders/{id}/repeat` | «Qayta buyurtma» | proksi (+ `deviceId`) |
+
+Token (`accessToken`, 1 soat, yangilashsiz) brauzerga berilmaydi: verify route’i uni `elchi_mijoz` cookie’ga yozadi (HttpOnly, SameSite=Lax, HTTPS da Secure, Max-Age token muddatidan 30 s kam) va javobda faqat `expiresIn` qoldiradi. Proksi `/customer/*` (kirishdan tashqari) so‘rovlariga cookie’dan `Authorization: Bearer` qo‘yadi, bu cookie boshqa yo‘llarga ketmaydi; backend `401` bersa cookie o‘chiriladi. SSR sahifa `401` olsa `/api/kabinet/chiqish?sabab=muddat` cookie’ni o‘chirib kirishga qaytaradi; «Chiqish» — `POST /api/kabinet/chiqish`.
+
+[taklif] (backendda yo‘q, `contract/pending-endpoints.json`): `GET /customer/profile`, `GET/PUT /customer/marketing-consent`, buyurtmadagi `history` — [docs/api-taklif/sf-13-mijoz-kabineti.md](docs/api-taklif/sf-13-mijoz-kabineti.md). Sahifa 404 da soxta ma’lumot ko‘rsatmaydi.
+
 ## Olib tashlangan yo‘llar
 
 - `/dokon/*` → `301` `/katalog` (`next.config.ts`).
-- `/login`, `/register`, `/forgot-password`, `/profile/*`, `/orders/*`, `/favorites`, `/checkout/*` — `404` (sf-sayt-404 sahifasi, `noindex`).
+- `/login`, `/register`, `/forgot-password`, `/profile/*`, `/orders/*`, `/favorites`, `/checkout/*` — `404` (sf-sayt-404 sahifasi, `noindex`). Mijoz kabineti endi `/kirish`, `/buyurtmalarim`, `/profil` da (SF-13).
 - Mehmon buyurtmasi (ism, telefon, manzil → `POST /storefront/orders`) SF-05 da qo‘shiladi.
 
 ## Tekshirish
