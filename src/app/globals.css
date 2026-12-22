@@ -1645,13 +1645,14 @@ body:has(.cart-undo) { padding-bottom: 84px; }
 
 /* Holatlar chizig‘i: bajarilgan — 4 px to‘q, hozirgi — 6 px va «· hozir», keyingi — 4 px kulrang. */
 .order-steps { margin-top: 12px; }
-.order-steps__list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
-.order-steps__step { display: flex; flex-direction: column; gap: 6px; min-width: 0; font-size: 13px; line-height: 18px; color: var(--matn-2); overflow-wrap: anywhere; }
-.order-steps__step::before { content: ""; display: block; height: 4px; border-radius: 2px; background: var(--chiziq); }
+/* Telefonda — ustma-ust (5 ustunda so‘zlar bo‘linib ketadi), 768 px dan — bir qatorda. */
+.order-steps__list { display: flex; flex-direction: column; gap: 8px; }
+.order-steps__step { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 14px; line-height: 20px; color: var(--matn-2); }
+.order-steps__step::before { content: ""; flex: none; width: 24px; height: 4px; border-radius: 2px; background: var(--chiziq); }
 .order-steps__step.is-done { font-weight: 500; color: var(--matn); }
 .order-steps__step.is-done::before { background: var(--matn); }
 .order-steps__step.is-current { font-weight: 700; color: var(--matn); }
-.order-steps__step.is-current::before { height: 6px; margin-top: -1px; margin-bottom: -1px; border-radius: 3px; background: var(--matn); }
+.order-steps__step.is-current::before { height: 6px; border-radius: 3px; background: var(--matn); }
 .order-steps__now { font-weight: 500; }
 .order-steps__end { margin-top: 10px; }
 
@@ -1752,7 +1753,10 @@ label.consent__switch { cursor: pointer; }
   .cabinet-page { font-size: 16px; line-height: 24px; }
   .cabinet { padding-top: 24px; padding-bottom: 36px; }
   .cabinet-head h1 { font-size: 28px; line-height: 36px; }
-  .order-steps__step { font-size: 14px; line-height: 20px; }
+  .order-steps__list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+  .order-steps__step { flex-direction: column; align-items: stretch; gap: 6px; }
+  .order-steps__step::before { width: auto; }
+  .order-steps__step.is-current::before { margin: -1px 0; }
   .order-detail__box { padding: 20px; }
   .login { padding-top: 32px; padding-bottom: 48px; }
   .login h1 { font-size: 28px; line-height: 36px; }
