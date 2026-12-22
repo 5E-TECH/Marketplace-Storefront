@@ -1,6 +1,9 @@
 {
-  "$comment": "Backend sxemasida HALI YO‘Q, sayt [taklif] sifatida chaqiradigan endpointlar. Taklif qilingan shakl: docs/api-taklif/sf-05-sayt.md. contract:check ularni xato emas, ogohlantirish deb ko‘rsatadi; backend qo‘shgach — shu ro‘yxatdan o‘chiring (skript eslatadi).",
+  "$comment": "Backend sxemasida HALI YO‘Q, sayt [taklif] sifatida chaqiradigan endpointlar. Taklif qilingan shakl: docs/api-taklif/sf-05-sayt.md va sf-13-mijoz-kabineti.md. contract:check ularni xato emas, ogohlantirish deb ko‘rsatadi; backend qo‘shgach — shu ro‘yxatdan o‘chiring (skript eslatadi).",
   "endpoints": [
-    {"operation": "POST /api/v1/storefront/products/{}/notify", "card": "BE-34 taklif (60-qaror)", "note": "«Qaytganda xabar bering»: telefon va rozilik, tovar sotuvga qaytganda bitta SMS (sf-sayt-mahsulot mah-2). Saytda tugma o‘chiq (NOTIFY_ON_RETURN_ENABLED = false, QA 2026-12-16) — backend qo‘shib, ega qaror qilgach yoqiladi"}
+    {"operation": "POST /api/v1/storefront/products/{}/notify", "card": "BE-34 taklif (60-qaror)", "note": "«Qaytganda xabar bering»: telefon va rozilik, tovar sotuvga qaytganda bitta SMS (sf-sayt-mahsulot mah-2). Saytda tugma o‘chiq (NOTIFY_ON_RETURN_ENABLED = false, QA 2026-12-16) — backend qo‘shib, ega qaror qilgach yoqiladi"},
+    {"operation": "GET /api/v1/customer/profile", "card": "SF-13 taklif (BE-107 davomi)", "note": "Kabinet profili: ism va manzillar (oxirgi buyurtmalardan). Shakl: docs/api-taklif/sf-13-mijoz-kabineti.md. 404 da sahifa faqat telefonni ko‘rsatadi"},
+    {"operation": "GET /api/v1/customer/marketing-consent", "card": "SF-13 taklif (BE-108 davomi)", "note": "Reklama SMS roziligi holati (kabinet). BE-108 da RPC bor, gateway yo‘li yo‘q. 404 da kalit o‘rniga obunadan chiqish havolasi haqida izoh"},
+    {"operation": "PUT /api/v1/customer/marketing-consent", "card": "SF-13 taklif (BE-108 davomi)", "note": "Reklama SMS roziligini kabinetdan yoqish/o‘chirish (lead.marketing-consent.set, source CABINET). Proksi ruxsat ro‘yxatida bor"}
   ]
 }

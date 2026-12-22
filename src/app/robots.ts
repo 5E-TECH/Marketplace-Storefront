@@ -6,7 +6,8 @@ export default function robots(): MetadataRoute.Robots {
   if (process.env.ALLOW_INDEXING === "false") return { rules: { userAgent: "*", disallow: "/" } };
   return {
     // Olib tashlangan kabinet yo'llari (/profile, /orders…) endi 404 — qidiruv tizimi ularni o'qib, indeksdan chiqaradi (SF-04).
-    rules: { userAgent: "*", allow: "/", disallow: ["/api/", "/api-test", "/healthz", "/cart"] },
+    // Mijoz kabineti (kirish, buyurtmalar, profil) — shaxsiy, faqat kod bilan; sahifalarda noindex ham bor.
+    rules: { userAgent: "*", allow: "/", disallow: ["/api/", "/api-test", "/healthz", "/cart", "/kirish", "/buyurtmalarim", "/profil"] },
     sitemap: absoluteUrl("/sitemap.xml"),
     host: siteUrl(),
   };

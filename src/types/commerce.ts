@@ -53,7 +53,8 @@ export type CartParcel = {
 };
 /** `parcel` — backend savat javobida posilka hisobi bo‘lmasa (bo‘sh savat, katalog javob bermadi) `null`. */
 export type Cart = { items: CartItem[]; totalAmount: number; totalQuantity: number; parcel: CartParcel | null };
-export type AddCartInput = { product: Product; quantity: number };
+/** Savatga faqat tovar `id` si yuboriladi (SF-13 «Qayta buyurtma» to‘liq mahsulotsiz qo‘shadi). */
+export type AddCartInput = { product: Pick<Product, "id">; quantity: number };
 export type ProductSort = "createdAt:asc" | "createdAt:desc" | "price:asc" | "price:desc" | "name:asc" | "name:desc";
 export type ProductQuery = { search?: string; categoryId?: ID; minPrice?: number; maxPrice?: number; inStock?: boolean; sort?: ProductSort; page?: number; limit?: number };
 export type Paginated<T> = { data: T[]; total: number; page: number; limit: number };
