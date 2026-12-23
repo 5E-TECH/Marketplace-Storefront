@@ -56,10 +56,17 @@ const shownVariant = (html) => /data-page="landing" data-variant="(s1|s3)"/.exec
 const checks = [];
 const check = (name, fn) => checks.push({ name, fn });
 
-check('/healthz → 200, backendsiz', async () => {
+/** SF-09: `/healthz` versiyasi — image qurilgan commit (`SMOKE_VERSION` berilsa, aynan shu); `next start` da — `dev`. */
+const expectedVersion = process.env.SMOKE_VERSION || (process.env.SMOKE_URL ? undefined : 'dev');
+
+check('/healthz → 200, backendsiz; versiya bilan, keshlanmaydi (SF-09)', async () => {
   const response = await get('/healthz');
   assert.equal(response.status, 200);
-  assert.deepEqual(await response.json(), { status: 'ok', service: 'landing' });
+  assert.equal(response.headers.get('cache-control'), 'no-store');
+  const { version, ...rest } = await response.json();
+  assert.deepEqual(rest, { status: 'ok', service: 'landing' });
+  assert.ok(typeof version === 'string' && version.length > 0, 'version yo‘q');
+  if (expectedVersion) assert.equal(version, expectedVersion);
 });
 
 check('TC4: cookie yo‘q → variant tanlandi, 30 kunlik HttpOnly cookie, sahifa o‘sha variantda, noindex', async () => {
@@ -313,7 +320,7 @@ check('SF-03 TC2: har variant statik keshdan; query string keshni buzmaydi; S1 k
   const forged = await fetch(`${base}/${CODE}`, { headers: { cookie: 'elchi_variant=s1', 'x-elchi-variant': 's3' } });
   assert.equal(shownVariant(await forged.text()), 's1');
   const health = await fetch(`${base}/healthz`, { headers: { 'x-elchi-variant': 's1' } });
-  assert.deepEqual(await health.json(), { status: 'ok', service: 'landing' });
+  assert.equal((await health.json()).status, 'ok');
 });
 
 // ─── SF-08: qurilma belgisi ─────────────────────────────────────────────────────

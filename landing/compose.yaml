@@ -1,6 +1,6 @@
 # Lokal ishga tushirish (SF-01 TC1): `cd landing && docker compose up landing` → http://localhost:3003/k7Qm2x
 # Sukut — mock backend. Lokal backend bilan: `MOCK_API=false API_BASE_URL=http://host.docker.internal:3000/api/v1 docker compose up landing`.
-# Prod uchun konteyner `marketplace_edge` tarmog‘iga ulanadi — domen (EQ-05) aniq bo‘lgach, alohida PR da.
+# Prod — `compose.prod.yaml` (SF-09): `marketplace_edge` tarmog‘i, shop.elchimarket.uz, deploy `deploy/deploy.sh` orqali.
 services:
   landing:
     build:

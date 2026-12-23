@@ -31,10 +31,10 @@ jobs:
         run: docker build --build-arg API_BASE_URL=http://api.example.com/api/v1 --build-arg NEXT_PUBLIC_SITE_URL=https://shop.example.com -t marketplace-storefront:ci .
 
   # SF-01: sotuvchi sahifasi (landing/) alohida ilova, alohida tekshiruv va alohida image.
-  # Deploy hali yoq: domen EQ-05 da aniqlanadi, deploy-production faqat storefront uchun.
+  # Prod deploy — pastdagi deploy-landing (SF-09), domen shop.elchimarket.uz (EQ-05).
   landing:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: landing
@@ -58,11 +58,18 @@ jobs:
           npm run test:lighthouse
 
       # TC1: konteyner quriladi, ishga tushadi va sahifa ochiladi.
+      # SF-09: APP_VERSION image’ga yoziladi va /healthz da qaytadi (smoke aynan shu versiyani kutadi).
       - name: Docker image va konteyner smoke
         run: |
-          docker build -t elchi-landing:ci .
+          docker build --build-arg APP_VERSION="ci-${GITHUB_SHA::12}" -t elchi-landing:ci .
           docker run -d --name landing-ci -e MOCK_API=true -p 3003:3003 elchi-landing:ci
-          SMOKE_URL=http://localhost:3003 node scripts/smoke.mjs || { docker logs landing-ci; exit 1; }
+          SMOKE_URL=http://localhost:3003 SMOKE_VERSION="ci-${GITHUB_SHA::12}" node scripts/smoke.mjs || { docker logs landing-ci; exit 1; }
+
+      # SF-09 TC3: prod deploy va orqaga qaytish skriptlari (deploy/deploy.sh, deploy/rollback.sh) haqiqiy
+      # docker bilan: deploy A → deploy B → orqaga qaytish → /healthz versiyasi A. Alohida image, compose
+      # loyihasi va tarmoq — prod nomlariga tegmaydi.
+      - name: Deploy va orqaga qaytish sinovi (SF-09)
+        run: bash deploy/selftest.sh
 
   # C2.28 TC2. Secretlar qo'yilmaguncha bu job o'tkazib yuboriladi —
   # aks holda har push'da qizil bo'lib turardi.
@@ -236,4 +243,126 @@ jobs:
             sleep 6
           done
           echo "::error::Storefront tashqaridan javob bermadi. Konteyner ko'tarilgan, lekin tunnel yo'lida muammo bor."
+          exit 1
+
+  # SF-09: sotuvchi sahifasi (landing/, shop.elchimarket.uz) — main ga har merge bilan avtomatik deploy.
+  # Storefront deploy'idan KEYIN ishlaydi (serverda ikki Next build bir vaqtda yurmasin), lekin unga
+  # bog'liq emas: storefront deploy'i yiqilsa ham landing chiqadi. Image serverda quriladi (storefront
+  # kabi), oldingi image `marketplace-landing:rollback-previous` tegida qoladi, yangi versiya javob
+  # bermasa skript o'zi orqaga qaytaradi. Qo'lda qaytarish: `bash deploy/rollback.sh` (serverda).
+  # Birinchi deploy, Cloudflare hostname va serverdagi papka — BE-40 (DEPLOY.md «Sotuvchi sahifasi»).
+  deploy-landing:
+    name: Deploy landing
+    needs: [check, landing, deploy-production]
+    if: >-
+      ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+      && needs.check.result == 'success' && needs.landing.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    env:
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+      DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+      DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+      DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+      # Actions o'zgaruvchilari (Variables, sir emas): Settings → Secrets and variables → Actions → Variables.
+      LANDING_PUBLIC_URL: ${{ vars.LANDING_PUBLIC_URL }}
+      LANDING_API_BASE_URL: ${{ vars.LANDING_API_BASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # deploy-production dagi kabi: yetishmayotgan qiymat AYNAN nomi bilan aytiladi va job QIZIL bo'ladi.
+      - name: Deploy secretlari va o'zgaruvchilari tekshiruvi
+        run: |
+          missing=''
+          for key in DEPLOY_HOST DEPLOY_USER DEPLOY_SSH_KEY DEPLOY_KNOWN_HOSTS LANDING_PUBLIC_URL LANDING_API_BASE_URL; do
+            eval "value=\${$key:-}"
+            [ -n "$value" ] || missing="$missing $key"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Landing deploy sozlamalari yo'q:$missing"
+            echo "Secretlar storefront deploy bilan umumiy: DEPLOY_HOST DEPLOY_USER DEPLOY_SSH_KEY DEPLOY_KNOWN_HOSTS" >&2
+            echo "O'zgaruvchilar (Settings → Secrets and variables → Actions → Variables):" >&2
+            echo "  LANDING_PUBLIC_URL = https://shop.elchimarket.uz" >&2
+            echo "  LANDING_API_BASE_URL = http://api-gateway:3000/api/v1" >&2
+            exit 1
+          fi
+          # Qiymatlar .env.deploy va curl ga boradi — faqat oddiy URL qabul qilinadi.
+          [[ "$LANDING_PUBLIC_URL" =~ ^https://[A-Za-z0-9.-]+/?$ ]] || {
+            echo "::error::LANDING_PUBLIC_URL noto'g'ri: https://<domen> kutiladi, masalan https://shop.elchimarket.uz"
+            exit 1
+          }
+          [[ "$LANDING_API_BASE_URL" =~ ^https?://[A-Za-z0-9.:-]+(/[A-Za-z0-9._/-]*)?$ ]] || {
+            echo "::error::LANDING_API_BASE_URL noto'g'ri: masalan http://api-gateway:3000/api/v1"
+            exit 1
+          }
+
+      - name: SSH konfiguratsiyasini tayyorlash
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s' "$DEPLOY_SSH_KEY" | base64 --decode > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+          ssh-keygen -y -f ~/.ssh/deploy_key >/dev/null 2>&1 || {
+            echo "::error::DEPLOY_SSH_KEY buzuq — base64 emas yoki nusxalashda qator uzilishi tushgan"
+            exit 1
+          }
+
+      - name: SSH ulanishini tekshirish
+        run: |
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes \
+              -o BatchMode=yes -o ConnectTimeout=15 \
+              "$DEPLOY_USER@$DEPLOY_HOST" 'echo "SSH ulanishi OK: $(whoami)@$(hostname)"' || {
+            echo "::error::Serverga SSH ulanib bo'lmadi (deploy-production dagi sabablar bilan bir xil)"
+            exit 1
+          }
+
+      # CI egasi bo'lgan qiymatlar: backend manzili va versiya (commit). Serverdagi .env.production ga
+      # (MAINTENANCE va h.k.) CI tegmaydi.
+      - name: Deploy sozlamalari (.env.deploy)
+        run: |
+          printf 'API_BASE_URL=%s\nAPP_VERSION=%s\n' "$LANDING_API_BASE_URL" "${GITHUB_SHA::12}" > landing/.env.deploy
+          cat landing/.env.deploy
+
+      - name: Fayllarni serverga yuborish
+        run: |
+          # DIQQAT: `\` bilan davom etadigan buyruq ichiga izoh yozmang (deploy-production dagi sabab).
+          # `.env.production*` serverda turadi — `--delete` uni o'chirmasin.
+          rsync -az --delete \
+            --exclude '.env.production*' \
+            --exclude 'node_modules/' \
+            --exclude '.next/' \
+            --exclude 'test-results/' \
+            -e "ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes \
+                 -o ServerAliveInterval=30 -o ServerAliveCountMax=20" \
+            ./landing/ "$DEPLOY_USER@$DEPLOY_HOST:/home/deploy/marketplace-landing/"
+
+      # Teglash, build, faqat landing'ni qayta ko'tarish, /healthz va versiya, xato bo'lsa avtomatik
+      # orqaga qaytish — hammasi skriptda (landing/deploy/deploy.sh): CI va qo'lda deploy bir xil yo'ldan.
+      # Keepalive shart: Next.js build uzoq davom etadi va shu paytda SSH ulanishi jim turadi.
+      - name: Konteynerni yangilash
+        run: |
+          ssh -i ~/.ssh/deploy_key \
+            -o StrictHostKeyChecking=yes \
+            -o ServerAliveInterval=30 -o ServerAliveCountMax=20 \
+            "$DEPLOY_USER@$DEPLOY_HOST" 'bash /home/deploy/marketplace-landing/deploy/deploy.sh'
+
+      # Konteyner ichidagi tekshiruv faqat konteyner tirikligini bildiradi. Tashqaridan (Cloudflare →
+      # tunnel → landing) AYNAN yangi versiya javob berayotganini tekshiramiz — TC1.
+      - name: Tashqaridan tekshirish
+        run: |
+          want="${GITHUB_SHA::12}"
+          url="${LANDING_PUBLIC_URL%/}/healthz"
+          body="$RUNNER_TEMP/landing-healthz.json"
+          for attempt in $(seq 1 10); do
+            code=$(curl -s -o "$body" -w '%{http_code}' --max-time 10 "$url" || true)
+            if [ "$code" = "200" ] && grep -q "\"version\":\"$want\"" "$body"; then
+              echo "Landing tashqaridan sog'lom: $url → 200, versiya $want"
+              exit 0
+            fi
+            echo "Kutilmoqda... ($attempt/10, oxirgi javob: $code $(head -c 200 "$body" 2>/dev/null || true))"
+            sleep 6
+          done
+          echo "::error::Landing tashqaridan javob bermadi yoki eski versiya. Konteyner ko'tarilgan — Cloudflare hostname va tunnel yo'lini tekshiring (DEPLOY.md «Sotuvchi sahifasi»)."
           exit 1

@@ -1,0 +1,49 @@
+# Sotuvchi sahifasi production stack’i (SF-09). Serverda: /home/deploy/marketplace-landing
+#
+# CI `deploy-landing` job’i `landing/` papkasini shu yerga yuboradi va `bash deploy/deploy.sh` ni chaqiradi.
+# Qo‘lda ham faqat shu skriptlar orqali: `deploy/deploy.sh`, orqaga qaytish — `deploy/rollback.sh`.
+#
+# Ikki env fayl:
+#   .env.deploy     — CI har deployda yozadi: API_BASE_URL (CI o‘zgaruvchisi LANDING_API_BASE_URL) va APP_VERSION.
+#                     Compose buyruqlari shu bilan: `docker compose --env-file .env.deploy -f compose.prod.yaml ...`
+#   .env.production — serverda turadi, CI unga tegmaydi: ish paytidagi sozlamalar (MAINTENANCE, API_TIMEOUT_MS).
+#
+# Tashqi port ochilmaydi: Cloudflare Tunnel `shop.elchimarket.uz` → `http://landing:3003`. Backend stack’i yaratgan
+# `marketplace_edge` tarmog‘ida cloudflared ham, api-gateway ham bor (storefront kabi).
+name: marketplace-landing
+
+services:
+  landing:
+    build:
+      context: .
+      args:
+        APP_VERSION: ${APP_VERSION:?APP_VERSION kerak (.env.deploy)}
+        # Ega qarori (2026-12-22): aloqa telefoni hozircha bo‘sh — telefon bloki chiqmaydi.
+        NEXT_PUBLIC_SUPPORT_PHONE: ${NEXT_PUBLIC_SUPPORT_PHONE:-}
+    # LANDING_IMAGE faqat CI sinovi uchun (deploy/selftest.sh) — prodda sukutdagi nom.
+    image: ${LANDING_IMAGE:-marketplace-landing}:latest
+    restart: unless-stopped
+    env_file: .env.production
+    environment:
+      # `environment` env_file’dan ustun: prodda mock hech qachon yoqilmaydi.
+      NODE_ENV: production
+      PORT: 3003
+      HOSTNAME: 0.0.0.0
+      MOCK_API: "false"
+      API_BASE_URL: ${API_BASE_URL:?API_BASE_URL kerak (.env.deploy)}
+    # Backend stack’idagi kabi (BE-73): log aylantiriladi, disk to‘lmaydi.
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"
+    networks:
+      edge:
+        aliases:
+          - landing
+
+networks:
+  # Backend stack’i yaratadi, bu yerda faqat ulanamiz. LANDING_EDGE_NETWORK — faqat CI sinovi uchun.
+  edge:
+    name: ${LANDING_EDGE_NETWORK:-marketplace_edge}
+    external: true
