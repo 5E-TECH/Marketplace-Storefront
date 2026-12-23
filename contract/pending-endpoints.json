@@ -1,9 +1,12 @@
 {
-  "$comment": "Backend sxemasida HALI YO‘Q, sayt [taklif] sifatida chaqiradigan endpointlar. Taklif qilingan shakl: docs/api-taklif/sf-05-sayt.md va sf-13-mijoz-kabineti.md. contract:check ularni xato emas, ogohlantirish deb ko‘rsatadi; backend qo‘shgach — shu ro‘yxatdan o‘chiring (skript eslatadi).",
+  "$comment": "Backend sxemasida HALI YO‘Q, sayt [taklif] sifatida chaqiradigan endpointlar. Taklif qilingan shakl: docs/api-taklif/sf-05-sayt.md, sf-13-mijoz-kabineti.md va sf-14-takroriy-taklif-obuna.md. contract:check ularni xato emas, ogohlantirish deb ko‘rsatadi; backend qo‘shgach — shu ro‘yxatdan o‘chiring (skript eslatadi).",
   "endpoints": [
     {"operation": "POST /api/v1/storefront/products/{}/notify", "card": "BE-34 taklif (60-qaror)", "note": "«Qaytganda xabar bering»: telefon va rozilik, tovar sotuvga qaytganda bitta SMS (sf-sayt-mahsulot mah-2). Saytda tugma o‘chiq (NOTIFY_ON_RETURN_ENABLED = false, QA 2026-12-16) — backend qo‘shib, ega qaror qilgach yoqiladi"},
     {"operation": "GET /api/v1/customer/profile", "card": "SF-13 taklif (BE-107 davomi)", "note": "Kabinet profili: ism va manzillar (oxirgi buyurtmalardan). Shakl: docs/api-taklif/sf-13-mijoz-kabineti.md. 404 da sahifa faqat telefonni ko‘rsatadi"},
     {"operation": "GET /api/v1/customer/marketing-consent", "card": "SF-13 taklif (BE-108 davomi)", "note": "Reklama SMS roziligi holati (kabinet). BE-108 da RPC bor, gateway yo‘li yo‘q. 404 da kalit o‘rniga obunadan chiqish havolasi haqida izoh"},
-    {"operation": "PUT /api/v1/customer/marketing-consent", "card": "SF-13 taklif (BE-108 davomi)", "note": "Reklama SMS roziligini kabinetdan yoqish/o‘chirish (lead.marketing-consent.set, source CABINET). Proksi ruxsat ro‘yxatida bor"}
+    {"operation": "PUT /api/v1/customer/marketing-consent", "card": "SF-13 taklif (BE-108 davomi)", "note": "Reklama SMS roziligini kabinetdan yoqish/o‘chirish (lead.marketing-consent.set, source CABINET). Proksi ruxsat ro‘yxatida bor"},
+    {"operation": "GET /api/v1/storefront/repeat-offers/{}", "card": "SF-14 taklif (BE-109)", "note": "Shaxsiy takroriy xarid taklifi (SMS/Telegram havolasi): holat, muddat, saytdagi va taklif narxi, yetkazish, jami, avvalgi manzil (viloyat, tuman). Shakl: docs/api-taklif/sf-14-takroriy-taklif-obuna.md. 404 «Cannot GET» da sahifa narx ko‘rsatmaydi"},
+    {"operation": "POST /api/v1/storefront/repeat-offers/{}/order", "card": "SF-14 taklif (BE-109)", "note": "Taklif bo‘yicha bir bosishda buyurtma: 1 ta, avvalgi manzilga, CALL; lid manbai REPEAT («takroriy»); 409 OFFER_EXPIRED / OFFER_SOLD_OUT / OFFER_ALREADY_ORDERED. Proksi deviceId qo‘shadi"},
+    {"operation": "POST /api/v1/marketing-consent/subscribe", "card": "SF-14 taklif (BE-108 davomi)", "note": "Saytdan obuna (telefon + rozilik matni versiyasi, source SITE). Saytda yo‘l o‘chiq (SUBSCRIBE_ENABLED = false) — backend qo‘shib, tasdiq usulini ega hal qilgach yoqiladi"}
   ]
 }

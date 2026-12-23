@@ -11,7 +11,9 @@ import { ChevronRightIcon } from "./icons";
  * Savat paneli o‘z sahifasi bor joylarda chiqmaydi: savat, rasmiylashtirish va mahsulot (o‘z xarid paneli bor); huquqiy
  * sahifalarda ham yo‘q (sf-sayt-oferta, -maxfiylik, -qaytarish — savatda tovar bo‘lsa ham).
  */
-const HIDDEN = (pathname: string) => pathname === "/cart" || pathname.startsWith("/buyurtma") || pathname.startsWith("/product/") || LEGAL_LINKS.some((link) => link.href === pathname);
+const HIDDEN = (pathname: string) => pathname === "/cart" || pathname.startsWith("/buyurtma") || pathname.startsWith("/product/") || LEGAL_LINKS.some((link) => link.href === pathname)
+  // SF-14: SMS havolasi sahifalari — o‘z tugmasi bor (taklif) yoki xaridga aloqasi yo‘q (obunadan chiqish).
+  || pathname.startsWith("/taklif/") || pathname.startsWith("/obunadan-chiqish/");
 
 /**
  * Pastki savat paneli (S2-bosh, S2-katalog): «Savatda N ta · + yetkazish», jami tovar summasi va «Buyurtma ›».

@@ -22,6 +22,12 @@ const routes: [RegExp, string[]][] = [
   [/^\/customer\/orders\/[^/]+\/repeat$/, ["POST"]],
   // [taklif] Reklama SMS roziligini kabinetdan o‘zgartirish — backendda hali yo‘q (404), sahifa buni tushuntiradi.
   [/^\/customer\/marketing-consent$/, ["PUT"]],
+  // SF-14 (BE-108): SMS dagi «obunadan chiqish» havolasi — mijoz tugmani bosganda (holat — SSR da, `GET`).
+  [/^\/marketing-consent\/unsubscribe\/[^/]+$/, ["POST"]],
+  // [taklif] Saytdan obuna (backendda hali yo‘q; saytda yo‘l o‘chiq — `SUBSCRIBE_ENABLED`).
+  [/^\/marketing-consent\/subscribe$/, ["POST"]],
+  // [taklif] Shaxsiy takroriy taklif bo‘yicha bir bosishda buyurtma (BE-109 hali yo‘q — 404; sahifa buni ko‘rsatadi).
+  [/^\/storefront\/repeat-offers\/[^/]+\/order$/, ["POST"]],
 ];
 async function handle(request: NextRequest, context: Context) {
   const segments = (await context.params).path;

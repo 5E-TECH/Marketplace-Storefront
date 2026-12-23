@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { HOURS, supportPhone } from "@/lib/site";
 import { AloqaLink } from "./aloqa-link";
 import { FooterLegalLinks } from "./footer-links";
@@ -5,7 +6,8 @@ import { FooterLegalLinks } from "./footer-links";
 const DIALOG_ID = "aloqa";
 
 /**
- * S2 pastki qismi, hozirgi holati (sf-karkas, M2): «Ommaviy oferta», «Maxfiylik», «Qaytarish tartibi», «Aloqa».
+ * S2 pastki qismi, hozirgi holati (sf-karkas, M2): «Ommaviy oferta», «Maxfiylik», «Qaytarish tartibi», «Takliflarga obuna»
+ * (SF-14), «Aloqa».
  * Huquqiy shaxs nomi va STIR (EQ-10) chiqmaydi — bo‘sh joy qoldirilmaydi (SF-07 qarori). «Aloqa» oynasi (soat,
  * telefon, «Yopish») faqat telefon (EQ-05) sozlanganda; bo‘lmasa havola ham yo‘q.
  */
@@ -15,6 +17,8 @@ export function Footer() {
     <div className="wrap">
       <nav className="site-footer__links" aria-label="Hujjatlar">
         <FooterLegalLinks/>
+        {/* SF-14: takliflarga obuna (sf-obuna №312) — sayt bo‘ylab kirish joyi. */}
+        <Link href="/obuna">Takliflarga obuna</Link>
         {phone && <AloqaLink target={DIALOG_ID}/>}
       </nav>
     </div>

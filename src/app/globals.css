@@ -1772,6 +1772,87 @@ label.consent__switch { cursor: pointer; }
   .order-detail__box h2 { font-size: 20px; line-height: 28px; }
 }
 
+/* ── SF-14: reklama roziligi, obuna, obunadan chiqish, shaxsiy taklif ──────────────────────────────────
+ * Taxtalar (sf-takroriy-taklif, sf-obuna, sf-obunadan-chiqish) chizilmagan: «rahmat» va SMS havola sahifasi
+ * (sf-sayt-sorov-qabul), mahsulot xarid bloki va savat hisobi uslubida. Obuna kartasi — rahmat-9/10 (holat-matnlari):
+ * 16 px ichki, 1 px chiziq, 8 px oraliq, sarlavha 17/24, izoh 13/18. Formadagi 2-belgi — sf-forma «2-belgi» kadri. */
+.marketing-check { margin-top: 12px; }
+.marketing-check__label > span { min-width: 0; color: var(--matn-2); }
+.marketing-check__hint { display: block; margin-top: 2px; font-size: 13px; line-height: 18px; }
+
+.obuna-card { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; padding: 16px; border: 1px solid var(--chiziq); border-radius: var(--radius); }
+.obuna-card h2 { font-size: 17px; line-height: 24px; font-weight: 700; }
+.obuna-card__small { font-size: 13px; line-height: 18px; color: var(--matn-2); }
+.obuna-card__btn { gap: 8px; min-height: 48px; }
+.obuna-dialog .modal__body { display: flex; flex-direction: column; gap: 12px; }
+.obuna-dialog__box { display: flex; flex-direction: column; gap: 8px; padding: 14px; border: 1px solid var(--chiziq); border-radius: var(--radius); }
+.obuna-dialog__box .btn { gap: 8px; }
+.obuna-dialog__name { font-weight: 700; }
+.obuna-dialog__phone { font-weight: 500; white-space: nowrap; }
+.obuna-dialog__box .marketing-check { margin-top: 0; }
+.obuna-dialog__text { overflow-wrap: anywhere; }
+.obuna-dialog__actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+
+.obuna-page { padding-top: 20px; padding-bottom: 28px; }
+.obuna-page h1 { font-size: 24px; line-height: 30px; font-weight: 700; }
+.obuna-page .obuna-card--page { margin-top: 12px; }
+.obuna__how, .obuna__form { display: flex; flex-direction: column; gap: 8px; margin-top: 20px; }
+.obuna__how h2, .obuna__form h2 { font-size: 18px; line-height: 24px; font-weight: 700; }
+.obuna__how > p:not(.obuna-card__small) { color: var(--matn-2); }
+.obuna__form .marketing-check { margin-top: 4px; }
+.obuna__catalog { min-height: 48px; margin-top: 4px; }
+.obuna__text-link { align-self: flex-start; min-height: 44px; padding: 0 8px; margin-left: -9px; text-decoration: underline; text-underline-offset: 3px; }
+.obuna__done { margin-top: 20px; }
+.obuna__done h2 { font-size: 20px; line-height: 26px; font-weight: 700; color: var(--joyida); }
+
+.unsubscribe-after { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+.unsubscribe-after h2 { margin-top: 8px; font-size: 18px; line-height: 24px; font-weight: 700; }
+.unsubscribe-after > p:not(.unsubscribe-after__note) { color: var(--matn-2); }
+.unsubscribe-after__note { display: flex; gap: 8px; padding: 12px; border-radius: var(--radius); background: var(--zamin); }
+.unsubscribe-after__note .icon { flex: none; margin-top: 1px; }
+
+.offer { display: flex; flex-direction: column; gap: 16px; padding-top: 16px; padding-bottom: 28px; }
+.offer__main, .offer__side { min-width: 0; }
+.offer__eyebrow { font-weight: 500; color: var(--joyida); }
+.offer__main h1 { margin-top: 2px; font-size: 22px; line-height: 28px; font-weight: 700; overflow-wrap: anywhere; }
+.offer__image { margin-top: 12px; border-radius: var(--radius); background: var(--zamin); overflow: hidden; aspect-ratio: 1; }
+.offer__image img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.offer__lead { color: var(--matn-2); }
+.offer__prices { display: flex; flex-direction: column; gap: 4px; margin-top: 12px; }
+.offer__regular, .offer__price { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.offer__regular span, .offer__price span { min-width: 0; color: var(--matn-2); }
+.offer__regular del { color: var(--matn-2); white-space: nowrap; }
+.offer__price b { font-size: 28px; line-height: 34px; font-weight: 700; white-space: nowrap; }
+.offer__saving { margin-top: 4px; }
+.offer__until { margin-top: 8px; font-weight: 500; color: var(--etibor); }
+.offer__totals { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--chiziq); }
+.offer__place { display: flex; flex-direction: column; gap: 4px; margin-top: 16px; padding: 12px; border-radius: var(--radius); background: var(--zamin); overflow-wrap: anywhere; }
+.offer__place-label { font-size: 14px; line-height: 20px; color: var(--matn-2); }
+.offer__consent { margin-top: 16px; }
+.offer__consent a { white-space: nowrap; text-decoration: underline; }
+.offer__alert { margin-top: 12px; }
+.offer__order { margin-top: 12px; }
+.offer__muted { margin-top: 8px; font-size: 14px; line-height: 20px; color: var(--matn-2); }
+.offer__closed { margin-top: 0; }
+.offer__closed-link { min-height: 48px; margin-top: 4px; }
+.offer-done .notice-card { margin-top: 16px; }
+@media (min-width: 768px) {
+  .marketing-check__hint { font-size: 14px; line-height: 20px; }
+  .obuna-card { padding: 20px; }
+  .obuna-page { padding-top: 24px; }
+  .obuna-page > * { max-width: 728px; }
+  .obuna-page h1 { font-size: 28px; line-height: 36px; }
+  .offer { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; align-items: start; padding-top: 24px; }
+  .offer__main h1 { font-size: 24px; line-height: 30px; }
+}
+@media (min-width: 1024px) {
+  .offer { grid-template-columns: minmax(0, 1fr) 440px; column-gap: 56px; padding-top: 32px; padding-bottom: 44px; }
+  .offer__side { position: sticky; top: 24px; }
+  .offer__main h1 { font-size: 28px; line-height: 36px; }
+  .offer__image { max-width: 560px; }
+  .obuna-page { padding-top: 32px; padding-bottom: 44px; }
+}
+
 /* Chop etish: faqat hujjat matni. */
 @media print {
   .cookie-banner, .site-header, .legal__crumbs, .legal__actions, .toc-side, .toc-fold, .site-footer, .cart-bar, .legal__anchors, .legal-cookie { display: none !important; }

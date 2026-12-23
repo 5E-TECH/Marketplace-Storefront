@@ -24,8 +24,10 @@ const CHIPS = 5;
  */
 type Variant = "default" | "catalog" | "search" | "product" | "checkout";
 /** sf-sayt-* taxtalarida sarlavha ostida chiziq bor (savat, qidiruv, huquqiy sahifalar, mijoz kabineti); S2-* da yo‘q. */
-const LINED = new Set(["/cart", "/qidiruv", "/oferta", "/maxfiylik", "/qaytarish", "/kirish", "/profil"]);
-export const headerLined = (pathname: string) => LINED.has(pathname) || pathname.startsWith("/buyurtma");
+const LINED = new Set(["/cart", "/qidiruv", "/oferta", "/maxfiylik", "/qaytarish", "/kirish", "/profil", "/obuna"]);
+/** SF-14: SMS havolasi sahifalari (obunadan chiqish, shaxsiy taklif) — SMS tasdiq havolasi kabi: chiziq bor, chiplar yo‘q. */
+export const isSmsLinkPath = (pathname: string) => pathname.startsWith("/obunadan-chiqish/") || pathname.startsWith("/taklif/");
+export const headerLined = (pathname: string) => LINED.has(pathname) || pathname.startsWith("/buyurtma") || isSmsLinkPath(pathname);
 /** Mijoz kabineti sahifalari: «Buyurtmalarim» joriy sahifa sifatida belgilanadi. */
 export const isCabinetPath = (pathname: string) => pathname === "/kirish" || pathname === "/profil" || pathname === "/buyurtmalarim" || pathname.startsWith("/buyurtmalarim/");
 
@@ -58,7 +60,7 @@ export function Header({ categories }: { categories: CatalogCategory[] }) {
   const count = cart.quantity;
   // mah-3 (sotuvdan olingan tovar): qidiruv bor, kategoriya chiplari yo‘q; SMS tasdiq havolasi sahifasida ham yo‘q (sq-5 … sq-9).
   // `/kirish` sahifasida ham chiplar yo‘q — mijoz kod kiritishdan chalg‘imasin.
-  const chips = !forced && ((variant === "default" && pathname !== "/" && pathname !== "/kirish" && !pathname.startsWith("/buyurtma/tasdiq/")) || variant === "search");
+  const chips = !forced && ((variant === "default" && pathname !== "/" && pathname !== "/kirish" && !pathname.startsWith("/buyurtma/tasdiq/") && !isSmsLinkPath(pathname)) || variant === "search");
   const cabinet = !forced && isCabinetPath(pathname);
   return <header className={`site-header site-header--${variant}${lined}${own}${searchOpen ? " is-search-open" : ""}`}>
     <div className="wrap site-header__bar">

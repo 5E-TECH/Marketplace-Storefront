@@ -4047,3 +4047,176 @@ return false;
 validate27.errors = vErrors;
 return errors === 0;
 }
+
+export const validateMarketingConsentTextDto = validate28;
+const schema37 = {"type":"object","properties":{"version":{"type":"string"},"text":{"type":"string","description":"Formada katakcha yonida ko‘rsatiladigan matn"},"provisional":{"type":"boolean","description":"true — vaqtinchalik matn (yurist matni EQ-29 kelguncha) [taklif]"}},"required":["version","text","provisional"]};
+
+function validate28(data, {instancePath="", parentData, parentDataProperty, rootData=data}={}){
+let vErrors = null;
+let errors = 0;
+if(errors === 0){
+if(data && typeof data == "object" && !Array.isArray(data)){
+let missing0;
+if((((data.version === undefined) && (missing0 = "version")) || ((data.text === undefined) && (missing0 = "text"))) || ((data.provisional === undefined) && (missing0 = "provisional"))){
+validate28.errors = [{instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: missing0},message:"must have required property '"+missing0+"'"}];
+return false;
+}
+else {
+if(data.version !== undefined){
+const _errs1 = errors;
+if(typeof data.version !== "string"){
+validate28.errors = [{instancePath:instancePath+"/version",schemaPath:"#/properties/version/type",keyword:"type",params:{type: "string"},message:"must be string"}];
+return false;
+}
+var valid0 = _errs1 === errors;
+}
+else {
+var valid0 = true;
+}
+if(valid0){
+if(data.text !== undefined){
+const _errs3 = errors;
+if(typeof data.text !== "string"){
+validate28.errors = [{instancePath:instancePath+"/text",schemaPath:"#/properties/text/type",keyword:"type",params:{type: "string"},message:"must be string"}];
+return false;
+}
+var valid0 = _errs3 === errors;
+}
+else {
+var valid0 = true;
+}
+if(valid0){
+if(data.provisional !== undefined){
+const _errs5 = errors;
+if(typeof data.provisional !== "boolean"){
+validate28.errors = [{instancePath:instancePath+"/provisional",schemaPath:"#/properties/provisional/type",keyword:"type",params:{type: "boolean"},message:"must be boolean"}];
+return false;
+}
+var valid0 = _errs5 === errors;
+}
+else {
+var valid0 = true;
+}
+}
+}
+}
+}
+else {
+validate28.errors = [{instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"}];
+return false;
+}
+}
+validate28.errors = vErrors;
+return errors === 0;
+}
+
+export const validateMarketingUnsubscribeInfoDto = validate29;
+const schema38 = {"type":"object","properties":{"phoneMasked":{"type":"string","description":"Niqoblangan raqam — mijoz o‘z raqamini taniydi"},"subscribed":{"type":"boolean","description":"Hozir reklama SMS olishga roziligi bormi"}},"required":["phoneMasked","subscribed"]};
+
+function validate29(data, {instancePath="", parentData, parentDataProperty, rootData=data}={}){
+let vErrors = null;
+let errors = 0;
+if(errors === 0){
+if(data && typeof data == "object" && !Array.isArray(data)){
+let missing0;
+if(((data.phoneMasked === undefined) && (missing0 = "phoneMasked")) || ((data.subscribed === undefined) && (missing0 = "subscribed"))){
+validate29.errors = [{instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: missing0},message:"must have required property '"+missing0+"'"}];
+return false;
+}
+else {
+if(data.phoneMasked !== undefined){
+const _errs1 = errors;
+if(typeof data.phoneMasked !== "string"){
+validate29.errors = [{instancePath:instancePath+"/phoneMasked",schemaPath:"#/properties/phoneMasked/type",keyword:"type",params:{type: "string"},message:"must be string"}];
+return false;
+}
+var valid0 = _errs1 === errors;
+}
+else {
+var valid0 = true;
+}
+if(valid0){
+if(data.subscribed !== undefined){
+const _errs3 = errors;
+if(typeof data.subscribed !== "boolean"){
+validate29.errors = [{instancePath:instancePath+"/subscribed",schemaPath:"#/properties/subscribed/type",keyword:"type",params:{type: "boolean"},message:"must be boolean"}];
+return false;
+}
+var valid0 = _errs3 === errors;
+}
+else {
+var valid0 = true;
+}
+}
+}
+}
+else {
+validate29.errors = [{instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"}];
+return false;
+}
+}
+validate29.errors = vErrors;
+return errors === 0;
+}
+
+export const validateMarketingUnsubscribeResultDto = validate30;
+const schema39 = {"type":"object","properties":{"phoneMasked":{"type":"string","description":"Niqoblangan raqam — mijoz o‘z raqamini taniydi"},"subscribed":{"type":"boolean","description":"Hozir reklama SMS olishga roziligi bormi"},"alreadyUnsubscribed":{"type":"boolean","description":"true — avval chiqqan edi (takror bosish xavfsiz)"}},"required":["phoneMasked","subscribed","alreadyUnsubscribed"]};
+
+function validate30(data, {instancePath="", parentData, parentDataProperty, rootData=data}={}){
+let vErrors = null;
+let errors = 0;
+if(errors === 0){
+if(data && typeof data == "object" && !Array.isArray(data)){
+let missing0;
+if((((data.phoneMasked === undefined) && (missing0 = "phoneMasked")) || ((data.subscribed === undefined) && (missing0 = "subscribed"))) || ((data.alreadyUnsubscribed === undefined) && (missing0 = "alreadyUnsubscribed"))){
+validate30.errors = [{instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: missing0},message:"must have required property '"+missing0+"'"}];
+return false;
+}
+else {
+if(data.phoneMasked !== undefined){
+const _errs1 = errors;
+if(typeof data.phoneMasked !== "string"){
+validate30.errors = [{instancePath:instancePath+"/phoneMasked",schemaPath:"#/properties/phoneMasked/type",keyword:"type",params:{type: "string"},message:"must be string"}];
+return false;
+}
+var valid0 = _errs1 === errors;
+}
+else {
+var valid0 = true;
+}
+if(valid0){
+if(data.subscribed !== undefined){
+const _errs3 = errors;
+if(typeof data.subscribed !== "boolean"){
+validate30.errors = [{instancePath:instancePath+"/subscribed",schemaPath:"#/properties/subscribed/type",keyword:"type",params:{type: "boolean"},message:"must be boolean"}];
+return false;
+}
+var valid0 = _errs3 === errors;
+}
+else {
+var valid0 = true;
+}
+if(valid0){
+if(data.alreadyUnsubscribed !== undefined){
+const _errs5 = errors;
+if(typeof data.alreadyUnsubscribed !== "boolean"){
+validate30.errors = [{instancePath:instancePath+"/alreadyUnsubscribed",schemaPath:"#/properties/alreadyUnsubscribed/type",keyword:"type",params:{type: "boolean"},message:"must be boolean"}];
+return false;
+}
+var valid0 = _errs5 === errors;
+}
+else {
+var valid0 = true;
+}
+}
+}
+}
+}
+else {
+validate30.errors = [{instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"}];
+return false;
+}
+}
+validate30.errors = vErrors;
+return errors === 0;
+}

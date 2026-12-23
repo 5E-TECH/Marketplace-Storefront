@@ -20,6 +20,8 @@ export type LastOrder = {
   delivery: number | null;
   total: number;
   address: string;
+  /** SF-14: formada reklama roziligi belgilangan (BE-108 — rozilik lid bilan birga yozildi). «Rahmat» dagi obuna kartasi. */
+  marketing?: boolean;
 };
 
 export const LAST_ORDER_KEY = "elchi-last-order";
@@ -49,7 +51,8 @@ export function parseLastOrder(raw: string | null): LastOrder | null {
   try {
     const value: unknown = JSON.parse(raw);
     if (!isLastOrder(value)) return null;
-    return { ...value, requested: value.requested === "SMS" ? "SMS" : value.confirmMode };
+    const { marketing, ...order } = value;
+    return { ...order, requested: value.requested === "SMS" ? "SMS" : value.confirmMode, ...(marketing === true ? { marketing } : {}) };
   } catch {
     return null;
   }

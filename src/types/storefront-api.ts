@@ -19,3 +19,8 @@ export type CustomerOrderStatus = CustomerOrderDto["status"];
 export type CustomerOrderRepeatedDto = components["schemas"]["CustomerOrderRepeatedDto"];
 export type RepeatCustomerOrderDto = components["schemas"]["RepeatCustomerOrderDto"];
 export type CustomerRepeatContactDto = components["schemas"]["CustomerRepeatContactDto"];
+
+// SF-14: reklama roziligi va obunadan chiqish (BE-108).
+export type MarketingConsentTextDto = components["schemas"]["MarketingConsentTextDto"];
+export type MarketingUnsubscribeInfoDto = components["schemas"]["MarketingUnsubscribeInfoDto"];
+export type MarketingUnsubscribeResultDto = components["schemas"]["MarketingUnsubscribeResultDto"];

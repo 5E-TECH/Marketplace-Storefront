@@ -13,3 +13,6 @@ export declare const validateOtpSendResultDto: (value: unknown) => value is comp
 export declare const validateCustomerOrdersPageDto: (value: unknown) => value is components["schemas"]["CustomerOrdersPageDto"];
 export declare const validateCustomerOrderDto: (value: unknown) => value is components["schemas"]["CustomerOrderDto"];
 export declare const validateCustomerOrderRepeatedDto: (value: unknown) => value is components["schemas"]["CustomerOrderRepeatedDto"];
+export declare const validateMarketingConsentTextDto: (value: unknown) => value is components["schemas"]["MarketingConsentTextDto"];
+export declare const validateMarketingUnsubscribeInfoDto: (value: unknown) => value is components["schemas"]["MarketingUnsubscribeInfoDto"];
+export declare const validateMarketingUnsubscribeResultDto: (value: unknown) => value is components["schemas"]["MarketingUnsubscribeResultDto"];
