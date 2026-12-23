@@ -39,4 +39,11 @@ EXPOSE 3003
 HEALTHCHECK --interval=15s --timeout=5s --start-period=20s --retries=5 \
   CMD node -e "fetch('http://127.0.0.1:3003/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 
+# SF-09: qaysi commit’dan qurilgani — `/healthz` dagi `version` va image yorlig‘i. Deploy (`deploy/deploy.sh`)
+# yangi versiya chiqqanini, orqaga qaytish (`deploy/rollback.sh`) oldingisi qaytganini shu bilan tekshiradi.
+# Oxirida turadi: versiya har commit’da o‘zgaradi, oldingi qatlamlar keshdan olinadi.
+ARG APP_VERSION=dev
+ENV APP_VERSION=${APP_VERSION}
+LABEL org.opencontainers.image.version=${APP_VERSION}
+
 CMD ["node", "server.js"]

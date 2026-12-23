@@ -98,8 +98,27 @@ Ism «Xato Sinov» — server xatosi, raqam `90 111 11 11` — dublikat.
 - Sahifa va uning statik keshi o‘zgarmaydi, mijozga JS qo‘shilmaydi (SF-03 byudjeti).
 - Do‘kon saytida ham shu belgi (`../src/lib/device-id.ts`): domenlar boshqa bo‘lsa cookie alohida, qoida bir xil.
 
+## Prod deploy (SF-09)
+
+Domen — `shop.elchimarket.uz`. To‘liq yo‘riqnoma, secretlar, server ro‘yxati (BE-40) va monitor — [`../DEPLOY.md`](../DEPLOY.md)
+«Sotuvchi sahifasi» bo‘limi.
+
+| Qism | Fayl |
+|---|---|
+| CI: `main` ga har merge → `deploy-landing` job’i (rsync → serverda `deploy/deploy.sh` → tashqaridan `/healthz` va versiya) | `../.github/workflows/ci.yml` |
+| Prod stack: `marketplace_edge`, `landing:3003`, tashqi port yo‘q, `MOCK_API: "false"` qotirilgan | `compose.prod.yaml` |
+| Deploy: `rollback-previous` tegi → build → faqat landing → `/healthz` 200 va yangi versiya; bo‘lmasa avtomatik orqaga qaytish | `deploy/deploy.sh`, `deploy/lib.sh` |
+| Orqaga qaytish: `bash deploy/rollback.sh` (serverda) — `rollback-previous` → `latest`, build siz | `deploy/rollback.sh` |
+| `/healthz`: `{status, service, version}`, backendsiz, `Cache-Control: no-store`; `version` — Dockerfile `APP_VERSION` (commit), lokalda `dev` | `src/app/healthz/route.ts`, `Dockerfile` |
+| Monitor: backend `scripts/health-monitor.mjs`, `MONITOR_LANDING_URL=https://shop.elchimarket.uz/healthz` (backend `.env.production`) | backend repo |
+
+Sinovlar:
+- `tests/sf09-deploy.test.mjs` — deploy va orqaga qaytish mantiqi soxta `docker` bilan (`npm test` ichida).
+- `deploy/selftest.sh` — xuddi shu oqim haqiqiy docker bilan, faqat CI dagi `landing` job’ida:
+  deploy A → deploy B → orqaga qaytish → `/healthz` versiyasi A.
+- Docker smoke — image `APP_VERSION` bilan quriladi, smoke `/healthz` da aynan shu versiyani kutadi (`SMOKE_VERSION`).
+
 ## Hali yo‘q (keyingi kartalar)
 
 - Manzil maydonlari (viloyat, tuman, ko‘cha/uy) — SF-06. **Haqiqiy backend manzilsiz lidni 400 bilan rad etadi** — SF-02 SF-06 bilan birga ishga tushadi.
 - S3 kompyuterdagi yuqori yopishqoq panel — [taklif] keyinroq; birinchi ekranda tugma bor.
-- Prod deploy (`docker-compose.prod.yml`, `marketplace_edge`, Cloudflare hostname) — domen (EQ-05) aniq bo‘lgach.

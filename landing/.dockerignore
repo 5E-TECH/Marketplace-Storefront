@@ -5,3 +5,6 @@ node_modules
 *.tsbuildinfo
 Dockerfile
 compose.yaml
+# SF-09: prod deploy fayllari image’ga kerak emas (o‘zgarsa build keshi buzilmasin).
+compose.prod.yaml
+deploy
