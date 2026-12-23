@@ -60,6 +60,19 @@ Token (`accessToken`, 1 soat, yangilashsiz) brauzerga berilmaydi: verify route�
 
 [taklif] (backendda yo‘q, `contract/pending-endpoints.json`): `GET /customer/profile`, `GET/PUT /customer/marketing-consent`, buyurtmadagi `history` — [docs/api-taklif/sf-13-mijoz-kabineti.md](docs/api-taklif/sf-13-mijoz-kabineti.md). Sahifa 404 da soxta ma’lumot ko‘rsatmaydi.
 
+## Reklama roziligi va takroriy taklif (SF-14, BE-108)
+
+| Endpoint | Qayerda | Yo‘l |
+|---|---|---|
+| `GET /marketing-consent` | `/buyurtma` belgisi, «rahmat», `/obuna` | SSR (5 daqiqa kesh) |
+| `POST /storefront/orders` + `marketingConsent`, `marketingConsentVersion` | buyurtma formasi (faqat belgilansa) | proksi |
+| `GET /marketing-consent/unsubscribe/{token}` | `/obunadan-chiqish/{token}` | SSR (+ mijoz IP si) |
+| `POST /marketing-consent/unsubscribe/{token}` | «Obunadan chiqish» | proksi; JS siz — `POST /api/obuna/chiqish` → `303` |
+
+Eskirgan versiya (`400`, `marketingConsentVersion`) — belgi olinadi, sahifa yangi matnni oladi. Havola kaliti noto‘g‘ri yoki backendda `MARKETING_UNSUBSCRIBE_SECRET` sozlanmagan — `404` → «Havola ishlamadi».
+
+[taklif] (backendda yo‘q, `contract/pending-endpoints.json`): `GET /storefront/repeat-offers/{token}`, `POST /storefront/repeat-offers/{token}/order` (+ `deviceId`), `POST /marketing-consent/subscribe` — [docs/api-taklif/sf-14-takroriy-taklif-obuna.md](docs/api-taklif/sf-14-takroriy-taklif-obuna.md). Yo‘l yo‘q (`404 Cannot …`) bo‘lsa taklif sahifasi narx ko‘rsatmaydi («Shaxsiy takliflar hozircha ishlamaydi»); saytdan alohida obuna tugmasi o‘chiq (`SUBSCRIBE_ENABLED`).
+
 ## Olib tashlangan yo‘llar
 
 - `/dokon/*` → `301` `/katalog` (`next.config.ts`).

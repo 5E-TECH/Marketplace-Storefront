@@ -11,6 +11,7 @@ import type { DeliveryMode } from "@/lib/checkout-link";
 import { CHECKOUT_TEXTS, clipAddress, clipName, FIELD_ORDER, serverFieldErrors, unavailableName, validateCheckout, type CheckoutErrors, type CheckoutField, type CheckoutValues } from "@/lib/checkout-form";
 import { saveLastOrder } from "@/lib/last-order";
 import { LEGAL_VERSION } from "@/lib/legal";
+import { isStaleConsentVersion, marketingFields, MARKETING_FORM_TEXTS, type MarketingConsentText } from "@/lib/marketing";
 import { toE164 } from "@/lib/phone";
 import { getSafeImageSrc } from "@/lib/product-storage";
 import { ONE_PARCEL, PAY_ON_RECEIPT } from "@/lib/site";
@@ -21,6 +22,7 @@ import { deliveryPrice, som } from "../cart/cart-totals";
 import { CartLoadFailed, CartLoading } from "../cart/cart-states";
 import { useCartSummary } from "../cart/use-line-products";
 import { PhoneField } from "../form/phone-field";
+import { ConsentCheck } from "../marketing/consent-check";
 import { FieldError, SelectField, TextField } from "../form/text-field";
 import { AlertIcon, BoxIcon, CheckIcon, ChevronLeftIcon, MessageIcon, PhoneIcon, RetryIcon } from "../icons";
 
@@ -29,6 +31,8 @@ type Failure = { kind: "server" } | { kind: "unavailable"; name: string | null }
 
 /** Maydon `id` lari — xato bo‘lsa fokus shu yerga o‘tadi (FIELD_ORDER tartibida). */
 export const FIELD_IDS: Record<CheckoutField, string> = { name: "ism", phone: "telefon", region: "viloyat", district: "tuman", address: "manzil", consent: "rozilik" };
+/** SF-14: reklama roziligi belgisi (ixtiyoriy, oldindan belgilanmagan, oferta roziligidan alohida). */
+export const MARKETING_ID = "reklama-rozilik";
 const EMPTY: CheckoutValues = { name: "", phone: "", region: "", district: "", address: "", consent: false };
 /** Telefon va planshetdagi savat qatoridagi rasmlar soni (sf-sayt-rasmiylashtirish.mobil). */
 const STRIP_THUMBS = 3;
@@ -40,8 +44,12 @@ const focusField = (field: CheckoutField | undefined) => { if (field) document.g
  * tasdiqlash usuli va rozilik → BE-34 `POST /storefront/orders` → «rahmat» (sf-sayt-sorov-qabul). Savat va narxlar —
  * savat sahifasidagi hisob bilan bir xil (`useCartSummary`). Kompyuterda o‘ngda «Buyurtmangiz», telefon va planshetda
  * tepada savat qatori, hisob forma ostida.
+ *
+ * SF-14 (SAYT-4, BE-108): oferta roziligi ostida ixtiyoriy reklama roziligi — matn va versiya `marketing` dan
+ * (`GET /marketing-consent`); yuklanmasa belgi chiqmaydi. Belgilansa `marketingConsent: true` + versiya yuboriladi,
+ * aks holda maydonlar umuman yuborilmaydi. Versiya eskirgan bo‘lsa (400) — belgi olinadi, yangi matn so‘raladi.
  */
-export function CheckoutView({ pool, regions, initialMode }: { pool: Product[]; regions: RegionGroup[] | null; initialMode: DeliveryMode }) {
+export function CheckoutView({ pool, regions, initialMode, marketing = null }: { pool: Product[]; regions: RegionGroup[] | null; initialMode: DeliveryMode; marketing?: MarketingConsentText | null }) {
   const router = useRouter();
   const cart = useCart();
   const live = useCartSummary(cart.items, pool, cart.parcel);
@@ -56,6 +64,8 @@ export function CheckoutView({ pool, regions, initialMode }: { pool: Product[]; 
   // Ariza qabul qilingach savat backendda bo‘shaydi — «rahmat» ochilguncha forma o‘sha holatda turadi (bo‘sh savat chiqmaydi).
   const [placed, setPlaced] = useState<CartSummary | null>(null);
   const [website, setWebsite] = useState("");
+  const [marketingChecked, setMarketingChecked] = useState(false);
+  const [marketingStale, setMarketingStale] = useState(false);
   const [retrying, startRetry] = useTransition();
   const busy = useRef(false);
 
@@ -113,10 +123,11 @@ export function CheckoutView({ pool, regions, initialMode }: { pool: Product[]; 
       await cart.flush();
       const created = await orderService.create({
         name: values.name.trim(), phone, regionSoato: values.region, districtSoato: values.district, addressLine: values.address.trim(),
-        whereDeliver: mode === "eshik" ? "ADDRESS" : "CENTER", confirmMode: confirm, consentVersion: LEGAL_VERSION, ...(website ? { website } : {}),
+        whereDeliver: mode === "eshik" ? "ADDRESS" : "CENTER", confirmMode: confirm, consentVersion: LEGAL_VERSION,
+        ...marketingFields(marketingChecked, marketing), ...(website ? { website } : {}),
       });
       saveLastOrder({
-        leadId: created.leadId, confirmMode: created.confirmMode, requested: confirm, name: values.name.trim(), phone,
+        leadId: created.leadId, confirmMode: created.confirmMode, requested: confirm, name: values.name.trim(), phone, marketing: marketingChecked && !!marketing,
         items: summary.available.map((line) => ({ name: line.item.name, quantity: line.item.quantity, total: line.price * line.item.quantity })),
         mode, delivery: chosen, total, address: addressText(tree, values.region, values.district, values.address),
       });
@@ -130,6 +141,12 @@ export function CheckoutView({ pool, regions, initialMode }: { pool: Product[]; 
         await cart.refresh();
       } else if (error instanceof ApiError && (error.status === 409 || body?.errorCode === "SITE_PRODUCT_UNAVAILABLE")) {
         setFailure({ kind: "unavailable", name: unavailableName(error.message) });
+      } else if (error instanceof ApiError && error.status === 400 && isStaleConsentVersion(error.details)) {
+        // Rozilik matni backendda yangilangan: eski matnga rozilik yozilmasin — belgi olinadi, yangi matn yuklanadi.
+        setMarketingChecked(false);
+        setMarketingStale(true);
+        router.refresh();
+        document.getElementById(MARKETING_ID)?.focus();
       } else {
         const fields = error instanceof ApiError && error.status === 400 ? serverFieldErrors(error.details, error.message) : null;
         if (fields) {
@@ -256,6 +273,10 @@ export function CheckoutView({ pool, regions, initialMode }: { pool: Product[]; 
             <span>{CHECKOUT_TEXTS.consent} <Link href="/oferta" target="_blank" rel="noopener">Ommaviy oferta</Link></span>
           </label>
           {errors.consent && <FieldError id={FIELD_IDS.consent} error={errors.consent}/>}
+          {marketing && <ConsentCheck id={MARKETING_ID} consent={marketing} checked={marketingChecked} error={marketingStale ? MARKETING_FORM_TEXTS.stale : null}
+            onChange={(checked) => { setMarketingChecked(checked); setMarketingStale(false); }}>
+            <span className="marketing-check__hint">{MARKETING_FORM_TEXTS.optional}</span>
+          </ConsentCheck>}
         </div>
 
         <div className="checkout__totals">

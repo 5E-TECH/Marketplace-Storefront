@@ -20,8 +20,11 @@ const PROXY_PREFIX = "/api/backend";
  * cookie’sidan (`src/middleware.ts` yozadi). Brauzer skripti belgini ko‘rmaydi va yubormaydi.
  */
 const DEVICE_ID_PATHS: ReadonlySet<string> = new Set(["/storefront/orders"]);
-/** SF-13: «Qayta buyurtma» ham sayt buyurtmasi (BE-34 qoidalari) — qurilma belgisi shu yerga ham qo‘shiladi. */
-const DEVICE_ID_PATTERNS = [/^\/customer\/orders\/[^/]+\/repeat$/];
+/**
+ * SF-13: «Qayta buyurtma» ham sayt buyurtmasi (BE-34 qoidalari) — qurilma belgisi shu yerga ham qo‘shiladi.
+ * SF-14 [taklif]: takroriy taklif bo‘yicha buyurtma va saytdan obuna ham (bir qurilmadan ko‘p ariza/obuna — tekshiruv).
+ */
+const DEVICE_ID_PATTERNS = [/^\/customer\/orders\/[^/]+\/repeat$/, /^\/storefront\/repeat-offers\/[^/]+\/order$/, /^\/marketing-consent\/subscribe$/];
 const needsDeviceId = (path: string) => DEVICE_ID_PATHS.has(path) || DEVICE_ID_PATTERNS.some((pattern) => pattern.test(path));
 
 /**
