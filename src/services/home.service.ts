@@ -1,10 +1,10 @@
 import { formatPrice } from "@/lib/format";
 import type { Banner, CatalogCategory, HomeCollection, HomeSlide } from "@/types/commerce";
 import { findCategoryBySlug } from "./category.service";
+import { COLLECTION_BLOCK_SIZE, collectionService } from "./collection.service";
 import { productService } from "./product.service";
 
 const PLACEHOLDER = "/placeholder-product.svg";
-const COLLECTIONS = 2;
 const COLLECTION_SIZE = 4;
 const PRODUCT_LINK = /^\/product\/([^/?#]+)\/?(?:[?#].*)?$/;
 const CATEGORY_LINK = /^\/katalog\/([^/?#]+)\/?(?:[?#].*)?$/;
@@ -40,14 +40,12 @@ async function toSlide(banner: Banner, categories: CatalogCategory[]): Promise<H
 export const homeService = {
   slides: (banners: Banner[], categories: CatalogCategory[]): Promise<HomeSlide[]> => Promise.all(banners.map((banner) => toSlide(banner, categories))),
   /**
-   * To‘plamlar (S2-bosh «Oshxona uchun», «Sovg‘a uchun»): API yo‘q [taklif, BE-34 savol 1] — birinchi bo‘limlardan
-   * sotuvdagi tovari borlari. Sotuvdagi tovar qolmasa blok chiqmaydi (S2-bosh «Bo‘sh holatlar»).
+   * To‘plamlar (S2-bosh «Oshxona uchun», «Sovg‘a uchun»): admin «Sayt kontenti» dan (BE-136), admin tartibida.
+   * Blokda 4 ta tovar, sonida esa to‘plamdagi sotuvdagilar jami. Ro‘yxat bo‘sh yoki API xato — blok chiqmaydi
+   * (S2-bosh «Bo‘sh holatlar»).
    */
-  async collections(categories: CatalogCategory[]): Promise<HomeCollection[]> {
-    const lists = await Promise.all(categories.slice(0, COLLECTIONS + 2).map(async (category) => {
-      const list = await productService.list({ categoryId: category.id, inStock: true, sort: "createdAt:desc", page: 1, limit: COLLECTION_SIZE });
-      return { id: String(category.id), title: category.name, href: `/katalog/${encodeURIComponent(category.slug)}`, total: list.total, products: list.data.filter((item) => item.inStock !== false) };
-    }));
-    return lists.filter((item) => item.products.length > 0).slice(0, COLLECTIONS);
+  async collections(): Promise<HomeCollection[]> {
+    const result = await collectionService.list();
+    return result.data.map((collection) => ({ ...collection, products: collection.products.slice(0, COLLECTION_BLOCK_SIZE) }));
   },
 };

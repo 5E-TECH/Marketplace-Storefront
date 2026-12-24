@@ -7,6 +7,8 @@ export type StorefrontProductsResponse = components["schemas"]["StorefrontProduc
 export type StorefrontCartDto = components["schemas"]["StorefrontCartDto"];
 export type CategoryTreeDto = components["schemas"]["CategoryTreeDto"];
 export type StorefrontBannerDto = components["schemas"]["StorefrontBannerDto"];
+// SF-11: bosh sahifa to‘plamlari (BE-136).
+export type StorefrontCollectionDto = components["schemas"]["StorefrontCollectionDto"];
 export type SiteOrderDto = components["schemas"]["SiteOrderDto"];
 export type SiteOrderCreatedDto = components["schemas"]["SiteOrderCreatedDto"];
 export type LeadRegionGroupDto = components["schemas"]["LeadRegionGroupDto"];

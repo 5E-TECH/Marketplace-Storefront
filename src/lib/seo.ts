@@ -62,7 +62,8 @@ export function pagedTitle(title: string, rawQuery: CatalogSearchParams): string
  */
 export function listingSeo(basePath: string, rawQuery: CatalogSearchParams): Pick<Metadata, "alternates" | "robots"> {
   const query = parseCatalogQuery(rawQuery);
-  const filtered = query.sort !== "createdAt:desc" || query.minPrice !== undefined || query.maxPrice !== undefined || Boolean(query.search);
+  // To‘plam sahifasi (`?toplam=`) vaqtinchalik tanlov — indekslanmaydi, kanonik manzil katalogning o‘zi.
+  const filtered = query.sort !== "createdAt:desc" || query.minPrice !== undefined || query.maxPrice !== undefined || Boolean(query.search) || Boolean(query.collectionId);
   const page = query.page ?? 1;
   // To'liq URL: Next nisbiy "/?page=2" dagi so'rov qismini bosh sahifada tashlab yuboradi.
   const canonical = absoluteUrl(page > 1 && !filtered ? `${basePath}?page=${page}` : basePath);

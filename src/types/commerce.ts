@@ -56,7 +56,7 @@ export type Cart = { items: CartItem[]; totalAmount: number; totalQuantity: numb
 /** Savatga faqat tovar `id` si yuboriladi (SF-13 «Qayta buyurtma» to‘liq mahsulotsiz qo‘shadi). */
 export type AddCartInput = { product: Pick<Product, "id">; quantity: number };
 export type ProductSort = "createdAt:asc" | "createdAt:desc" | "price:asc" | "price:desc" | "name:asc" | "name:desc";
-export type ProductQuery = { search?: string; categoryId?: ID; minPrice?: number; maxPrice?: number; inStock?: boolean; sort?: ProductSort; page?: number; limit?: number };
+export type ProductQuery = { search?: string; categoryId?: ID; collectionId?: string; minPrice?: number; maxPrice?: number; inStock?: boolean; sort?: ProductSort; page?: number; limit?: number };
 export type Paginated<T> = { data: T[]; total: number; page: number; limit: number };
 export type CatalogResult = Paginated<Product> & { totalPages: number; source: "api" | "unavailable"; error?: string };
 export type CatalogCategory = { id: ID; name: string; slug: string; parentId?: ID | null; iconUrl?: string; icon: string; children: CatalogCategory[] };
@@ -69,5 +69,5 @@ export type BannerResult = { data: Banner[]; source: "api" | "unavailable"; erro
  * yorliq, narx va mini rasmlar havola mahsulot yoki bo‘limga olib borsa o‘sha yerdan olinadi [taklif, E3].
  */
 export type HomeSlide = { id: string; href?: string; external?: boolean; kicker?: string; title: string; value?: string; image?: string; images: { src: string; alt: string }[] };
-/** To‘plam bloki: to‘plamlar API si yo‘q [taklif, BE-34 savol 1] — hozircha bo‘lim va undagi sotuvdagi 4 tovar. */
+/** To‘plam bloki: admin «Sayt kontenti» dagi to‘plam (BE-136); `href` — katalog shu to‘plam filtri bilan. */
 export type HomeCollection = { id: string; title: string; href: string; total: number; products: Product[] };

@@ -168,7 +168,7 @@ mumkin. Unda summa oraliqda (savat ochilgandan keyin) narx o‘zgarsa ham to‘g
 
 | Dizayn | Taklif | Hozir |
 |---|---|---|
-| Bosh sahifa to‘plamlari «Oshxona uchun», «Sovg‘a uchun» (bosh-3) | `GET /storefront/collections` → `[{ id, title, href, total, productIds[] }]` | birinchi bo‘limlar va ulardagi sotuvdagi 4 tadan tovar |
+| Bosh sahifa to‘plamlari «Oshxona uchun», «Sovg‘a uchun» (bosh-3) | **Backendda bor (BE-136):** `GET /storefront/collections` → `[{ id, title, products, total }]`, katalogda `collectionId` | admin «Sayt kontenti» dagi to‘plamlar, blokda 4 tadan tovar; «Hammasini ko‘rish» → `/katalog?toplam=<id>` (SF-11) |
 | Rasmli kategoriyalar (bosh-2), menyudagi bo‘lim rasmi | `GET /categories` da `imageUrl` | `iconUrl` yoki nom bo‘yicha belgi; menyuda bo‘limdagi birinchi tovar rasmi |
 | «Yana qo‘shasizmi?», «Shu bo‘limdan», «Balki bular kerakdir» | `GET /storefront/products/{id}/recommendations?limit=8` | yangi 24 tovar ichidan: shu bo‘lim, sotuvda, arzonlari oldin |
 | Banner slaydi: yorliq, narx, mini rasmlar (bosh-1) | bannerda `kicker`, `priceText` yoki bog‘langan `productId` / `categoryId` | `linkUrl` mahsulot yoki bo‘limga olib borsa, ma’lumot o‘sha yerdan olinadi |

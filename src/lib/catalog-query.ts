@@ -25,6 +25,10 @@ export const MAX_SERVER_PAGES = 4;
 
 export const DEFAULT_SORT: ProductSort = "createdAt:desc";
 
+/** BE-136 `collectionId` — musbat butun son (bigint); boshqa qiymat backendda 400, shuning uchun e’tiborsiz qoladi. */
+const COLLECTION_ID = /^[1-9]\d{0,17}$/;
+export const isCollectionId = (value: string | undefined): value is string => Boolean(value && COLLECTION_ID.test(value));
+
 export function parseCatalogQuery(params: CatalogSearchParams, categoryId?: string | number): ProductQuery {
   const rawSort = first(params.sort);
   const sort = allowedSorts.has(rawSort as ProductSort) ? rawSort as ProductSort : DEFAULT_SORT;
@@ -33,9 +37,12 @@ export function parseCatalogQuery(params: CatalogSearchParams, categoryId?: stri
   // BE-34 «minPrice maxPrice dan katta» ni 400 bilan rad etadi — qo‘lda yozilgan teskari oraliq almashtiriladi.
   if (minPrice !== undefined && maxPrice !== undefined && minPrice > maxPrice) [minPrice, maxPrice] = [maxPrice, minPrice];
   const inStock = ["1", "true"].includes(first(params.inStock) ?? "");
+  // `?toplam=` — bosh sahifa to‘plamining «Hammasini ko‘rish» havolasi (SF-11): katalog shu to‘plam bilan cheklanadi.
+  const collectionId = first(params.toplam)?.trim();
   return {
     search: first(params.q)?.trim() || first(params.search)?.trim() || undefined,
     categoryId,
+    ...(isCollectionId(collectionId) ? { collectionId } : {}),
     minPrice,
     maxPrice,
     ...(inStock ? { inStock: true } : {}),
@@ -51,6 +58,8 @@ export const activeFilterCount = (query: ProductQuery) => (query.minPrice !== un
 export function catalogHref(basePath: string, query: ProductQuery, changes: Partial<ProductQuery> = {}) {
   const next = { ...query, ...changes };
   const params = new URLSearchParams();
+  // To‘plam — sahifaning o‘zi (sarlavha shundan), filtr emas: saralash, filtr va «Yana ko‘rsatish» uni saqlaydi.
+  if (next.collectionId) params.set("toplam", next.collectionId);
   if (next.search) params.set(basePath === "/qidiruv" ? "q" : "search", next.search);
   if (next.minPrice !== undefined) params.set("minPrice", String(next.minPrice));
   if (next.maxPrice !== undefined) params.set("maxPrice", String(next.maxPrice));

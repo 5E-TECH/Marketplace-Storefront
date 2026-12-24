@@ -71,6 +71,7 @@ export function toCatalog(result: Omit<StorefrontProductsResponse, "items"> & { 
 /** BE-34 `GET /storefront/products` so‘rov parametrlari (server va brauzer uchun bitta). */
 export const productParams = (query: ProductQuery, page: number, limit: number) => ({
   search: query.search, categoryId: query.categoryId === undefined ? undefined : String(query.categoryId),
+  ...(query.collectionId ? { collectionId: query.collectionId } : {}),
   minPrice: query.minPrice, maxPrice: query.maxPrice, inStock: query.inStock || undefined, sort: query.sort, page, limit,
 });
 
