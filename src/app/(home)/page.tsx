@@ -24,16 +24,18 @@ const organizationLd = [
 
 /**
  * Bosh sahifa (S2-bosh): takliflar banneri, rasmli kategoriyalar, ishonch tasmasi, «Yangi kelganlar» (8 ta),
- * yetkazish va to‘lov bloki, to‘plamlar, «Yaqinda ko‘rganlaringiz» va «Qanday ishlaydi».
+ * yetkazish va to‘lov bloki, to‘plamlar (admin «Sayt kontenti»), «Yaqinda ko‘rganlaringiz» va «Qanday ishlaydi».
  * Ro‘yxat sahifalanmaydi — «Hammasini ko‘rish» katalogga olib boradi.
  */
 export default async function Home() {
-  const [categories, banners, arrivals] = await Promise.all([
+  // To‘plamlar boshqa so‘rovlarga bog‘liq emas — parallel ketadi; slaydlar esa banner va bo‘limlarni kutadi.
+  const [categories, banners, arrivals, collections] = await Promise.all([
     categoryService.list(),
     bannerService.list(),
     productService.list({ sort: "createdAt:desc", page: 1, limit: NEW_ARRIVALS }),
+    homeService.collections(),
   ]);
-  const [slides, collections] = await Promise.all([homeService.slides(banners.data, categories.data), homeService.collections(categories.data)]);
+  const slides = await homeService.slides(banners.data, categories.data);
   return <main className="home-page">
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(organizationLd) }}/>
     <div className="wrap home-top">

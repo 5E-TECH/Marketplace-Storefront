@@ -2422,8 +2422,8 @@ validate18.errors = vErrors;
 return errors === 0;
 }
 
-export const validateSiteOrderCreatedDto = validate19;
-const schema24 = {"type":"object","properties":{"leadId":{"type":"string"},"confirmMode":{"type":"string","enum":["CALL","SMS"],"description":"Haqiqiy usul: SMS so‘ralgan bo‘lsa ham qora ro‘yxat yoki dublikatda — CALL"}},"required":["leadId","confirmMode"]};
+export const validateStorefrontCollectionDto = validate19;
+const schema24 = {"type":"object","properties":{"id":{"type":"string"},"title":{"type":"string"},"products":{"description":"Faqat sotuvdagilar, admin tartibida, 12 tagacha","type":"array","items":{"$ref":"#/components/schemas/StorefrontProductDto"}},"total":{"type":"number","description":"To‘plamdagi sotuvdagi mahsulotlar jami. «Hammasini ko‘rish» — `GET /storefront/products?collectionId=`"}},"required":["id","title","products","total"]};
 
 function validate19(data, {instancePath="", parentData, parentDataProperty, rootData=data}={}){
 let vErrors = null;
@@ -2431,15 +2431,15 @@ let errors = 0;
 if(errors === 0){
 if(data && typeof data == "object" && !Array.isArray(data)){
 let missing0;
-if(((data.leadId === undefined) && (missing0 = "leadId")) || ((data.confirmMode === undefined) && (missing0 = "confirmMode"))){
+if(((((data.id === undefined) && (missing0 = "id")) || ((data.title === undefined) && (missing0 = "title"))) || ((data.products === undefined) && (missing0 = "products"))) || ((data.total === undefined) && (missing0 = "total"))){
 validate19.errors = [{instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: missing0},message:"must have required property '"+missing0+"'"}];
 return false;
 }
 else {
-if(data.leadId !== undefined){
+if(data.id !== undefined){
 const _errs1 = errors;
-if(typeof data.leadId !== "string"){
-validate19.errors = [{instancePath:instancePath+"/leadId",schemaPath:"#/properties/leadId/type",keyword:"type",params:{type: "string"},message:"must be string"}];
+if(typeof data.id !== "string"){
+validate19.errors = [{instancePath:instancePath+"/id",schemaPath:"#/properties/id/type",keyword:"type",params:{type: "string"},message:"must be string"}];
 return false;
 }
 var valid0 = _errs1 === errors;
@@ -2448,21 +2448,60 @@ else {
 var valid0 = true;
 }
 if(valid0){
-if(data.confirmMode !== undefined){
-let data1 = data.confirmMode;
+if(data.title !== undefined){
 const _errs3 = errors;
-if(typeof data1 !== "string"){
-validate19.errors = [{instancePath:instancePath+"/confirmMode",schemaPath:"#/properties/confirmMode/type",keyword:"type",params:{type: "string"},message:"must be string"}];
-return false;
-}
-if(!((data1 === "CALL") || (data1 === "SMS"))){
-validate19.errors = [{instancePath:instancePath+"/confirmMode",schemaPath:"#/properties/confirmMode/enum",keyword:"enum",params:{allowedValues: schema24.properties.confirmMode.enum},message:"must be equal to one of the allowed values"}];
+if(typeof data.title !== "string"){
+validate19.errors = [{instancePath:instancePath+"/title",schemaPath:"#/properties/title/type",keyword:"type",params:{type: "string"},message:"must be string"}];
 return false;
 }
 var valid0 = _errs3 === errors;
 }
 else {
 var valid0 = true;
+}
+if(valid0){
+if(data.products !== undefined){
+let data2 = data.products;
+const _errs5 = errors;
+if(errors === _errs5){
+if(Array.isArray(data2)){
+var valid1 = true;
+const len0 = data2.length;
+for(let i0=0; i0<len0; i0++){
+const _errs7 = errors;
+if(!(validate11(data2[i0], {instancePath:instancePath+"/products/" + i0,parentData:data2,parentDataProperty:i0,rootData}))){
+vErrors = vErrors === null ? validate11.errors : vErrors.concat(validate11.errors);
+errors = vErrors.length;
+}
+var valid1 = _errs7 === errors;
+if(!valid1){
+break;
+}
+}
+}
+else {
+validate19.errors = [{instancePath:instancePath+"/products",schemaPath:"#/properties/products/type",keyword:"type",params:{type: "array"},message:"must be array"}];
+return false;
+}
+}
+var valid0 = _errs5 === errors;
+}
+else {
+var valid0 = true;
+}
+if(valid0){
+if(data.total !== undefined){
+const _errs8 = errors;
+if(!(typeof data.total == "number")){
+validate19.errors = [{instancePath:instancePath+"/total",schemaPath:"#/properties/total/type",keyword:"type",params:{type: "number"},message:"must be number"}];
+return false;
+}
+var valid0 = _errs8 === errors;
+}
+else {
+var valid0 = true;
+}
+}
 }
 }
 }
@@ -2476,40 +2515,8 @@ validate19.errors = vErrors;
 return errors === 0;
 }
 
-export const validateSiteOrderConfirmedDto = validate20;
-const schema25 = {"type":"object","properties":{"status":{"type":"string"}},"required":["status"]};
-
-function validate20(data, {instancePath="", parentData, parentDataProperty, rootData=data}={}){
-let vErrors = null;
-let errors = 0;
-if(errors === 0){
-if(data && typeof data == "object" && !Array.isArray(data)){
-let missing0;
-if((data.status === undefined) && (missing0 = "status")){
-validate20.errors = [{instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: missing0},message:"must have required property '"+missing0+"'"}];
-return false;
-}
-else {
-if(data.status !== undefined){
-if(typeof data.status !== "string"){
-validate20.errors = [{instancePath:instancePath+"/status",schemaPath:"#/properties/status/type",keyword:"type",params:{type: "string"},message:"must be string"}];
-return false;
-}
-}
-}
-}
-else {
-validate20.errors = [{instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"}];
-return false;
-}
-}
-validate20.errors = vErrors;
-return errors === 0;
-}
-
-export const validateLeadRegionGroupDto = validate21;
-const schema26 = {"type":"object","properties":{"satoCode":{"type":"string"},"name":{"type":"string"},"districts":{"type":"array","items":{"$ref":"#/components/schemas/LeadDistrictOptionDto"}}},"required":["satoCode","name","districts"]};
-const schema27 = {"type":"object","properties":{"satoCode":{"type":"string"},"name":{"type":"string"}},"required":["satoCode","name"]};
+export const validateSiteOrderCreatedDto = validate21;
+const schema25 = {"type":"object","properties":{"leadId":{"type":"string"},"confirmMode":{"type":"string","enum":["CALL","SMS"],"description":"Haqiqiy usul: SMS so‘ralgan bo‘lsa ham qora ro‘yxat yoki dublikatda — CALL"}},"required":["leadId","confirmMode"]};
 
 function validate21(data, {instancePath="", parentData, parentDataProperty, rootData=data}={}){
 let vErrors = null;
@@ -2517,15 +2524,101 @@ let errors = 0;
 if(errors === 0){
 if(data && typeof data == "object" && !Array.isArray(data)){
 let missing0;
-if((((data.satoCode === undefined) && (missing0 = "satoCode")) || ((data.name === undefined) && (missing0 = "name"))) || ((data.districts === undefined) && (missing0 = "districts"))){
+if(((data.leadId === undefined) && (missing0 = "leadId")) || ((data.confirmMode === undefined) && (missing0 = "confirmMode"))){
 validate21.errors = [{instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: missing0},message:"must have required property '"+missing0+"'"}];
+return false;
+}
+else {
+if(data.leadId !== undefined){
+const _errs1 = errors;
+if(typeof data.leadId !== "string"){
+validate21.errors = [{instancePath:instancePath+"/leadId",schemaPath:"#/properties/leadId/type",keyword:"type",params:{type: "string"},message:"must be string"}];
+return false;
+}
+var valid0 = _errs1 === errors;
+}
+else {
+var valid0 = true;
+}
+if(valid0){
+if(data.confirmMode !== undefined){
+let data1 = data.confirmMode;
+const _errs3 = errors;
+if(typeof data1 !== "string"){
+validate21.errors = [{instancePath:instancePath+"/confirmMode",schemaPath:"#/properties/confirmMode/type",keyword:"type",params:{type: "string"},message:"must be string"}];
+return false;
+}
+if(!((data1 === "CALL") || (data1 === "SMS"))){
+validate21.errors = [{instancePath:instancePath+"/confirmMode",schemaPath:"#/properties/confirmMode/enum",keyword:"enum",params:{allowedValues: schema25.properties.confirmMode.enum},message:"must be equal to one of the allowed values"}];
+return false;
+}
+var valid0 = _errs3 === errors;
+}
+else {
+var valid0 = true;
+}
+}
+}
+}
+else {
+validate21.errors = [{instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"}];
+return false;
+}
+}
+validate21.errors = vErrors;
+return errors === 0;
+}
+
+export const validateSiteOrderConfirmedDto = validate22;
+const schema26 = {"type":"object","properties":{"status":{"type":"string"}},"required":["status"]};
+
+function validate22(data, {instancePath="", parentData, parentDataProperty, rootData=data}={}){
+let vErrors = null;
+let errors = 0;
+if(errors === 0){
+if(data && typeof data == "object" && !Array.isArray(data)){
+let missing0;
+if((data.status === undefined) && (missing0 = "status")){
+validate22.errors = [{instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: missing0},message:"must have required property '"+missing0+"'"}];
+return false;
+}
+else {
+if(data.status !== undefined){
+if(typeof data.status !== "string"){
+validate22.errors = [{instancePath:instancePath+"/status",schemaPath:"#/properties/status/type",keyword:"type",params:{type: "string"},message:"must be string"}];
+return false;
+}
+}
+}
+}
+else {
+validate22.errors = [{instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"}];
+return false;
+}
+}
+validate22.errors = vErrors;
+return errors === 0;
+}
+
+export const validateLeadRegionGroupDto = validate23;
+const schema27 = {"type":"object","properties":{"satoCode":{"type":"string"},"name":{"type":"string"},"districts":{"type":"array","items":{"$ref":"#/components/schemas/LeadDistrictOptionDto"}}},"required":["satoCode","name","districts"]};
+const schema28 = {"type":"object","properties":{"satoCode":{"type":"string"},"name":{"type":"string"}},"required":["satoCode","name"]};
+
+function validate23(data, {instancePath="", parentData, parentDataProperty, rootData=data}={}){
+let vErrors = null;
+let errors = 0;
+if(errors === 0){
+if(data && typeof data == "object" && !Array.isArray(data)){
+let missing0;
+if((((data.satoCode === undefined) && (missing0 = "satoCode")) || ((data.name === undefined) && (missing0 = "name"))) || ((data.districts === undefined) && (missing0 = "districts"))){
+validate23.errors = [{instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: missing0},message:"must have required property '"+missing0+"'"}];
 return false;
 }
 else {
 if(data.satoCode !== undefined){
 const _errs1 = errors;
 if(typeof data.satoCode !== "string"){
-validate21.errors = [{instancePath:instancePath+"/satoCode",schemaPath:"#/properties/satoCode/type",keyword:"type",params:{type: "string"},message:"must be string"}];
+validate23.errors = [{instancePath:instancePath+"/satoCode",schemaPath:"#/properties/satoCode/type",keyword:"type",params:{type: "string"},message:"must be string"}];
 return false;
 }
 var valid0 = _errs1 === errors;
@@ -2537,7 +2630,7 @@ if(valid0){
 if(data.name !== undefined){
 const _errs3 = errors;
 if(typeof data.name !== "string"){
-validate21.errors = [{instancePath:instancePath+"/name",schemaPath:"#/properties/name/type",keyword:"type",params:{type: "string"},message:"must be string"}];
+validate23.errors = [{instancePath:instancePath+"/name",schemaPath:"#/properties/name/type",keyword:"type",params:{type: "string"},message:"must be string"}];
 return false;
 }
 var valid0 = _errs3 === errors;
@@ -2561,14 +2654,14 @@ if(errors === _errs8){
 if(data3 && typeof data3 == "object" && !Array.isArray(data3)){
 let missing1;
 if(((data3.satoCode === undefined) && (missing1 = "satoCode")) || ((data3.name === undefined) && (missing1 = "name"))){
-validate21.errors = [{instancePath:instancePath+"/districts/" + i0,schemaPath:"#/components/schemas/LeadDistrictOptionDto/required",keyword:"required",params:{missingProperty: missing1},message:"must have required property '"+missing1+"'"}];
+validate23.errors = [{instancePath:instancePath+"/districts/" + i0,schemaPath:"#/components/schemas/LeadDistrictOptionDto/required",keyword:"required",params:{missingProperty: missing1},message:"must have required property '"+missing1+"'"}];
 return false;
 }
 else {
 if(data3.satoCode !== undefined){
 const _errs10 = errors;
 if(typeof data3.satoCode !== "string"){
-validate21.errors = [{instancePath:instancePath+"/districts/" + i0+"/satoCode",schemaPath:"#/components/schemas/LeadDistrictOptionDto/properties/satoCode/type",keyword:"type",params:{type: "string"},message:"must be string"}];
+validate23.errors = [{instancePath:instancePath+"/districts/" + i0+"/satoCode",schemaPath:"#/components/schemas/LeadDistrictOptionDto/properties/satoCode/type",keyword:"type",params:{type: "string"},message:"must be string"}];
 return false;
 }
 var valid3 = _errs10 === errors;
@@ -2580,7 +2673,7 @@ if(valid3){
 if(data3.name !== undefined){
 const _errs12 = errors;
 if(typeof data3.name !== "string"){
-validate21.errors = [{instancePath:instancePath+"/districts/" + i0+"/name",schemaPath:"#/components/schemas/LeadDistrictOptionDto/properties/name/type",keyword:"type",params:{type: "string"},message:"must be string"}];
+validate23.errors = [{instancePath:instancePath+"/districts/" + i0+"/name",schemaPath:"#/components/schemas/LeadDistrictOptionDto/properties/name/type",keyword:"type",params:{type: "string"},message:"must be string"}];
 return false;
 }
 var valid3 = _errs12 === errors;
@@ -2592,7 +2685,7 @@ var valid3 = true;
 }
 }
 else {
-validate21.errors = [{instancePath:instancePath+"/districts/" + i0,schemaPath:"#/components/schemas/LeadDistrictOptionDto/type",keyword:"type",params:{type: "object"},message:"must be object"}];
+validate23.errors = [{instancePath:instancePath+"/districts/" + i0,schemaPath:"#/components/schemas/LeadDistrictOptionDto/type",keyword:"type",params:{type: "object"},message:"must be object"}];
 return false;
 }
 }
@@ -2603,7 +2696,7 @@ break;
 }
 }
 else {
-validate21.errors = [{instancePath:instancePath+"/districts",schemaPath:"#/properties/districts/type",keyword:"type",params:{type: "array"},message:"must be array"}];
+validate23.errors = [{instancePath:instancePath+"/districts",schemaPath:"#/properties/districts/type",keyword:"type",params:{type: "array"},message:"must be array"}];
 return false;
 }
 }
@@ -2611,765 +2704,6 @@ var valid0 = _errs5 === errors;
 }
 else {
 var valid0 = true;
-}
-}
-}
-}
-}
-else {
-validate21.errors = [{instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"}];
-return false;
-}
-}
-validate21.errors = vErrors;
-return errors === 0;
-}
-
-export const validateOtpSendResultDto = validate22;
-const schema28 = {"type":"object","properties":{"expiresIn":{"type":"number","description":"Kod necha soniya amal qiladi"},"delivery":{"type":"string","enum":["SENT","DELAYED"],"description":"DELAYED — SMS provayder javob bermadi, server qayta yuboradi"}},"required":["expiresIn","delivery"]};
-
-function validate22(data, {instancePath="", parentData, parentDataProperty, rootData=data}={}){
-let vErrors = null;
-let errors = 0;
-if(errors === 0){
-if(data && typeof data == "object" && !Array.isArray(data)){
-let missing0;
-if(((data.expiresIn === undefined) && (missing0 = "expiresIn")) || ((data.delivery === undefined) && (missing0 = "delivery"))){
-validate22.errors = [{instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: missing0},message:"must have required property '"+missing0+"'"}];
-return false;
-}
-else {
-if(data.expiresIn !== undefined){
-const _errs1 = errors;
-if(!(typeof data.expiresIn == "number")){
-validate22.errors = [{instancePath:instancePath+"/expiresIn",schemaPath:"#/properties/expiresIn/type",keyword:"type",params:{type: "number"},message:"must be number"}];
-return false;
-}
-var valid0 = _errs1 === errors;
-}
-else {
-var valid0 = true;
-}
-if(valid0){
-if(data.delivery !== undefined){
-let data1 = data.delivery;
-const _errs3 = errors;
-if(typeof data1 !== "string"){
-validate22.errors = [{instancePath:instancePath+"/delivery",schemaPath:"#/properties/delivery/type",keyword:"type",params:{type: "string"},message:"must be string"}];
-return false;
-}
-if(!((data1 === "SENT") || (data1 === "DELAYED"))){
-validate22.errors = [{instancePath:instancePath+"/delivery",schemaPath:"#/properties/delivery/enum",keyword:"enum",params:{allowedValues: schema28.properties.delivery.enum},message:"must be equal to one of the allowed values"}];
-return false;
-}
-var valid0 = _errs3 === errors;
-}
-else {
-var valid0 = true;
-}
-}
-}
-}
-else {
-validate22.errors = [{instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"}];
-return false;
-}
-}
-validate22.errors = vErrors;
-return errors === 0;
-}
-
-export const validateCustomerOrdersPageDto = validate23;
-const schema29 = {"type":"object","properties":{"items":{"type":"array","items":{"$ref":"#/components/schemas/CustomerOrderDto"}},"total":{"type":"number"},"page":{"type":"number"},"limit":{"type":"number"},"totalPages":{"type":"number"}},"required":["items","total","page","limit","totalPages"]};
-const schema30 = {"type":"object","properties":{"id":{"type":"string","description":"Ariza raqami — `POST /storefront/orders` javobidagi `leadId` bilan bir xil; `:id` shu"},"orderNumber":{"anyOf":[{"type":"string","description":"Buyurtma raqami (SMS dagi); null — buyurtma hali ochilmagan"},{"type":"null"}]},"createdAt":{"type":"string","format":"date-time"},"status":{"type":"string","enum":["PENDING","CONFIRMED","PREPARING","IN_TRANSIT","DELIVERED","RETURN_REQUESTED","RETURNED","CANCELLED","NO_CONTACT"]},"items":{"type":"array","items":{"$ref":"#/components/schemas/CustomerOrderItemDto"}},"itemsAmount":{"type":"number","description":"Tovarlar jami, so‘m (yetkazishsiz)"},"deliveryFee":{"anyOf":[{"type":"number","description":"Yetkazish, so‘m; null — buyurtma hali ochilmagan"},{"type":"null"}]},"totalAmount":{"anyOf":[{"type":"number","description":"Jami to‘lanadigan summa, so‘m; null — buyurtma hali ochilmagan"},{"type":"null"}]},"parcels":{"description":"Posilkalar (og‘ir buyurtmada ikkita bo‘lishi mumkin); buyurtma ochilmagan bo‘lsa bo‘sh","type":"array","items":{"$ref":"#/components/schemas/CustomerOrderParcelDto"}}},"required":["id","orderNumber","createdAt","status","items","itemsAmount","deliveryFee","totalAmount","parcels"]};
-const schema31 = {"type":"object","properties":{"productId":{"type":"string"},"name":{"anyOf":[{"type":"string","description":"null — nom hozir olinmadi (faqat `orderNumber` null bo‘lganda)"},{"type":"null"}]},"quantity":{"type":"number"},"unitPrice":{"type":"number","description":"Bir dona narxi, so‘m"},"lineTotal":{"type":"number"}},"required":["productId","name","quantity","unitPrice","lineTotal"]};
-const schema32 = {"type":"object","properties":{"trackingNumber":{"anyOf":[{"type":"string","description":"Elchi trek raqami (SMS dagi bilan bir xil); null — posilka hali ochilmagan"},{"type":"null"}]},"trackingUrl":{"anyOf":[{"type":"string"},{"type":"null"}]}},"required":["trackingNumber","trackingUrl"]};
-
-function validate24(data, {instancePath="", parentData, parentDataProperty, rootData=data}={}){
-let vErrors = null;
-let errors = 0;
-if(errors === 0){
-if(data && typeof data == "object" && !Array.isArray(data)){
-let missing0;
-if((((((((((data.id === undefined) && (missing0 = "id")) || ((data.orderNumber === undefined) && (missing0 = "orderNumber"))) || ((data.createdAt === undefined) && (missing0 = "createdAt"))) || ((data.status === undefined) && (missing0 = "status"))) || ((data.items === undefined) && (missing0 = "items"))) || ((data.itemsAmount === undefined) && (missing0 = "itemsAmount"))) || ((data.deliveryFee === undefined) && (missing0 = "deliveryFee"))) || ((data.totalAmount === undefined) && (missing0 = "totalAmount"))) || ((data.parcels === undefined) && (missing0 = "parcels"))){
-validate24.errors = [{instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: missing0},message:"must have required property '"+missing0+"'"}];
-return false;
-}
-else {
-if(data.id !== undefined){
-const _errs1 = errors;
-if(typeof data.id !== "string"){
-validate24.errors = [{instancePath:instancePath+"/id",schemaPath:"#/properties/id/type",keyword:"type",params:{type: "string"},message:"must be string"}];
-return false;
-}
-var valid0 = _errs1 === errors;
-}
-else {
-var valid0 = true;
-}
-if(valid0){
-if(data.orderNumber !== undefined){
-let data1 = data.orderNumber;
-const _errs3 = errors;
-const _errs4 = errors;
-let valid1 = false;
-const _errs5 = errors;
-if(typeof data1 !== "string"){
-const err0 = {instancePath:instancePath+"/orderNumber",schemaPath:"#/properties/orderNumber/anyOf/0/type",keyword:"type",params:{type: "string"},message:"must be string"};
-if(vErrors === null){
-vErrors = [err0];
-}
-else {
-vErrors.push(err0);
-}
-errors++;
-}
-var _valid0 = _errs5 === errors;
-valid1 = valid1 || _valid0;
-if(!valid1){
-const _errs7 = errors;
-if(data1 !== null){
-const err1 = {instancePath:instancePath+"/orderNumber",schemaPath:"#/properties/orderNumber/anyOf/1/type",keyword:"type",params:{type: "null"},message:"must be null"};
-if(vErrors === null){
-vErrors = [err1];
-}
-else {
-vErrors.push(err1);
-}
-errors++;
-}
-var _valid0 = _errs7 === errors;
-valid1 = valid1 || _valid0;
-}
-if(!valid1){
-const err2 = {instancePath:instancePath+"/orderNumber",schemaPath:"#/properties/orderNumber/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
-if(vErrors === null){
-vErrors = [err2];
-}
-else {
-vErrors.push(err2);
-}
-errors++;
-validate24.errors = vErrors;
-return false;
-}
-else {
-errors = _errs4;
-if(vErrors !== null){
-if(_errs4){
-vErrors.length = _errs4;
-}
-else {
-vErrors = null;
-}
-}
-}
-var valid0 = _errs3 === errors;
-}
-else {
-var valid0 = true;
-}
-if(valid0){
-if(data.createdAt !== undefined){
-const _errs9 = errors;
-if(errors === _errs9){
-if(errors === _errs9){
-if(!(typeof data.createdAt === "string")){
-validate24.errors = [{instancePath:instancePath+"/createdAt",schemaPath:"#/properties/createdAt/type",keyword:"type",params:{type: "string"},message:"must be string"}];
-return false;
-}
-}
-}
-var valid0 = _errs9 === errors;
-}
-else {
-var valid0 = true;
-}
-if(valid0){
-if(data.status !== undefined){
-let data3 = data.status;
-const _errs11 = errors;
-if(typeof data3 !== "string"){
-validate24.errors = [{instancePath:instancePath+"/status",schemaPath:"#/properties/status/type",keyword:"type",params:{type: "string"},message:"must be string"}];
-return false;
-}
-if(!(((((((((data3 === "PENDING") || (data3 === "CONFIRMED")) || (data3 === "PREPARING")) || (data3 === "IN_TRANSIT")) || (data3 === "DELIVERED")) || (data3 === "RETURN_REQUESTED")) || (data3 === "RETURNED")) || (data3 === "CANCELLED")) || (data3 === "NO_CONTACT"))){
-validate24.errors = [{instancePath:instancePath+"/status",schemaPath:"#/properties/status/enum",keyword:"enum",params:{allowedValues: schema30.properties.status.enum},message:"must be equal to one of the allowed values"}];
-return false;
-}
-var valid0 = _errs11 === errors;
-}
-else {
-var valid0 = true;
-}
-if(valid0){
-if(data.items !== undefined){
-let data4 = data.items;
-const _errs13 = errors;
-if(errors === _errs13){
-if(Array.isArray(data4)){
-var valid2 = true;
-const len0 = data4.length;
-for(let i0=0; i0<len0; i0++){
-let data5 = data4[i0];
-const _errs15 = errors;
-const _errs16 = errors;
-if(errors === _errs16){
-if(data5 && typeof data5 == "object" && !Array.isArray(data5)){
-let missing1;
-if((((((data5.productId === undefined) && (missing1 = "productId")) || ((data5.name === undefined) && (missing1 = "name"))) || ((data5.quantity === undefined) && (missing1 = "quantity"))) || ((data5.unitPrice === undefined) && (missing1 = "unitPrice"))) || ((data5.lineTotal === undefined) && (missing1 = "lineTotal"))){
-validate24.errors = [{instancePath:instancePath+"/items/" + i0,schemaPath:"#/components/schemas/CustomerOrderItemDto/required",keyword:"required",params:{missingProperty: missing1},message:"must have required property '"+missing1+"'"}];
-return false;
-}
-else {
-if(data5.productId !== undefined){
-const _errs18 = errors;
-if(typeof data5.productId !== "string"){
-validate24.errors = [{instancePath:instancePath+"/items/" + i0+"/productId",schemaPath:"#/components/schemas/CustomerOrderItemDto/properties/productId/type",keyword:"type",params:{type: "string"},message:"must be string"}];
-return false;
-}
-var valid4 = _errs18 === errors;
-}
-else {
-var valid4 = true;
-}
-if(valid4){
-if(data5.name !== undefined){
-let data7 = data5.name;
-const _errs20 = errors;
-const _errs21 = errors;
-let valid5 = false;
-const _errs22 = errors;
-if(typeof data7 !== "string"){
-const err3 = {instancePath:instancePath+"/items/" + i0+"/name",schemaPath:"#/components/schemas/CustomerOrderItemDto/properties/name/anyOf/0/type",keyword:"type",params:{type: "string"},message:"must be string"};
-if(vErrors === null){
-vErrors = [err3];
-}
-else {
-vErrors.push(err3);
-}
-errors++;
-}
-var _valid1 = _errs22 === errors;
-valid5 = valid5 || _valid1;
-if(!valid5){
-const _errs24 = errors;
-if(data7 !== null){
-const err4 = {instancePath:instancePath+"/items/" + i0+"/name",schemaPath:"#/components/schemas/CustomerOrderItemDto/properties/name/anyOf/1/type",keyword:"type",params:{type: "null"},message:"must be null"};
-if(vErrors === null){
-vErrors = [err4];
-}
-else {
-vErrors.push(err4);
-}
-errors++;
-}
-var _valid1 = _errs24 === errors;
-valid5 = valid5 || _valid1;
-}
-if(!valid5){
-const err5 = {instancePath:instancePath+"/items/" + i0+"/name",schemaPath:"#/components/schemas/CustomerOrderItemDto/properties/name/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
-if(vErrors === null){
-vErrors = [err5];
-}
-else {
-vErrors.push(err5);
-}
-errors++;
-validate24.errors = vErrors;
-return false;
-}
-else {
-errors = _errs21;
-if(vErrors !== null){
-if(_errs21){
-vErrors.length = _errs21;
-}
-else {
-vErrors = null;
-}
-}
-}
-var valid4 = _errs20 === errors;
-}
-else {
-var valid4 = true;
-}
-if(valid4){
-if(data5.quantity !== undefined){
-const _errs26 = errors;
-if(!(typeof data5.quantity == "number")){
-validate24.errors = [{instancePath:instancePath+"/items/" + i0+"/quantity",schemaPath:"#/components/schemas/CustomerOrderItemDto/properties/quantity/type",keyword:"type",params:{type: "number"},message:"must be number"}];
-return false;
-}
-var valid4 = _errs26 === errors;
-}
-else {
-var valid4 = true;
-}
-if(valid4){
-if(data5.unitPrice !== undefined){
-const _errs28 = errors;
-if(!(typeof data5.unitPrice == "number")){
-validate24.errors = [{instancePath:instancePath+"/items/" + i0+"/unitPrice",schemaPath:"#/components/schemas/CustomerOrderItemDto/properties/unitPrice/type",keyword:"type",params:{type: "number"},message:"must be number"}];
-return false;
-}
-var valid4 = _errs28 === errors;
-}
-else {
-var valid4 = true;
-}
-if(valid4){
-if(data5.lineTotal !== undefined){
-const _errs30 = errors;
-if(!(typeof data5.lineTotal == "number")){
-validate24.errors = [{instancePath:instancePath+"/items/" + i0+"/lineTotal",schemaPath:"#/components/schemas/CustomerOrderItemDto/properties/lineTotal/type",keyword:"type",params:{type: "number"},message:"must be number"}];
-return false;
-}
-var valid4 = _errs30 === errors;
-}
-else {
-var valid4 = true;
-}
-}
-}
-}
-}
-}
-}
-else {
-validate24.errors = [{instancePath:instancePath+"/items/" + i0,schemaPath:"#/components/schemas/CustomerOrderItemDto/type",keyword:"type",params:{type: "object"},message:"must be object"}];
-return false;
-}
-}
-var valid2 = _errs15 === errors;
-if(!valid2){
-break;
-}
-}
-}
-else {
-validate24.errors = [{instancePath:instancePath+"/items",schemaPath:"#/properties/items/type",keyword:"type",params:{type: "array"},message:"must be array"}];
-return false;
-}
-}
-var valid0 = _errs13 === errors;
-}
-else {
-var valid0 = true;
-}
-if(valid0){
-if(data.itemsAmount !== undefined){
-const _errs32 = errors;
-if(!(typeof data.itemsAmount == "number")){
-validate24.errors = [{instancePath:instancePath+"/itemsAmount",schemaPath:"#/properties/itemsAmount/type",keyword:"type",params:{type: "number"},message:"must be number"}];
-return false;
-}
-var valid0 = _errs32 === errors;
-}
-else {
-var valid0 = true;
-}
-if(valid0){
-if(data.deliveryFee !== undefined){
-let data12 = data.deliveryFee;
-const _errs34 = errors;
-const _errs35 = errors;
-let valid6 = false;
-const _errs36 = errors;
-if(!(typeof data12 == "number")){
-const err6 = {instancePath:instancePath+"/deliveryFee",schemaPath:"#/properties/deliveryFee/anyOf/0/type",keyword:"type",params:{type: "number"},message:"must be number"};
-if(vErrors === null){
-vErrors = [err6];
-}
-else {
-vErrors.push(err6);
-}
-errors++;
-}
-var _valid2 = _errs36 === errors;
-valid6 = valid6 || _valid2;
-if(!valid6){
-const _errs38 = errors;
-if(data12 !== null){
-const err7 = {instancePath:instancePath+"/deliveryFee",schemaPath:"#/properties/deliveryFee/anyOf/1/type",keyword:"type",params:{type: "null"},message:"must be null"};
-if(vErrors === null){
-vErrors = [err7];
-}
-else {
-vErrors.push(err7);
-}
-errors++;
-}
-var _valid2 = _errs38 === errors;
-valid6 = valid6 || _valid2;
-}
-if(!valid6){
-const err8 = {instancePath:instancePath+"/deliveryFee",schemaPath:"#/properties/deliveryFee/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
-if(vErrors === null){
-vErrors = [err8];
-}
-else {
-vErrors.push(err8);
-}
-errors++;
-validate24.errors = vErrors;
-return false;
-}
-else {
-errors = _errs35;
-if(vErrors !== null){
-if(_errs35){
-vErrors.length = _errs35;
-}
-else {
-vErrors = null;
-}
-}
-}
-var valid0 = _errs34 === errors;
-}
-else {
-var valid0 = true;
-}
-if(valid0){
-if(data.totalAmount !== undefined){
-let data13 = data.totalAmount;
-const _errs40 = errors;
-const _errs41 = errors;
-let valid7 = false;
-const _errs42 = errors;
-if(!(typeof data13 == "number")){
-const err9 = {instancePath:instancePath+"/totalAmount",schemaPath:"#/properties/totalAmount/anyOf/0/type",keyword:"type",params:{type: "number"},message:"must be number"};
-if(vErrors === null){
-vErrors = [err9];
-}
-else {
-vErrors.push(err9);
-}
-errors++;
-}
-var _valid3 = _errs42 === errors;
-valid7 = valid7 || _valid3;
-if(!valid7){
-const _errs44 = errors;
-if(data13 !== null){
-const err10 = {instancePath:instancePath+"/totalAmount",schemaPath:"#/properties/totalAmount/anyOf/1/type",keyword:"type",params:{type: "null"},message:"must be null"};
-if(vErrors === null){
-vErrors = [err10];
-}
-else {
-vErrors.push(err10);
-}
-errors++;
-}
-var _valid3 = _errs44 === errors;
-valid7 = valid7 || _valid3;
-}
-if(!valid7){
-const err11 = {instancePath:instancePath+"/totalAmount",schemaPath:"#/properties/totalAmount/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
-if(vErrors === null){
-vErrors = [err11];
-}
-else {
-vErrors.push(err11);
-}
-errors++;
-validate24.errors = vErrors;
-return false;
-}
-else {
-errors = _errs41;
-if(vErrors !== null){
-if(_errs41){
-vErrors.length = _errs41;
-}
-else {
-vErrors = null;
-}
-}
-}
-var valid0 = _errs40 === errors;
-}
-else {
-var valid0 = true;
-}
-if(valid0){
-if(data.parcels !== undefined){
-let data14 = data.parcels;
-const _errs46 = errors;
-if(errors === _errs46){
-if(Array.isArray(data14)){
-var valid8 = true;
-const len1 = data14.length;
-for(let i1=0; i1<len1; i1++){
-let data15 = data14[i1];
-const _errs48 = errors;
-const _errs49 = errors;
-if(errors === _errs49){
-if(data15 && typeof data15 == "object" && !Array.isArray(data15)){
-let missing2;
-if(((data15.trackingNumber === undefined) && (missing2 = "trackingNumber")) || ((data15.trackingUrl === undefined) && (missing2 = "trackingUrl"))){
-validate24.errors = [{instancePath:instancePath+"/parcels/" + i1,schemaPath:"#/components/schemas/CustomerOrderParcelDto/required",keyword:"required",params:{missingProperty: missing2},message:"must have required property '"+missing2+"'"}];
-return false;
-}
-else {
-if(data15.trackingNumber !== undefined){
-let data16 = data15.trackingNumber;
-const _errs51 = errors;
-const _errs52 = errors;
-let valid11 = false;
-const _errs53 = errors;
-if(typeof data16 !== "string"){
-const err12 = {instancePath:instancePath+"/parcels/" + i1+"/trackingNumber",schemaPath:"#/components/schemas/CustomerOrderParcelDto/properties/trackingNumber/anyOf/0/type",keyword:"type",params:{type: "string"},message:"must be string"};
-if(vErrors === null){
-vErrors = [err12];
-}
-else {
-vErrors.push(err12);
-}
-errors++;
-}
-var _valid4 = _errs53 === errors;
-valid11 = valid11 || _valid4;
-if(!valid11){
-const _errs55 = errors;
-if(data16 !== null){
-const err13 = {instancePath:instancePath+"/parcels/" + i1+"/trackingNumber",schemaPath:"#/components/schemas/CustomerOrderParcelDto/properties/trackingNumber/anyOf/1/type",keyword:"type",params:{type: "null"},message:"must be null"};
-if(vErrors === null){
-vErrors = [err13];
-}
-else {
-vErrors.push(err13);
-}
-errors++;
-}
-var _valid4 = _errs55 === errors;
-valid11 = valid11 || _valid4;
-}
-if(!valid11){
-const err14 = {instancePath:instancePath+"/parcels/" + i1+"/trackingNumber",schemaPath:"#/components/schemas/CustomerOrderParcelDto/properties/trackingNumber/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
-if(vErrors === null){
-vErrors = [err14];
-}
-else {
-vErrors.push(err14);
-}
-errors++;
-validate24.errors = vErrors;
-return false;
-}
-else {
-errors = _errs52;
-if(vErrors !== null){
-if(_errs52){
-vErrors.length = _errs52;
-}
-else {
-vErrors = null;
-}
-}
-}
-var valid10 = _errs51 === errors;
-}
-else {
-var valid10 = true;
-}
-if(valid10){
-if(data15.trackingUrl !== undefined){
-let data17 = data15.trackingUrl;
-const _errs57 = errors;
-const _errs58 = errors;
-let valid12 = false;
-const _errs59 = errors;
-if(typeof data17 !== "string"){
-const err15 = {instancePath:instancePath+"/parcels/" + i1+"/trackingUrl",schemaPath:"#/components/schemas/CustomerOrderParcelDto/properties/trackingUrl/anyOf/0/type",keyword:"type",params:{type: "string"},message:"must be string"};
-if(vErrors === null){
-vErrors = [err15];
-}
-else {
-vErrors.push(err15);
-}
-errors++;
-}
-var _valid5 = _errs59 === errors;
-valid12 = valid12 || _valid5;
-if(!valid12){
-const _errs61 = errors;
-if(data17 !== null){
-const err16 = {instancePath:instancePath+"/parcels/" + i1+"/trackingUrl",schemaPath:"#/components/schemas/CustomerOrderParcelDto/properties/trackingUrl/anyOf/1/type",keyword:"type",params:{type: "null"},message:"must be null"};
-if(vErrors === null){
-vErrors = [err16];
-}
-else {
-vErrors.push(err16);
-}
-errors++;
-}
-var _valid5 = _errs61 === errors;
-valid12 = valid12 || _valid5;
-}
-if(!valid12){
-const err17 = {instancePath:instancePath+"/parcels/" + i1+"/trackingUrl",schemaPath:"#/components/schemas/CustomerOrderParcelDto/properties/trackingUrl/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
-if(vErrors === null){
-vErrors = [err17];
-}
-else {
-vErrors.push(err17);
-}
-errors++;
-validate24.errors = vErrors;
-return false;
-}
-else {
-errors = _errs58;
-if(vErrors !== null){
-if(_errs58){
-vErrors.length = _errs58;
-}
-else {
-vErrors = null;
-}
-}
-}
-var valid10 = _errs57 === errors;
-}
-else {
-var valid10 = true;
-}
-}
-}
-}
-else {
-validate24.errors = [{instancePath:instancePath+"/parcels/" + i1,schemaPath:"#/components/schemas/CustomerOrderParcelDto/type",keyword:"type",params:{type: "object"},message:"must be object"}];
-return false;
-}
-}
-var valid8 = _errs48 === errors;
-if(!valid8){
-break;
-}
-}
-}
-else {
-validate24.errors = [{instancePath:instancePath+"/parcels",schemaPath:"#/properties/parcels/type",keyword:"type",params:{type: "array"},message:"must be array"}];
-return false;
-}
-}
-var valid0 = _errs46 === errors;
-}
-else {
-var valid0 = true;
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-else {
-validate24.errors = [{instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"}];
-return false;
-}
-}
-validate24.errors = vErrors;
-return errors === 0;
-}
-
-
-function validate23(data, {instancePath="", parentData, parentDataProperty, rootData=data}={}){
-let vErrors = null;
-let errors = 0;
-if(errors === 0){
-if(data && typeof data == "object" && !Array.isArray(data)){
-let missing0;
-if((((((data.items === undefined) && (missing0 = "items")) || ((data.total === undefined) && (missing0 = "total"))) || ((data.page === undefined) && (missing0 = "page"))) || ((data.limit === undefined) && (missing0 = "limit"))) || ((data.totalPages === undefined) && (missing0 = "totalPages"))){
-validate23.errors = [{instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: missing0},message:"must have required property '"+missing0+"'"}];
-return false;
-}
-else {
-if(data.items !== undefined){
-let data0 = data.items;
-const _errs1 = errors;
-if(errors === _errs1){
-if(Array.isArray(data0)){
-var valid1 = true;
-const len0 = data0.length;
-for(let i0=0; i0<len0; i0++){
-const _errs3 = errors;
-if(!(validate24(data0[i0], {instancePath:instancePath+"/items/" + i0,parentData:data0,parentDataProperty:i0,rootData}))){
-vErrors = vErrors === null ? validate24.errors : vErrors.concat(validate24.errors);
-errors = vErrors.length;
-}
-var valid1 = _errs3 === errors;
-if(!valid1){
-break;
-}
-}
-}
-else {
-validate23.errors = [{instancePath:instancePath+"/items",schemaPath:"#/properties/items/type",keyword:"type",params:{type: "array"},message:"must be array"}];
-return false;
-}
-}
-var valid0 = _errs1 === errors;
-}
-else {
-var valid0 = true;
-}
-if(valid0){
-if(data.total !== undefined){
-const _errs4 = errors;
-if(!(typeof data.total == "number")){
-validate23.errors = [{instancePath:instancePath+"/total",schemaPath:"#/properties/total/type",keyword:"type",params:{type: "number"},message:"must be number"}];
-return false;
-}
-var valid0 = _errs4 === errors;
-}
-else {
-var valid0 = true;
-}
-if(valid0){
-if(data.page !== undefined){
-const _errs6 = errors;
-if(!(typeof data.page == "number")){
-validate23.errors = [{instancePath:instancePath+"/page",schemaPath:"#/properties/page/type",keyword:"type",params:{type: "number"},message:"must be number"}];
-return false;
-}
-var valid0 = _errs6 === errors;
-}
-else {
-var valid0 = true;
-}
-if(valid0){
-if(data.limit !== undefined){
-const _errs8 = errors;
-if(!(typeof data.limit == "number")){
-validate23.errors = [{instancePath:instancePath+"/limit",schemaPath:"#/properties/limit/type",keyword:"type",params:{type: "number"},message:"must be number"}];
-return false;
-}
-var valid0 = _errs8 === errors;
-}
-else {
-var valid0 = true;
-}
-if(valid0){
-if(data.totalPages !== undefined){
-const _errs10 = errors;
-if(!(typeof data.totalPages == "number")){
-validate23.errors = [{instancePath:instancePath+"/totalPages",schemaPath:"#/properties/totalPages/type",keyword:"type",params:{type: "number"},message:"must be number"}];
-return false;
-}
-var valid0 = _errs10 === errors;
-}
-else {
-var valid0 = true;
-}
-}
 }
 }
 }
@@ -3384,7 +2718,65 @@ validate23.errors = vErrors;
 return errors === 0;
 }
 
-export const validateCustomerOrderDto = validate26;
+export const validateOtpSendResultDto = validate24;
+const schema29 = {"type":"object","properties":{"expiresIn":{"type":"number","description":"Kod necha soniya amal qiladi"},"delivery":{"type":"string","enum":["SENT","DELAYED"],"description":"DELAYED — SMS provayder javob bermadi, server qayta yuboradi"}},"required":["expiresIn","delivery"]};
+
+function validate24(data, {instancePath="", parentData, parentDataProperty, rootData=data}={}){
+let vErrors = null;
+let errors = 0;
+if(errors === 0){
+if(data && typeof data == "object" && !Array.isArray(data)){
+let missing0;
+if(((data.expiresIn === undefined) && (missing0 = "expiresIn")) || ((data.delivery === undefined) && (missing0 = "delivery"))){
+validate24.errors = [{instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: missing0},message:"must have required property '"+missing0+"'"}];
+return false;
+}
+else {
+if(data.expiresIn !== undefined){
+const _errs1 = errors;
+if(!(typeof data.expiresIn == "number")){
+validate24.errors = [{instancePath:instancePath+"/expiresIn",schemaPath:"#/properties/expiresIn/type",keyword:"type",params:{type: "number"},message:"must be number"}];
+return false;
+}
+var valid0 = _errs1 === errors;
+}
+else {
+var valid0 = true;
+}
+if(valid0){
+if(data.delivery !== undefined){
+let data1 = data.delivery;
+const _errs3 = errors;
+if(typeof data1 !== "string"){
+validate24.errors = [{instancePath:instancePath+"/delivery",schemaPath:"#/properties/delivery/type",keyword:"type",params:{type: "string"},message:"must be string"}];
+return false;
+}
+if(!((data1 === "SENT") || (data1 === "DELAYED"))){
+validate24.errors = [{instancePath:instancePath+"/delivery",schemaPath:"#/properties/delivery/enum",keyword:"enum",params:{allowedValues: schema29.properties.delivery.enum},message:"must be equal to one of the allowed values"}];
+return false;
+}
+var valid0 = _errs3 === errors;
+}
+else {
+var valid0 = true;
+}
+}
+}
+}
+else {
+validate24.errors = [{instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"}];
+return false;
+}
+}
+validate24.errors = vErrors;
+return errors === 0;
+}
+
+export const validateCustomerOrdersPageDto = validate25;
+const schema30 = {"type":"object","properties":{"items":{"type":"array","items":{"$ref":"#/components/schemas/CustomerOrderDto"}},"total":{"type":"number"},"page":{"type":"number"},"limit":{"type":"number"},"totalPages":{"type":"number"}},"required":["items","total","page","limit","totalPages"]};
+const schema31 = {"type":"object","properties":{"id":{"type":"string","description":"Ariza raqami — `POST /storefront/orders` javobidagi `leadId` bilan bir xil; `:id` shu"},"orderNumber":{"anyOf":[{"type":"string","description":"Buyurtma raqami (SMS dagi); null — buyurtma hali ochilmagan"},{"type":"null"}]},"createdAt":{"type":"string","format":"date-time"},"status":{"type":"string","enum":["PENDING","CONFIRMED","PREPARING","IN_TRANSIT","DELIVERED","RETURN_REQUESTED","RETURNED","CANCELLED","NO_CONTACT"]},"items":{"type":"array","items":{"$ref":"#/components/schemas/CustomerOrderItemDto"}},"itemsAmount":{"type":"number","description":"Tovarlar jami, so‘m (yetkazishsiz)"},"deliveryFee":{"anyOf":[{"type":"number","description":"Yetkazish, so‘m; null — buyurtma hali ochilmagan"},{"type":"null"}]},"totalAmount":{"anyOf":[{"type":"number","description":"Jami to‘lanadigan summa, so‘m; null — buyurtma hali ochilmagan"},{"type":"null"}]},"parcels":{"description":"Posilkalar (og‘ir buyurtmada ikkita bo‘lishi mumkin); buyurtma ochilmagan bo‘lsa bo‘sh","type":"array","items":{"$ref":"#/components/schemas/CustomerOrderParcelDto"}}},"required":["id","orderNumber","createdAt","status","items","itemsAmount","deliveryFee","totalAmount","parcels"]};
+const schema32 = {"type":"object","properties":{"productId":{"type":"string"},"name":{"anyOf":[{"type":"string","description":"null — nom hozir olinmadi (faqat `orderNumber` null bo‘lganda)"},{"type":"null"}]},"quantity":{"type":"number"},"unitPrice":{"type":"number","description":"Bir dona narxi, so‘m"},"lineTotal":{"type":"number"}},"required":["productId","name","quantity","unitPrice","lineTotal"]};
+const schema33 = {"type":"object","properties":{"trackingNumber":{"anyOf":[{"type":"string","description":"Elchi trek raqami (SMS dagi bilan bir xil); null — posilka hali ochilmagan"},{"type":"null"}]},"trackingUrl":{"anyOf":[{"type":"string"},{"type":"null"}]}},"required":["trackingNumber","trackingUrl"]};
 
 function validate26(data, {instancePath="", parentData, parentDataProperty, rootData=data}={}){
 let vErrors = null;
@@ -3495,7 +2887,7 @@ validate26.errors = [{instancePath:instancePath+"/status",schemaPath:"#/properti
 return false;
 }
 if(!(((((((((data3 === "PENDING") || (data3 === "CONFIRMED")) || (data3 === "PREPARING")) || (data3 === "IN_TRANSIT")) || (data3 === "DELIVERED")) || (data3 === "RETURN_REQUESTED")) || (data3 === "RETURNED")) || (data3 === "CANCELLED")) || (data3 === "NO_CONTACT"))){
-validate26.errors = [{instancePath:instancePath+"/status",schemaPath:"#/properties/status/enum",keyword:"enum",params:{allowedValues: schema30.properties.status.enum},message:"must be equal to one of the allowed values"}];
+validate26.errors = [{instancePath:instancePath+"/status",schemaPath:"#/properties/status/enum",keyword:"enum",params:{allowedValues: schema31.properties.status.enum},message:"must be equal to one of the allowed values"}];
 return false;
 }
 var valid0 = _errs11 === errors;
@@ -3981,25 +3373,41 @@ validate26.errors = vErrors;
 return errors === 0;
 }
 
-export const validateCustomerOrderRepeatedDto = validate27;
-const schema36 = {"type":"object","properties":{"id":{"type":"string","description":"Ariza raqami — `GET /customer/orders/:id` uchun"},"confirmMode":{"type":"string","enum":["CALL","SMS"],"description":"Haqiqiy tasdiqlash usuli (BE-34 qoidalari)"},"merged":{"type":"boolean","description":"true — ochiq ariza yoki buyurtma bor: yangisi ochilmadi, `id` — o‘shaniki; yuborilgan `contact` unga qo‘llanmaydi"}},"required":["id","confirmMode","merged"]};
 
-function validate27(data, {instancePath="", parentData, parentDataProperty, rootData=data}={}){
+function validate25(data, {instancePath="", parentData, parentDataProperty, rootData=data}={}){
 let vErrors = null;
 let errors = 0;
 if(errors === 0){
 if(data && typeof data == "object" && !Array.isArray(data)){
 let missing0;
-if((((data.id === undefined) && (missing0 = "id")) || ((data.confirmMode === undefined) && (missing0 = "confirmMode"))) || ((data.merged === undefined) && (missing0 = "merged"))){
-validate27.errors = [{instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: missing0},message:"must have required property '"+missing0+"'"}];
+if((((((data.items === undefined) && (missing0 = "items")) || ((data.total === undefined) && (missing0 = "total"))) || ((data.page === undefined) && (missing0 = "page"))) || ((data.limit === undefined) && (missing0 = "limit"))) || ((data.totalPages === undefined) && (missing0 = "totalPages"))){
+validate25.errors = [{instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: missing0},message:"must have required property '"+missing0+"'"}];
 return false;
 }
 else {
-if(data.id !== undefined){
+if(data.items !== undefined){
+let data0 = data.items;
 const _errs1 = errors;
-if(typeof data.id !== "string"){
-validate27.errors = [{instancePath:instancePath+"/id",schemaPath:"#/properties/id/type",keyword:"type",params:{type: "string"},message:"must be string"}];
+if(errors === _errs1){
+if(Array.isArray(data0)){
+var valid1 = true;
+const len0 = data0.length;
+for(let i0=0; i0<len0; i0++){
+const _errs3 = errors;
+if(!(validate26(data0[i0], {instancePath:instancePath+"/items/" + i0,parentData:data0,parentDataProperty:i0,rootData}))){
+vErrors = vErrors === null ? validate26.errors : vErrors.concat(validate26.errors);
+errors = vErrors.length;
+}
+var valid1 = _errs3 === errors;
+if(!valid1){
+break;
+}
+}
+}
+else {
+validate25.errors = [{instancePath:instancePath+"/items",schemaPath:"#/properties/items/type",keyword:"type",params:{type: "array"},message:"must be array"}];
 return false;
+}
 }
 var valid0 = _errs1 === errors;
 }
@@ -4007,30 +3415,49 @@ else {
 var valid0 = true;
 }
 if(valid0){
-if(data.confirmMode !== undefined){
-let data1 = data.confirmMode;
-const _errs3 = errors;
-if(typeof data1 !== "string"){
-validate27.errors = [{instancePath:instancePath+"/confirmMode",schemaPath:"#/properties/confirmMode/type",keyword:"type",params:{type: "string"},message:"must be string"}];
+if(data.total !== undefined){
+const _errs4 = errors;
+if(!(typeof data.total == "number")){
+validate25.errors = [{instancePath:instancePath+"/total",schemaPath:"#/properties/total/type",keyword:"type",params:{type: "number"},message:"must be number"}];
 return false;
 }
-if(!((data1 === "CALL") || (data1 === "SMS"))){
-validate27.errors = [{instancePath:instancePath+"/confirmMode",schemaPath:"#/properties/confirmMode/enum",keyword:"enum",params:{allowedValues: schema36.properties.confirmMode.enum},message:"must be equal to one of the allowed values"}];
-return false;
-}
-var valid0 = _errs3 === errors;
+var valid0 = _errs4 === errors;
 }
 else {
 var valid0 = true;
 }
 if(valid0){
-if(data.merged !== undefined){
-const _errs5 = errors;
-if(typeof data.merged !== "boolean"){
-validate27.errors = [{instancePath:instancePath+"/merged",schemaPath:"#/properties/merged/type",keyword:"type",params:{type: "boolean"},message:"must be boolean"}];
+if(data.page !== undefined){
+const _errs6 = errors;
+if(!(typeof data.page == "number")){
+validate25.errors = [{instancePath:instancePath+"/page",schemaPath:"#/properties/page/type",keyword:"type",params:{type: "number"},message:"must be number"}];
 return false;
 }
-var valid0 = _errs5 === errors;
+var valid0 = _errs6 === errors;
+}
+else {
+var valid0 = true;
+}
+if(valid0){
+if(data.limit !== undefined){
+const _errs8 = errors;
+if(!(typeof data.limit == "number")){
+validate25.errors = [{instancePath:instancePath+"/limit",schemaPath:"#/properties/limit/type",keyword:"type",params:{type: "number"},message:"must be number"}];
+return false;
+}
+var valid0 = _errs8 === errors;
+}
+else {
+var valid0 = true;
+}
+if(valid0){
+if(data.totalPages !== undefined){
+const _errs10 = errors;
+if(!(typeof data.totalPages == "number")){
+validate25.errors = [{instancePath:instancePath+"/totalPages",schemaPath:"#/properties/totalPages/type",keyword:"type",params:{type: "number"},message:"must be number"}];
+return false;
+}
+var valid0 = _errs10 === errors;
 }
 else {
 var valid0 = true;
@@ -4039,17 +3466,18 @@ var valid0 = true;
 }
 }
 }
+}
+}
 else {
-validate27.errors = [{instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"}];
+validate25.errors = [{instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"}];
 return false;
 }
 }
-validate27.errors = vErrors;
+validate25.errors = vErrors;
 return errors === 0;
 }
 
-export const validateMarketingConsentTextDto = validate28;
-const schema37 = {"type":"object","properties":{"version":{"type":"string"},"text":{"type":"string","description":"Formada katakcha yonida ko‘rsatiladigan matn"},"provisional":{"type":"boolean","description":"true — vaqtinchalik matn (yurist matni EQ-29 kelguncha) [taklif]"}},"required":["version","text","provisional"]};
+export const validateCustomerOrderDto = validate28;
 
 function validate28(data, {instancePath="", parentData, parentDataProperty, rootData=data}={}){
 let vErrors = null;
@@ -4057,15 +3485,15 @@ let errors = 0;
 if(errors === 0){
 if(data && typeof data == "object" && !Array.isArray(data)){
 let missing0;
-if((((data.version === undefined) && (missing0 = "version")) || ((data.text === undefined) && (missing0 = "text"))) || ((data.provisional === undefined) && (missing0 = "provisional"))){
+if((((((((((data.id === undefined) && (missing0 = "id")) || ((data.orderNumber === undefined) && (missing0 = "orderNumber"))) || ((data.createdAt === undefined) && (missing0 = "createdAt"))) || ((data.status === undefined) && (missing0 = "status"))) || ((data.items === undefined) && (missing0 = "items"))) || ((data.itemsAmount === undefined) && (missing0 = "itemsAmount"))) || ((data.deliveryFee === undefined) && (missing0 = "deliveryFee"))) || ((data.totalAmount === undefined) && (missing0 = "totalAmount"))) || ((data.parcels === undefined) && (missing0 = "parcels"))){
 validate28.errors = [{instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: missing0},message:"must have required property '"+missing0+"'"}];
 return false;
 }
 else {
-if(data.version !== undefined){
+if(data.id !== undefined){
 const _errs1 = errors;
-if(typeof data.version !== "string"){
-validate28.errors = [{instancePath:instancePath+"/version",schemaPath:"#/properties/version/type",keyword:"type",params:{type: "string"},message:"must be string"}];
+if(typeof data.id !== "string"){
+validate28.errors = [{instancePath:instancePath+"/id",schemaPath:"#/properties/id/type",keyword:"type",params:{type: "string"},message:"must be string"}];
 return false;
 }
 var valid0 = _errs1 === errors;
@@ -4074,11 +3502,61 @@ else {
 var valid0 = true;
 }
 if(valid0){
-if(data.text !== undefined){
+if(data.orderNumber !== undefined){
+let data1 = data.orderNumber;
 const _errs3 = errors;
-if(typeof data.text !== "string"){
-validate28.errors = [{instancePath:instancePath+"/text",schemaPath:"#/properties/text/type",keyword:"type",params:{type: "string"},message:"must be string"}];
+const _errs4 = errors;
+let valid1 = false;
+const _errs5 = errors;
+if(typeof data1 !== "string"){
+const err0 = {instancePath:instancePath+"/orderNumber",schemaPath:"#/properties/orderNumber/anyOf/0/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err0];
+}
+else {
+vErrors.push(err0);
+}
+errors++;
+}
+var _valid0 = _errs5 === errors;
+valid1 = valid1 || _valid0;
+if(!valid1){
+const _errs7 = errors;
+if(data1 !== null){
+const err1 = {instancePath:instancePath+"/orderNumber",schemaPath:"#/properties/orderNumber/anyOf/1/type",keyword:"type",params:{type: "null"},message:"must be null"};
+if(vErrors === null){
+vErrors = [err1];
+}
+else {
+vErrors.push(err1);
+}
+errors++;
+}
+var _valid0 = _errs7 === errors;
+valid1 = valid1 || _valid0;
+}
+if(!valid1){
+const err2 = {instancePath:instancePath+"/orderNumber",schemaPath:"#/properties/orderNumber/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+if(vErrors === null){
+vErrors = [err2];
+}
+else {
+vErrors.push(err2);
+}
+errors++;
+validate28.errors = vErrors;
 return false;
+}
+else {
+errors = _errs4;
+if(vErrors !== null){
+if(_errs4){
+vErrors.length = _errs4;
+}
+else {
+vErrors = null;
+}
+}
 }
 var valid0 = _errs3 === errors;
 }
@@ -4086,16 +3564,502 @@ else {
 var valid0 = true;
 }
 if(valid0){
-if(data.provisional !== undefined){
-const _errs5 = errors;
-if(typeof data.provisional !== "boolean"){
-validate28.errors = [{instancePath:instancePath+"/provisional",schemaPath:"#/properties/provisional/type",keyword:"type",params:{type: "boolean"},message:"must be boolean"}];
+if(data.createdAt !== undefined){
+const _errs9 = errors;
+if(errors === _errs9){
+if(errors === _errs9){
+if(!(typeof data.createdAt === "string")){
+validate28.errors = [{instancePath:instancePath+"/createdAt",schemaPath:"#/properties/createdAt/type",keyword:"type",params:{type: "string"},message:"must be string"}];
 return false;
 }
-var valid0 = _errs5 === errors;
+}
+}
+var valid0 = _errs9 === errors;
 }
 else {
 var valid0 = true;
+}
+if(valid0){
+if(data.status !== undefined){
+let data3 = data.status;
+const _errs11 = errors;
+if(typeof data3 !== "string"){
+validate28.errors = [{instancePath:instancePath+"/status",schemaPath:"#/properties/status/type",keyword:"type",params:{type: "string"},message:"must be string"}];
+return false;
+}
+if(!(((((((((data3 === "PENDING") || (data3 === "CONFIRMED")) || (data3 === "PREPARING")) || (data3 === "IN_TRANSIT")) || (data3 === "DELIVERED")) || (data3 === "RETURN_REQUESTED")) || (data3 === "RETURNED")) || (data3 === "CANCELLED")) || (data3 === "NO_CONTACT"))){
+validate28.errors = [{instancePath:instancePath+"/status",schemaPath:"#/properties/status/enum",keyword:"enum",params:{allowedValues: schema31.properties.status.enum},message:"must be equal to one of the allowed values"}];
+return false;
+}
+var valid0 = _errs11 === errors;
+}
+else {
+var valid0 = true;
+}
+if(valid0){
+if(data.items !== undefined){
+let data4 = data.items;
+const _errs13 = errors;
+if(errors === _errs13){
+if(Array.isArray(data4)){
+var valid2 = true;
+const len0 = data4.length;
+for(let i0=0; i0<len0; i0++){
+let data5 = data4[i0];
+const _errs15 = errors;
+const _errs16 = errors;
+if(errors === _errs16){
+if(data5 && typeof data5 == "object" && !Array.isArray(data5)){
+let missing1;
+if((((((data5.productId === undefined) && (missing1 = "productId")) || ((data5.name === undefined) && (missing1 = "name"))) || ((data5.quantity === undefined) && (missing1 = "quantity"))) || ((data5.unitPrice === undefined) && (missing1 = "unitPrice"))) || ((data5.lineTotal === undefined) && (missing1 = "lineTotal"))){
+validate28.errors = [{instancePath:instancePath+"/items/" + i0,schemaPath:"#/components/schemas/CustomerOrderItemDto/required",keyword:"required",params:{missingProperty: missing1},message:"must have required property '"+missing1+"'"}];
+return false;
+}
+else {
+if(data5.productId !== undefined){
+const _errs18 = errors;
+if(typeof data5.productId !== "string"){
+validate28.errors = [{instancePath:instancePath+"/items/" + i0+"/productId",schemaPath:"#/components/schemas/CustomerOrderItemDto/properties/productId/type",keyword:"type",params:{type: "string"},message:"must be string"}];
+return false;
+}
+var valid4 = _errs18 === errors;
+}
+else {
+var valid4 = true;
+}
+if(valid4){
+if(data5.name !== undefined){
+let data7 = data5.name;
+const _errs20 = errors;
+const _errs21 = errors;
+let valid5 = false;
+const _errs22 = errors;
+if(typeof data7 !== "string"){
+const err3 = {instancePath:instancePath+"/items/" + i0+"/name",schemaPath:"#/components/schemas/CustomerOrderItemDto/properties/name/anyOf/0/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err3];
+}
+else {
+vErrors.push(err3);
+}
+errors++;
+}
+var _valid1 = _errs22 === errors;
+valid5 = valid5 || _valid1;
+if(!valid5){
+const _errs24 = errors;
+if(data7 !== null){
+const err4 = {instancePath:instancePath+"/items/" + i0+"/name",schemaPath:"#/components/schemas/CustomerOrderItemDto/properties/name/anyOf/1/type",keyword:"type",params:{type: "null"},message:"must be null"};
+if(vErrors === null){
+vErrors = [err4];
+}
+else {
+vErrors.push(err4);
+}
+errors++;
+}
+var _valid1 = _errs24 === errors;
+valid5 = valid5 || _valid1;
+}
+if(!valid5){
+const err5 = {instancePath:instancePath+"/items/" + i0+"/name",schemaPath:"#/components/schemas/CustomerOrderItemDto/properties/name/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+if(vErrors === null){
+vErrors = [err5];
+}
+else {
+vErrors.push(err5);
+}
+errors++;
+validate28.errors = vErrors;
+return false;
+}
+else {
+errors = _errs21;
+if(vErrors !== null){
+if(_errs21){
+vErrors.length = _errs21;
+}
+else {
+vErrors = null;
+}
+}
+}
+var valid4 = _errs20 === errors;
+}
+else {
+var valid4 = true;
+}
+if(valid4){
+if(data5.quantity !== undefined){
+const _errs26 = errors;
+if(!(typeof data5.quantity == "number")){
+validate28.errors = [{instancePath:instancePath+"/items/" + i0+"/quantity",schemaPath:"#/components/schemas/CustomerOrderItemDto/properties/quantity/type",keyword:"type",params:{type: "number"},message:"must be number"}];
+return false;
+}
+var valid4 = _errs26 === errors;
+}
+else {
+var valid4 = true;
+}
+if(valid4){
+if(data5.unitPrice !== undefined){
+const _errs28 = errors;
+if(!(typeof data5.unitPrice == "number")){
+validate28.errors = [{instancePath:instancePath+"/items/" + i0+"/unitPrice",schemaPath:"#/components/schemas/CustomerOrderItemDto/properties/unitPrice/type",keyword:"type",params:{type: "number"},message:"must be number"}];
+return false;
+}
+var valid4 = _errs28 === errors;
+}
+else {
+var valid4 = true;
+}
+if(valid4){
+if(data5.lineTotal !== undefined){
+const _errs30 = errors;
+if(!(typeof data5.lineTotal == "number")){
+validate28.errors = [{instancePath:instancePath+"/items/" + i0+"/lineTotal",schemaPath:"#/components/schemas/CustomerOrderItemDto/properties/lineTotal/type",keyword:"type",params:{type: "number"},message:"must be number"}];
+return false;
+}
+var valid4 = _errs30 === errors;
+}
+else {
+var valid4 = true;
+}
+}
+}
+}
+}
+}
+}
+else {
+validate28.errors = [{instancePath:instancePath+"/items/" + i0,schemaPath:"#/components/schemas/CustomerOrderItemDto/type",keyword:"type",params:{type: "object"},message:"must be object"}];
+return false;
+}
+}
+var valid2 = _errs15 === errors;
+if(!valid2){
+break;
+}
+}
+}
+else {
+validate28.errors = [{instancePath:instancePath+"/items",schemaPath:"#/properties/items/type",keyword:"type",params:{type: "array"},message:"must be array"}];
+return false;
+}
+}
+var valid0 = _errs13 === errors;
+}
+else {
+var valid0 = true;
+}
+if(valid0){
+if(data.itemsAmount !== undefined){
+const _errs32 = errors;
+if(!(typeof data.itemsAmount == "number")){
+validate28.errors = [{instancePath:instancePath+"/itemsAmount",schemaPath:"#/properties/itemsAmount/type",keyword:"type",params:{type: "number"},message:"must be number"}];
+return false;
+}
+var valid0 = _errs32 === errors;
+}
+else {
+var valid0 = true;
+}
+if(valid0){
+if(data.deliveryFee !== undefined){
+let data12 = data.deliveryFee;
+const _errs34 = errors;
+const _errs35 = errors;
+let valid6 = false;
+const _errs36 = errors;
+if(!(typeof data12 == "number")){
+const err6 = {instancePath:instancePath+"/deliveryFee",schemaPath:"#/properties/deliveryFee/anyOf/0/type",keyword:"type",params:{type: "number"},message:"must be number"};
+if(vErrors === null){
+vErrors = [err6];
+}
+else {
+vErrors.push(err6);
+}
+errors++;
+}
+var _valid2 = _errs36 === errors;
+valid6 = valid6 || _valid2;
+if(!valid6){
+const _errs38 = errors;
+if(data12 !== null){
+const err7 = {instancePath:instancePath+"/deliveryFee",schemaPath:"#/properties/deliveryFee/anyOf/1/type",keyword:"type",params:{type: "null"},message:"must be null"};
+if(vErrors === null){
+vErrors = [err7];
+}
+else {
+vErrors.push(err7);
+}
+errors++;
+}
+var _valid2 = _errs38 === errors;
+valid6 = valid6 || _valid2;
+}
+if(!valid6){
+const err8 = {instancePath:instancePath+"/deliveryFee",schemaPath:"#/properties/deliveryFee/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+if(vErrors === null){
+vErrors = [err8];
+}
+else {
+vErrors.push(err8);
+}
+errors++;
+validate28.errors = vErrors;
+return false;
+}
+else {
+errors = _errs35;
+if(vErrors !== null){
+if(_errs35){
+vErrors.length = _errs35;
+}
+else {
+vErrors = null;
+}
+}
+}
+var valid0 = _errs34 === errors;
+}
+else {
+var valid0 = true;
+}
+if(valid0){
+if(data.totalAmount !== undefined){
+let data13 = data.totalAmount;
+const _errs40 = errors;
+const _errs41 = errors;
+let valid7 = false;
+const _errs42 = errors;
+if(!(typeof data13 == "number")){
+const err9 = {instancePath:instancePath+"/totalAmount",schemaPath:"#/properties/totalAmount/anyOf/0/type",keyword:"type",params:{type: "number"},message:"must be number"};
+if(vErrors === null){
+vErrors = [err9];
+}
+else {
+vErrors.push(err9);
+}
+errors++;
+}
+var _valid3 = _errs42 === errors;
+valid7 = valid7 || _valid3;
+if(!valid7){
+const _errs44 = errors;
+if(data13 !== null){
+const err10 = {instancePath:instancePath+"/totalAmount",schemaPath:"#/properties/totalAmount/anyOf/1/type",keyword:"type",params:{type: "null"},message:"must be null"};
+if(vErrors === null){
+vErrors = [err10];
+}
+else {
+vErrors.push(err10);
+}
+errors++;
+}
+var _valid3 = _errs44 === errors;
+valid7 = valid7 || _valid3;
+}
+if(!valid7){
+const err11 = {instancePath:instancePath+"/totalAmount",schemaPath:"#/properties/totalAmount/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+if(vErrors === null){
+vErrors = [err11];
+}
+else {
+vErrors.push(err11);
+}
+errors++;
+validate28.errors = vErrors;
+return false;
+}
+else {
+errors = _errs41;
+if(vErrors !== null){
+if(_errs41){
+vErrors.length = _errs41;
+}
+else {
+vErrors = null;
+}
+}
+}
+var valid0 = _errs40 === errors;
+}
+else {
+var valid0 = true;
+}
+if(valid0){
+if(data.parcels !== undefined){
+let data14 = data.parcels;
+const _errs46 = errors;
+if(errors === _errs46){
+if(Array.isArray(data14)){
+var valid8 = true;
+const len1 = data14.length;
+for(let i1=0; i1<len1; i1++){
+let data15 = data14[i1];
+const _errs48 = errors;
+const _errs49 = errors;
+if(errors === _errs49){
+if(data15 && typeof data15 == "object" && !Array.isArray(data15)){
+let missing2;
+if(((data15.trackingNumber === undefined) && (missing2 = "trackingNumber")) || ((data15.trackingUrl === undefined) && (missing2 = "trackingUrl"))){
+validate28.errors = [{instancePath:instancePath+"/parcels/" + i1,schemaPath:"#/components/schemas/CustomerOrderParcelDto/required",keyword:"required",params:{missingProperty: missing2},message:"must have required property '"+missing2+"'"}];
+return false;
+}
+else {
+if(data15.trackingNumber !== undefined){
+let data16 = data15.trackingNumber;
+const _errs51 = errors;
+const _errs52 = errors;
+let valid11 = false;
+const _errs53 = errors;
+if(typeof data16 !== "string"){
+const err12 = {instancePath:instancePath+"/parcels/" + i1+"/trackingNumber",schemaPath:"#/components/schemas/CustomerOrderParcelDto/properties/trackingNumber/anyOf/0/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err12];
+}
+else {
+vErrors.push(err12);
+}
+errors++;
+}
+var _valid4 = _errs53 === errors;
+valid11 = valid11 || _valid4;
+if(!valid11){
+const _errs55 = errors;
+if(data16 !== null){
+const err13 = {instancePath:instancePath+"/parcels/" + i1+"/trackingNumber",schemaPath:"#/components/schemas/CustomerOrderParcelDto/properties/trackingNumber/anyOf/1/type",keyword:"type",params:{type: "null"},message:"must be null"};
+if(vErrors === null){
+vErrors = [err13];
+}
+else {
+vErrors.push(err13);
+}
+errors++;
+}
+var _valid4 = _errs55 === errors;
+valid11 = valid11 || _valid4;
+}
+if(!valid11){
+const err14 = {instancePath:instancePath+"/parcels/" + i1+"/trackingNumber",schemaPath:"#/components/schemas/CustomerOrderParcelDto/properties/trackingNumber/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+if(vErrors === null){
+vErrors = [err14];
+}
+else {
+vErrors.push(err14);
+}
+errors++;
+validate28.errors = vErrors;
+return false;
+}
+else {
+errors = _errs52;
+if(vErrors !== null){
+if(_errs52){
+vErrors.length = _errs52;
+}
+else {
+vErrors = null;
+}
+}
+}
+var valid10 = _errs51 === errors;
+}
+else {
+var valid10 = true;
+}
+if(valid10){
+if(data15.trackingUrl !== undefined){
+let data17 = data15.trackingUrl;
+const _errs57 = errors;
+const _errs58 = errors;
+let valid12 = false;
+const _errs59 = errors;
+if(typeof data17 !== "string"){
+const err15 = {instancePath:instancePath+"/parcels/" + i1+"/trackingUrl",schemaPath:"#/components/schemas/CustomerOrderParcelDto/properties/trackingUrl/anyOf/0/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err15];
+}
+else {
+vErrors.push(err15);
+}
+errors++;
+}
+var _valid5 = _errs59 === errors;
+valid12 = valid12 || _valid5;
+if(!valid12){
+const _errs61 = errors;
+if(data17 !== null){
+const err16 = {instancePath:instancePath+"/parcels/" + i1+"/trackingUrl",schemaPath:"#/components/schemas/CustomerOrderParcelDto/properties/trackingUrl/anyOf/1/type",keyword:"type",params:{type: "null"},message:"must be null"};
+if(vErrors === null){
+vErrors = [err16];
+}
+else {
+vErrors.push(err16);
+}
+errors++;
+}
+var _valid5 = _errs61 === errors;
+valid12 = valid12 || _valid5;
+}
+if(!valid12){
+const err17 = {instancePath:instancePath+"/parcels/" + i1+"/trackingUrl",schemaPath:"#/components/schemas/CustomerOrderParcelDto/properties/trackingUrl/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+if(vErrors === null){
+vErrors = [err17];
+}
+else {
+vErrors.push(err17);
+}
+errors++;
+validate28.errors = vErrors;
+return false;
+}
+else {
+errors = _errs58;
+if(vErrors !== null){
+if(_errs58){
+vErrors.length = _errs58;
+}
+else {
+vErrors = null;
+}
+}
+}
+var valid10 = _errs57 === errors;
+}
+else {
+var valid10 = true;
+}
+}
+}
+}
+else {
+validate28.errors = [{instancePath:instancePath+"/parcels/" + i1,schemaPath:"#/components/schemas/CustomerOrderParcelDto/type",keyword:"type",params:{type: "object"},message:"must be object"}];
+return false;
+}
+}
+var valid8 = _errs48 === errors;
+if(!valid8){
+break;
+}
+}
+}
+else {
+validate28.errors = [{instancePath:instancePath+"/parcels",schemaPath:"#/properties/parcels/type",keyword:"type",params:{type: "array"},message:"must be array"}];
+return false;
+}
+}
+var valid0 = _errs46 === errors;
+}
+else {
+var valid0 = true;
+}
+}
+}
+}
+}
+}
 }
 }
 }
@@ -4110,8 +4074,8 @@ validate28.errors = vErrors;
 return errors === 0;
 }
 
-export const validateMarketingUnsubscribeInfoDto = validate29;
-const schema38 = {"type":"object","properties":{"phoneMasked":{"type":"string","description":"Niqoblangan raqam — mijoz o‘z raqamini taniydi"},"subscribed":{"type":"boolean","description":"Hozir reklama SMS olishga roziligi bormi"}},"required":["phoneMasked","subscribed"]};
+export const validateCustomerOrderRepeatedDto = validate29;
+const schema37 = {"type":"object","properties":{"id":{"type":"string","description":"Ariza raqami — `GET /customer/orders/:id` uchun"},"confirmMode":{"type":"string","enum":["CALL","SMS"],"description":"Haqiqiy tasdiqlash usuli (BE-34 qoidalari)"},"merged":{"type":"boolean","description":"true — ochiq ariza yoki buyurtma bor: yangisi ochilmadi, `id` — o‘shaniki; yuborilgan `contact` unga qo‘llanmaydi"}},"required":["id","confirmMode","merged"]};
 
 function validate29(data, {instancePath="", parentData, parentDataProperty, rootData=data}={}){
 let vErrors = null;
@@ -4119,15 +4083,15 @@ let errors = 0;
 if(errors === 0){
 if(data && typeof data == "object" && !Array.isArray(data)){
 let missing0;
-if(((data.phoneMasked === undefined) && (missing0 = "phoneMasked")) || ((data.subscribed === undefined) && (missing0 = "subscribed"))){
+if((((data.id === undefined) && (missing0 = "id")) || ((data.confirmMode === undefined) && (missing0 = "confirmMode"))) || ((data.merged === undefined) && (missing0 = "merged"))){
 validate29.errors = [{instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: missing0},message:"must have required property '"+missing0+"'"}];
 return false;
 }
 else {
-if(data.phoneMasked !== undefined){
+if(data.id !== undefined){
 const _errs1 = errors;
-if(typeof data.phoneMasked !== "string"){
-validate29.errors = [{instancePath:instancePath+"/phoneMasked",schemaPath:"#/properties/phoneMasked/type",keyword:"type",params:{type: "string"},message:"must be string"}];
+if(typeof data.id !== "string"){
+validate29.errors = [{instancePath:instancePath+"/id",schemaPath:"#/properties/id/type",keyword:"type",params:{type: "string"},message:"must be string"}];
 return false;
 }
 var valid0 = _errs1 === errors;
@@ -4136,16 +4100,34 @@ else {
 var valid0 = true;
 }
 if(valid0){
-if(data.subscribed !== undefined){
+if(data.confirmMode !== undefined){
+let data1 = data.confirmMode;
 const _errs3 = errors;
-if(typeof data.subscribed !== "boolean"){
-validate29.errors = [{instancePath:instancePath+"/subscribed",schemaPath:"#/properties/subscribed/type",keyword:"type",params:{type: "boolean"},message:"must be boolean"}];
+if(typeof data1 !== "string"){
+validate29.errors = [{instancePath:instancePath+"/confirmMode",schemaPath:"#/properties/confirmMode/type",keyword:"type",params:{type: "string"},message:"must be string"}];
+return false;
+}
+if(!((data1 === "CALL") || (data1 === "SMS"))){
+validate29.errors = [{instancePath:instancePath+"/confirmMode",schemaPath:"#/properties/confirmMode/enum",keyword:"enum",params:{allowedValues: schema37.properties.confirmMode.enum},message:"must be equal to one of the allowed values"}];
 return false;
 }
 var valid0 = _errs3 === errors;
 }
 else {
 var valid0 = true;
+}
+if(valid0){
+if(data.merged !== undefined){
+const _errs5 = errors;
+if(typeof data.merged !== "boolean"){
+validate29.errors = [{instancePath:instancePath+"/merged",schemaPath:"#/properties/merged/type",keyword:"type",params:{type: "boolean"},message:"must be boolean"}];
+return false;
+}
+var valid0 = _errs5 === errors;
+}
+else {
+var valid0 = true;
+}
 }
 }
 }
@@ -4159,8 +4141,8 @@ validate29.errors = vErrors;
 return errors === 0;
 }
 
-export const validateMarketingUnsubscribeResultDto = validate30;
-const schema39 = {"type":"object","properties":{"phoneMasked":{"type":"string","description":"Niqoblangan raqam — mijoz o‘z raqamini taniydi"},"subscribed":{"type":"boolean","description":"Hozir reklama SMS olishga roziligi bormi"},"alreadyUnsubscribed":{"type":"boolean","description":"true — avval chiqqan edi (takror bosish xavfsiz)"}},"required":["phoneMasked","subscribed","alreadyUnsubscribed"]};
+export const validateMarketingConsentTextDto = validate30;
+const schema38 = {"type":"object","properties":{"version":{"type":"string"},"text":{"type":"string","description":"Formada katakcha yonida ko‘rsatiladigan matn"},"provisional":{"type":"boolean","description":"true — vaqtinchalik matn (yurist matni EQ-29 kelguncha) [taklif]"}},"required":["version","text","provisional"]};
 
 function validate30(data, {instancePath="", parentData, parentDataProperty, rootData=data}={}){
 let vErrors = null;
@@ -4168,15 +4150,15 @@ let errors = 0;
 if(errors === 0){
 if(data && typeof data == "object" && !Array.isArray(data)){
 let missing0;
-if((((data.phoneMasked === undefined) && (missing0 = "phoneMasked")) || ((data.subscribed === undefined) && (missing0 = "subscribed"))) || ((data.alreadyUnsubscribed === undefined) && (missing0 = "alreadyUnsubscribed"))){
+if((((data.version === undefined) && (missing0 = "version")) || ((data.text === undefined) && (missing0 = "text"))) || ((data.provisional === undefined) && (missing0 = "provisional"))){
 validate30.errors = [{instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: missing0},message:"must have required property '"+missing0+"'"}];
 return false;
 }
 else {
-if(data.phoneMasked !== undefined){
+if(data.version !== undefined){
 const _errs1 = errors;
-if(typeof data.phoneMasked !== "string"){
-validate30.errors = [{instancePath:instancePath+"/phoneMasked",schemaPath:"#/properties/phoneMasked/type",keyword:"type",params:{type: "string"},message:"must be string"}];
+if(typeof data.version !== "string"){
+validate30.errors = [{instancePath:instancePath+"/version",schemaPath:"#/properties/version/type",keyword:"type",params:{type: "string"},message:"must be string"}];
 return false;
 }
 var valid0 = _errs1 === errors;
@@ -4185,10 +4167,10 @@ else {
 var valid0 = true;
 }
 if(valid0){
-if(data.subscribed !== undefined){
+if(data.text !== undefined){
 const _errs3 = errors;
-if(typeof data.subscribed !== "boolean"){
-validate30.errors = [{instancePath:instancePath+"/subscribed",schemaPath:"#/properties/subscribed/type",keyword:"type",params:{type: "boolean"},message:"must be boolean"}];
+if(typeof data.text !== "string"){
+validate30.errors = [{instancePath:instancePath+"/text",schemaPath:"#/properties/text/type",keyword:"type",params:{type: "string"},message:"must be string"}];
 return false;
 }
 var valid0 = _errs3 === errors;
@@ -4197,10 +4179,10 @@ else {
 var valid0 = true;
 }
 if(valid0){
-if(data.alreadyUnsubscribed !== undefined){
+if(data.provisional !== undefined){
 const _errs5 = errors;
-if(typeof data.alreadyUnsubscribed !== "boolean"){
-validate30.errors = [{instancePath:instancePath+"/alreadyUnsubscribed",schemaPath:"#/properties/alreadyUnsubscribed/type",keyword:"type",params:{type: "boolean"},message:"must be boolean"}];
+if(typeof data.provisional !== "boolean"){
+validate30.errors = [{instancePath:instancePath+"/provisional",schemaPath:"#/properties/provisional/type",keyword:"type",params:{type: "boolean"},message:"must be boolean"}];
 return false;
 }
 var valid0 = _errs5 === errors;
@@ -4218,5 +4200,116 @@ return false;
 }
 }
 validate30.errors = vErrors;
+return errors === 0;
+}
+
+export const validateMarketingUnsubscribeInfoDto = validate31;
+const schema39 = {"type":"object","properties":{"phoneMasked":{"type":"string","description":"Niqoblangan raqam — mijoz o‘z raqamini taniydi"},"subscribed":{"type":"boolean","description":"Hozir reklama SMS olishga roziligi bormi"}},"required":["phoneMasked","subscribed"]};
+
+function validate31(data, {instancePath="", parentData, parentDataProperty, rootData=data}={}){
+let vErrors = null;
+let errors = 0;
+if(errors === 0){
+if(data && typeof data == "object" && !Array.isArray(data)){
+let missing0;
+if(((data.phoneMasked === undefined) && (missing0 = "phoneMasked")) || ((data.subscribed === undefined) && (missing0 = "subscribed"))){
+validate31.errors = [{instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: missing0},message:"must have required property '"+missing0+"'"}];
+return false;
+}
+else {
+if(data.phoneMasked !== undefined){
+const _errs1 = errors;
+if(typeof data.phoneMasked !== "string"){
+validate31.errors = [{instancePath:instancePath+"/phoneMasked",schemaPath:"#/properties/phoneMasked/type",keyword:"type",params:{type: "string"},message:"must be string"}];
+return false;
+}
+var valid0 = _errs1 === errors;
+}
+else {
+var valid0 = true;
+}
+if(valid0){
+if(data.subscribed !== undefined){
+const _errs3 = errors;
+if(typeof data.subscribed !== "boolean"){
+validate31.errors = [{instancePath:instancePath+"/subscribed",schemaPath:"#/properties/subscribed/type",keyword:"type",params:{type: "boolean"},message:"must be boolean"}];
+return false;
+}
+var valid0 = _errs3 === errors;
+}
+else {
+var valid0 = true;
+}
+}
+}
+}
+else {
+validate31.errors = [{instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"}];
+return false;
+}
+}
+validate31.errors = vErrors;
+return errors === 0;
+}
+
+export const validateMarketingUnsubscribeResultDto = validate32;
+const schema40 = {"type":"object","properties":{"phoneMasked":{"type":"string","description":"Niqoblangan raqam — mijoz o‘z raqamini taniydi"},"subscribed":{"type":"boolean","description":"Hozir reklama SMS olishga roziligi bormi"},"alreadyUnsubscribed":{"type":"boolean","description":"true — avval chiqqan edi (takror bosish xavfsiz)"}},"required":["phoneMasked","subscribed","alreadyUnsubscribed"]};
+
+function validate32(data, {instancePath="", parentData, parentDataProperty, rootData=data}={}){
+let vErrors = null;
+let errors = 0;
+if(errors === 0){
+if(data && typeof data == "object" && !Array.isArray(data)){
+let missing0;
+if((((data.phoneMasked === undefined) && (missing0 = "phoneMasked")) || ((data.subscribed === undefined) && (missing0 = "subscribed"))) || ((data.alreadyUnsubscribed === undefined) && (missing0 = "alreadyUnsubscribed"))){
+validate32.errors = [{instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: missing0},message:"must have required property '"+missing0+"'"}];
+return false;
+}
+else {
+if(data.phoneMasked !== undefined){
+const _errs1 = errors;
+if(typeof data.phoneMasked !== "string"){
+validate32.errors = [{instancePath:instancePath+"/phoneMasked",schemaPath:"#/properties/phoneMasked/type",keyword:"type",params:{type: "string"},message:"must be string"}];
+return false;
+}
+var valid0 = _errs1 === errors;
+}
+else {
+var valid0 = true;
+}
+if(valid0){
+if(data.subscribed !== undefined){
+const _errs3 = errors;
+if(typeof data.subscribed !== "boolean"){
+validate32.errors = [{instancePath:instancePath+"/subscribed",schemaPath:"#/properties/subscribed/type",keyword:"type",params:{type: "boolean"},message:"must be boolean"}];
+return false;
+}
+var valid0 = _errs3 === errors;
+}
+else {
+var valid0 = true;
+}
+if(valid0){
+if(data.alreadyUnsubscribed !== undefined){
+const _errs5 = errors;
+if(typeof data.alreadyUnsubscribed !== "boolean"){
+validate32.errors = [{instancePath:instancePath+"/alreadyUnsubscribed",schemaPath:"#/properties/alreadyUnsubscribed/type",keyword:"type",params:{type: "boolean"},message:"must be boolean"}];
+return false;
+}
+var valid0 = _errs5 === errors;
+}
+else {
+var valid0 = true;
+}
+}
+}
+}
+}
+else {
+validate32.errors = [{instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"}];
+return false;
+}
+}
+validate32.errors = vErrors;
 return errors === 0;
 }
